@@ -110,7 +110,18 @@ class TrainingMonitor(BaseCallback):
                         "route_finished",
                         **{
                             key: info[key]
-                            for key in ("opponent", "frames", "reason", "defeated", "bouts_json")
+                            for key in (
+                                "opponent",
+                                "frames",
+                                "reason",
+                                "defeated",
+                                "bouts_json",
+                                "route_from_start",
+                                "route_clear",
+                                "ending_frame",
+                                "boss_victory_frame",
+                                "review_frames_dir",
+                            )
                         },
                     )
                 else:
@@ -221,6 +232,8 @@ class TrainingMonitor(BaseCallback):
             self.journal.emit("validation_completed", summary=summary)
             if self.task == "route":
                 metric = "mean_defeated"
+                if summary["clear_rate"] is not None:
+                    self.logger.record("eval/clear_rate", summary["clear_rate"])
                 self.logger.record(
                     "eval/mean_dominant_action_fraction", summary["mean_dominant_action_fraction"]
                 )
@@ -310,7 +323,17 @@ def train_ppo(args, batch, journal):
                 str(args.out / f"worker-{i}"),
                 info_keywords=EPISODE_FIELDS
                 + (
-                    ("difficulty", "opponent_name", "defeated", "bouts_json", "review_frames_dir")
+                    (
+                        "difficulty",
+                        "opponent_name",
+                        "defeated",
+                        "bouts_json",
+                        "review_frames_dir",
+                        "route_from_start",
+                        "route_clear",
+                        "ending_frame",
+                        "boss_victory_frame",
+                    )
                     if args.task == "route"
                     else ()
                 )

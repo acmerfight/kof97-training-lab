@@ -8,7 +8,7 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image
 
-from .route import ROUTE_FRAME_LIMIT, RouteProgress
+from .route import OROCHI, ROUTE_FRAME_LIMIT, RouteProgress
 from .runtime import session
 
 # Screen-relative directions. Index order is part of the checkpoint interface.
@@ -139,22 +139,40 @@ class KofEnv(gym.Env):
         reason = verdict.reason if verdict else ("frame_limit" if truncated else None)
         terminated = verdict is not None
         review = None
+        route_clear = None
+        ending_frame = None
+        boss_victory_frame = None
         if self.route and verdict:
             self.route.record(self.game, verdict)
             if winner == "p1":
                 victory = (self.game.frames, obs)
+                if obs.opponent_id == OROCHI:
+                    boss_victory_frame = self.game.frames
                 reason = self.game.next_bout(self.frame_limit)
                 obs = self.game.obs
                 winner = None
                 terminated, truncated = False, reason is not None
-                if not truncated:
+                if reason == "ending_verified":
+                    ending_frame = self.game.frames
+                    winner, terminated, truncated = "p1", True, False
+                    if self.game.route_from_start:
+                        reason, route_clear = "one_life_clear", True
+                    else:
+                        reason = "partial_route_ending"
+                elif not truncated:
                     self.route.start_frame = self.game.frames
                     self.route.opponent = obs.opponent_id
-                if self.review_dir and reason in {
-                    "transition_unverified",
-                    "fighter_changed",
-                    "player_mode_changed",
-                }:
+                if self.review_dir and (
+                    reason
+                    in {
+                        "one_life_clear",
+                        "partial_route_ending",
+                        "transition_unverified",
+                        "fighter_changed",
+                        "player_mode_changed",
+                    }
+                    or (boss_victory_frame is not None and reason == "frame_limit")
+                ):
                     directory = self.review_dir / uuid4().hex
                     directory.mkdir(parents=True)
                     samples = [
@@ -169,22 +187,30 @@ class KofEnv(gym.Env):
                         image.save(directory / f"{frame:06d}.png")
                     review = str(directory)
                 self._push(obs, reset=True)
+            elif (winner == "p2" or reason == "double_ko") and self.game.route_from_start:
+                route_clear = False
             elif winner == "draw":
                 # A tied clock alone does not establish Iori's elimination.
                 winner, reason, terminated, truncated = None, "draw_unverified", False, True
+        # End credits no longer contain live HUD values. Keep the last bout HP in the score.
+        score_obs = victory[1] if ending_frame is not None else obs
         info = {
             "opening": self.opening.name,
             "opponent": self.route.opponent if self.route else obs.opponent_id,
             "frames": self.game.frames,
             "delta_frames": self.game.frames - before,
             "decisions": self.decisions,
-            "p1_hp": obs.p1,
-            "p2_hp": obs.p2,
+            "p1_hp": score_obs.p1,
+            "p2_hp": score_obs.p2,
             "winner": winner,
             "reason": reason,
             **(
                 {
                     "difficulty": self.game.difficulty,
+                    "route_from_start": self.game.route_from_start,
+                    "route_clear": route_clear,
+                    "ending_frame": ending_frame,
+                    "boss_victory_frame": boss_victory_frame,
                     "review_frames_dir": review,
                     **self.route.info(),
                 }

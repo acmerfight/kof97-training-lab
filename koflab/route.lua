@@ -71,8 +71,9 @@ frame_subscription = emu.add_machine_frame_notifier(function()
         memory:read_u8(0x1082e3), frame_number, opponent_id,
         phase, timer, time_over and 1 or 0, gauge, max_active and 1 or 0, remaining,
         y, opponent_y, current, opponent_animation_frames, actions), pixels)
-    io.stdout:write(string.format("PLAYER %d %d %d %d %d\n", memory:read_u8(0x108171),
-        memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1, in_match))
+    io.stdout:write(string.format("PLAYER %d %d %d %d %d %d %d %d\n", memory:read_u8(0x108171),
+        memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1, in_match,
+        memory:read_u8(0x10a7ea), memory:read_u8(0x10a799), memory:read_u8(0x10a7f1)))
     io.stdout:flush()
     trace = {}
     local line = io.stdin:read("*l")

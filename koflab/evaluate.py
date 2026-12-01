@@ -10,9 +10,28 @@ from pathlib import Path
 from statistics import mean
 
 from .env import ACTIONS, SCRIPT, KofEnv
-from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
+from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, provenance, session, sha256
 from .telemetry import atomic_json, run_log
 from .vision import COMMANDS, VisionEnv, action_spec
+
+ENDING_REPLAYS = ("ending-replay", "ending-clock-replay")
+
+
+def ending_replay(opening, interface, task, policy):
+    fixture = json.loads((ROOT / "benchmarks/ending-level4/inputs.json").read_text())
+    if (opening.sha256, interface, task) != (fixture["opening_sha256"], "vision", "route"):
+        raise ValueError("The ending replay requires its pinned visual arcade route opening")
+    actions = {command.name: i for i, command in enumerate(COMMANDS)}
+    for bout in fixture["bouts"]:
+        inputs = (
+            bout.get("time_over_inputs", bout["inputs"])
+            if policy == "ending-clock-replay"
+            else bout["inputs"]
+        )
+        for repeats, cycle in inputs:
+            for _ in range(repeats):
+                for name in cycle:
+                    yield bout["opponent"], actions[name]
 
 
 def evaluate(
@@ -74,10 +93,21 @@ def evaluate(
             total = 0
             step = 0
             requested = Counter()
+            replay = (
+                ending_replay(opening, interface, task, policy)
+                if policy in ENDING_REPLAYS
+                else None
+            )
             while True:
                 if model is not None:
                     action, _ = model.predict(obs, deterministic=True)
                     action = int(action)
+                elif replay is not None:
+                    opponent, action = next(replay, (None, None))
+                    if opponent != env.route.opponent:
+                        raise RuntimeError(
+                            "Ending replay diverged from the recorded opponent or exhausted its inputs"
+                        )
                 elif constant is not None:
                     action = constant
                 elif policy == "idle":
@@ -96,11 +126,19 @@ def evaluate(
                 total += reward
                 step += 1
                 if terminated or truncated:
+                    if replay is not None and (
+                        next(replay, None) is not None or info["route_clear"] is not True
+                    ):
+                        raise RuntimeError(
+                            f"Ending replay ended unexpectedly at {info['frames']}: {info['reason']}"
+                        )
                     break
             rows.append(
                 dict(
                     **info,
                     episode_return=total,
+                    terminated=terminated,
+                    truncated=truncated,
                     dominant_action=names[requested.most_common(1)[0][0]],
                     dominant_action_index=requested.most_common(1)[0][0],
                     dominant_action_fraction=max(requested.values()) / step,
@@ -137,9 +175,15 @@ def summarize(rows):
             diagnostics["mean_dominant_action_fraction"] = mean(
                 row["dominant_action_fraction"] for row in rows
             )
+        eligible = [row for row in rows if row.get("route_from_start") is True]
+        clears = sum(row.get("route_clear") is True for row in eligible)
+        unresolved = sum(row.get("route_clear") is None for row in eligible)
         return {
             "attempts": len(rows),
-            "clear_rate": None,
+            "eligible_attempts": len(eligible),
+            "confirmed_clears": clears,
+            "unresolved_attempts": unresolved,
+            "clear_rate": clears / len(eligible) if eligible and not unresolved else None,
             "by_bout_opponent": fought,
             **diagnostics,
             "mean_defeated": mean(row["defeated"] for row in rows),
@@ -186,7 +230,9 @@ def main():
     )
     parser.add_argument("--task", choices=("round", "route"), default="route")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--policy", choices=("script", "random", "idle"), default="script")
+    group.add_argument(
+        "--policy", choices=("script", "random", "idle", *ENDING_REPLAYS), default="script"
+    )
     group.add_argument("--model", type=Path)
     group.add_argument("--constant-command", choices=[c.name for c in COMMANDS])
     parser.add_argument("--seed", type=int, default=97)
@@ -244,6 +290,22 @@ def run_evaluation(args, journal):
                 opening=row["opening"],
                 winner=row["winner"],
                 reason=row["reason"],
+                terminated=row["terminated"],
+                truncated=row["truncated"],
+                **(
+                    {
+                        key: row[key]
+                        for key in (
+                            "route_from_start",
+                            "route_clear",
+                            "boss_victory_frame",
+                            "ending_frame",
+                            "review_frames_dir",
+                        )
+                    }
+                    if args.task == "route"
+                    else {}
+                ),
             )
 
         rows = evaluate(

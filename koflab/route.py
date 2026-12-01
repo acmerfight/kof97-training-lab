@@ -1,10 +1,17 @@
 """Continuous, single-credit arcade play from a fixed ordinary-Iori opening."""
 
 import json
+from functools import cache
+from pathlib import Path
+
+from PIL import Image
 
 IORI = 0x1B
+OROCHI = 0x1E
 FIGHT_PHASES = {0x00, 0x20}
-TRANSITION_LIMIT = 4800
+# The unskipped story before the berserk fighter exceeds 5,200 frames on Level 4.
+TRANSITION_LIMIT = 12000
+ENDING_LIMIT = 24000
 ROUTE_FRAME_LIMIT = 120000
 
 # Verified against the names displayed in combat on this ROM.
@@ -17,18 +24,48 @@ OPPONENT_NAMES = {
     15: "Chizuru Kagura",
     16: "Mai Shiranui",
     17: "King",
+    OROCHI: "Orochi",
 }
+
+
+@cache
+def _credit_template():
+    with Image.open(Path(__file__).with_name("data") / "orochi-credits.png") as marker:
+        return marker.tobytes()
+
+
+def shows_end_credits(obs):
+    """Match both producer credit lines while they scroll, ignoring the blinking coin prompt."""
+    if (obs.width, obs.height) != (320, 224):
+        return False
+    rgb = Image.frombytes("RGB", (320, 224), obs.pixels, "raw", "BGRX")
+    strip = rgb.crop((64, 16, 256, 216)).convert("L").point(lambda v: 255 if v >= 128 else 0, "1")
+    rows = strip.tobytes()
+    marker = _credit_template()
+    index = rows.find(marker)
+    while index >= 0:
+        if index % (strip.width // 8) == 0:
+            return True
+        index = rows.find(marker, index + 1)
+    return False
 
 
 def route_bridge(module, start):
     class ArcadeGame(module.Round):
         def read_identity(self):
             fields = self.process.stdout.readline().split()
-            if len(fields) != 6 or fields[0] != b"PLAYER":
+            if len(fields) != 9 or fields[0] != b"PLAYER":
                 raise RuntimeError("Incomplete route bridge frame")
-            self.player_id, self.p1_mode, self.p2_mode, self.difficulty, self.in_match = map(
-                int, fields[1:]
-            )
+            (
+                self.player_id,
+                self.p1_mode,
+                self.p2_mode,
+                self.difficulty,
+                self.in_match,
+                self.backdrop,
+                self.beaten_teams,
+                self.round_index,
+            ) = map(int, fields[1:])
 
         def reset(self):
             obs = super().reset()
@@ -37,6 +74,13 @@ def route_bridge(module, start):
                 raise ValueError("Route opening must start with ordinary Iori in active combat")
             if (self.p1_mode, self.p2_mode) != (1, 0):
                 raise ValueError("Route opening must be a single-player arcade game")
+            self.route_from_start = (
+                self.beaten_teams == 0
+                and self.round_index == 0
+                and self.backdrop < 6
+                and obs.timer_raw == 0x60
+                and obs.opponent_id != OROCHI
+            )
             return obs
 
         def _advance(self, *args, **kwargs):
@@ -48,9 +92,25 @@ def route_bridge(module, start):
             # The native sampler stops on the first playable frame even inside a batch.
             self.transition_samples = []
             next_sample = self.frames + 600
-            deadline = min(frame_limit, self.frames + TRANSITION_LIMIT)
+            last = self.obs
+            boss_win = (
+                last.opponent_id == OROCHI
+                and self.backdrop == 7
+                and self.player_id == IORI
+                and (self.p1_mode, self.p2_mode) == (1, 0)
+                and self.in_match
+                and last.p1_raw < 128
+                and (last.p2_raw >= 128 or (last.time_over and last.p1_raw > last.p2_raw))
+            )
+            deadline = min(
+                frame_limit, self.frames + (ENDING_LIMIT if boss_win else TRANSITION_LIMIT)
+            )
             while self.frames < deadline:
-                obs = self._advance(0, min(120, deadline - self.frames), 0, stop_mode="arrival")
+                obs = self._advance(
+                    0, min(24 if boss_win else 120, deadline - self.frames), 0, stop_mode="arrival"
+                )
+                if boss_win and not self.in_match and self.p2_mode == 0 and shows_end_credits(obs):
+                    return "ending_verified"
                 if getattr(self, "capture_transition", False) and self.frames >= next_sample:
                     self.transition_samples.append((self.frames, obs))
                     next_sample += 600
@@ -60,6 +120,8 @@ def route_bridge(module, start):
                     and max(obs.p1_raw, obs.p2_raw) < 128
                     and obs.timer_raw
                 ):
+                    if boss_win:
+                        return "transition_unverified"
                     if (self.p1_mode, self.p2_mode) != (1, 0):
                         return "player_mode_changed"
                     if self.player_id != IORI:

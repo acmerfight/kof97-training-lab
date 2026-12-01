@@ -1,0 +1,471 @@
+{
+  "opening_sha256": "78eeaa2b7d628ea6074cb5e34aae0397ab6b3261ad32a089b2befd89f6ba2c42",
+  "bouts": [
+    {
+      "opponent": 16,
+      "inputs": [
+        [
+          89,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 17,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          118,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 15,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          109,
+          [
+            "right_yamibarai_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 5,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          154,
+          [
+            "right_oniyaki_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 4,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          112,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 3,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          270,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 12,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          68,
+          [
+            "left_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 13,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          116,
+          [
+            "right_kuzukaze_A",
+            "right_throw_C"
+          ]
+        ],
+        [
+          1,
+          [
+            "right_kuzukaze_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 14,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          8,
+          [
+            "jump_right",
+            "CD",
+            "idle",
+            "CD"
+          ]
+        ],
+        [
+          4,
+          [
+            "left_run",
+            "left_aoihana_A"
+          ]
+        ],
+        [
+          8,
+          [
+            "left",
+            "down_D",
+            "idle",
+            "down_D"
+          ]
+        ],
+        [
+          10,
+          [
+            "left_oniyaki_C"
+          ]
+        ],
+        [
+          4,
+          [
+            "left_run",
+            "down_D",
+            "down",
+            "down_D"
+          ]
+        ],
+        [
+          10,
+          [
+            "left_aoihana_A"
+          ]
+        ],
+        [
+          3,
+          [
+            "left_aoihana_C",
+            "left_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 26,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          270,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 24,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          186,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 25,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          259,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 0,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          275,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 2,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          113,
+          [
+            "right_kuzukaze_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 1,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          178,
+          [
+            "right_aoihana_C",
+            "right_throw_C"
+          ]
+        ],
+        [
+          1,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 11,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          109,
+          [
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 10,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          160,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 9,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          80,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 29,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          90,
+          [
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 23,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          94,
+          [
+            "right_yuriori"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 22,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          165,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 21,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          100,
+          [
+            "left_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 30,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          163,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ],
+      "time_over_inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          128,
+          [
+            "right_aoihana_C"
+          ]
+        ],
+        [
+          401,
+          [
+            "left"
+          ]
+        ]
+      ]
+    }
+  ]
+}

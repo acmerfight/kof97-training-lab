@@ -36,3 +36,61 @@ def test_count_bouts_and_requested_action_concentration():
     }
     assert summary["mean_dominant_action_fraction"] == 1.0
     assert summary["clear_rate"] is None
+
+
+def test_only_adjudicated_full_runs_get_a_clear_rate():
+    def row(from_start, cleared, reason):
+        return {
+            "opponent": 30,
+            "winner": "p2" if cleared is False else None,
+            "defeated": 0,
+            "reason": reason,
+            "route_from_start": from_start,
+            "route_clear": cleared,
+        }
+
+    success = row(True, True, "one_life_clear")
+    loss = row(True, False, "ko")
+    partial = row(False, None, "partial_route_ending")
+    cap = row(True, None, "frame_limit")
+    settled = summarize([success, loss, partial])
+    assert (settled["attempts"], settled["eligible_attempts"], settled["confirmed_clears"]) == (
+        3,
+        2,
+        1,
+    )
+    assert settled["clear_rate"] == 0.5
+    unknown = summarize([success, cap])
+    assert unknown["clear_rate"] is None and unknown["unresolved_attempts"] == 1
+    assert summarize([partial])["clear_rate"] is None
+
+
+def test_staff_recognition_uses_both_scrolling_credit_lines():
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from koflab.route import shows_end_credits
+
+    directory = Path(__file__).resolve().parents[1] / "benchmarks/ending-level4"
+
+    def recognized(image):
+        obs = SimpleNamespace(
+            width=image.width, height=image.height, pixels=image.tobytes("raw", "BGRX")
+        )
+        return shows_end_credits(obs)
+
+    with Image.open(directory / "credits.png") as frame:
+        assert recognized(frame)
+        shifted = Image.new("RGB", frame.size)
+        shifted.paste(frame, (0, -64))
+        assert recognized(shifted)
+        # A single matching role without the following producer name is insufficient.
+        title_only = Image.new("RGB", frame.size)
+        with Image.open(directory.parents[1] / "koflab/data/orochi-credits.png") as marker:
+            title_only.paste(marker.crop((0, 0, marker.width, 15)), (64, 80))
+        assert not recognized(title_only)
+    for name in ("orochi-ko.png", "epilogue.png"):
+        with Image.open(directory / name) as frame:
+            assert not recognized(frame)

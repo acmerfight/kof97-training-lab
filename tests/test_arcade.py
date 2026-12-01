@@ -201,3 +201,53 @@ def test_cold_boot_reproduces_visual_trace_and_settled_clock(tmp_path, monkeypat
             obs, _, verdict, truncated = game.step_result(6, frames=120, frame_limit=5000)
         assert not truncated and (verdict.reason, verdict.winner) == ("time_over", "p2")
         assert (game.frames, obs.phase_raw, obs.p1, obs.p2) == (3161, 3, 1, 103)
+
+
+@pytest.mark.arcade
+@pytest.mark.parametrize("policy", ["ending-replay", "ending-clock-replay"])
+def test_continuous_iori_clear_replays(policy, tmp_path, monkeypatch):
+    import json
+    from contextlib import contextmanager
+
+    from PIL import Image
+
+    import koflab.evaluate as evaluation
+    from koflab.runtime import DEFAULT_MANIFEST, ROOT, openings, session, sha256
+
+    directory = ROOT / "benchmarks/ending-level4"
+    record = json.loads((directory / "results.json").read_text())
+    expected = record["replays"][policy]
+    starts = []
+
+    @contextmanager
+    def counted(*args, **kwargs):
+        with session(*args, **kwargs) as game:
+            starts.append(game.process.pid)
+            yield game
+
+    monkeypatch.setattr(evaluation, "session", counted)
+    assert sha256(directory / "inputs.json") == record["inputs_sha256"]
+    rows = evaluation.evaluate(
+        openings(DEFAULT_MANIFEST, "regression"),
+        policy,
+        task="route",
+        interface="vision",
+        stderr_path=tmp_path / "mame.log",
+    )
+    (row,) = rows
+    assert len(starts) == 1
+    assert row["terminated"] and not row["truncated"] and row["route_clear"]
+    assert (row["winner"], row["reason"]) == ("p1", "one_life_clear")
+    assert json.loads(row["bouts_json"]) == expected["bouts"]
+    for key in ("frames", "boss_victory_frame", "ending_frame", "decisions", "defeated"):
+        assert row[key] == expected[key]
+    assert evaluation.summarize(rows)["clear_rate"] == 1
+    if policy == "ending-replay":
+        from pathlib import Path
+
+        for name, saved in record["screens"].items():
+            with (
+                Image.open(Path(row["review_frames_dir"]) / f"{saved['frame']:06d}.png") as image,
+                Image.open(directory / name) as reference,
+            ):
+                assert image.tobytes() == reference.tobytes()

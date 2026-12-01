@@ -159,6 +159,7 @@ def test_continuous_episode_contract(transition_result, tmp_path):
     import json
 
     class Turnaround(TinyRound):
+        route_from_start = True
         difficulty = 4
 
         def next_bout(self, frame_limit):
@@ -217,3 +218,46 @@ def test_constant_command_control(monkeypatch):
     (row,) = evaluate([OPENING], "constant:C")
     assert row["dominant_action"] == "C" and row["distinct_actions"] == 1
     assert row["dominant_action_fraction"] == 1 and row["winner"] == "p1"
+
+
+@pytest.mark.parametrize(
+    ("from_start", "transition", "reason", "clear"),
+    [
+        (True, "ending_verified", "one_life_clear", True),
+        (False, "ending_verified", "partial_route_ending", None),
+        (True, "frame_limit", "frame_limit", None),
+    ],
+)
+def test_boss_result_needs_a_verified_ending_and_full_origin(
+    from_start, transition, reason, clear, tmp_path
+):
+    class Boss(TinyRound):
+        difficulty = 4
+        route_from_start = from_start
+
+        def next_bout(self, frame_limit):
+            self.frames += 8
+            # Credits no longer carry the live fight's HUD.
+            self.obs = NS(**(vars(self.obs) | {"p1": 0, "p2": 0}))
+            return transition
+
+    @contextmanager
+    def factory(_, route):
+        assert route
+        game = Boss()
+        game.obs.opponent_id = 30
+        yield game
+
+    env = KofEnv([OPENING], factory=factory, task="route", review_dir=tmp_path)
+    try:
+        env.reset()
+        _, _, term, cap, row = env.step(tuple(ACTIONS).index("C"))
+        assert (term, cap) == (transition == "ending_verified", transition != "ending_verified")
+        assert row["reason"] == reason and row["route_clear"] is clear
+        assert row["boss_victory_frame"] == 4
+        assert row["ending_frame"] == (12 if term else None)
+        if term:
+            assert row["p1_hp"] == 103 and row["winner"] == "p1"
+        assert row["review_frames_dir"]
+    finally:
+        env.close()
