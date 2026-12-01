@@ -1,0 +1,78 @@
+-- Based on the pinned KOF97 bridge. Route mode adds P1 identity and an exact
+-- frame stop at the next playable round. Only player one receives actions.
+local machine = manager.machine
+local memory = machine.devices[":maincpu"].spaces["program"]
+local screen = machine.screens[":screen"]
+local names = {"Up", "Down", "Left", "Right", "A", "B", "C", "D"}
+local fields = {}
+local port = machine.ioport.ports[":edge:joy:JOY1"].fields
+for i, name in ipairs(names) do
+    fields[i] = port["P1 " .. name]
+end
+
+local function press(mask)
+    for i, field in ipairs(fields) do field:set_value((mask >> (i-1)) & 1) end
+end
+
+local frames_left = 4
+local stop_mode = "ko"
+local frame_number = 0
+local trace = {}
+local previous_opponent_id, opponent_animation
+local opponent_animation_frames = 0
+frame_subscription = emu.add_machine_frame_notifier(function()
+    frame_number = frame_number + 1
+    local p1, p2 = memory:read_u8(0x108239), memory:read_u8(0x108439)
+    local phase, timer = memory:read_u8(0x10a83e), memory:read_u8(0x10a83a)
+    -- 00 can remain on the clock during live attacks. Wait for TIME OVER settlement.
+    local time_over = timer == 0 and (phase & 0x3f) == 0x23
+    local animation = memory:read_u16(0x108172)
+    if trace[#trace] ~= animation then trace[#trace + 1] = animation end
+    local current = memory:read_u16(0x108372)
+    local opponent_id = memory:read_u8(0x108371)
+    if current ~= opponent_animation or opponent_id ~= previous_opponent_id then
+        previous_opponent_id = opponent_id
+        opponent_animation, opponent_animation_frames = current, 0
+    end
+    opponent_animation_frames = opponent_animation_frames + 1
+    -- HP is signed; zero is still playable. A lethal hit takes HP negative.
+    local both_alive = p1 < 128 and p2 < 128
+    local stop
+    if stop_mode == "arrival" then
+        stop = phase == 0x20 and both_alive and timer > 0
+    else
+        stop = not both_alive or time_over
+    end
+    if frames_left > 1 and not stop then
+        frames_left = frames_left - 1
+        return
+    end
+    local pixels, width, height = screen:pixels()
+    local gauge = memory:read_u8(0x1081e8)
+    local max_active = (memory:read_u8(0x1081e0) & 0x10) ~= 0
+    local max_time = memory:read_u16(0x1081ea)
+    local drain = memory:read_u16(0x1081ec)
+    -- Count game timer updates; pauses in gameplay may extend wall-clock duration.
+    local remaining = 0
+    if max_active and drain > 0 then remaining = (max_time + drain - 1) // drain end
+    io.stdout:write(string.format("KOF97 %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s\n",
+        width, height, p1, p2, memory:read_u8(0x108131) & 1,
+        memory:read_u16(0x108118), memory:read_u16(0x108318),
+        memory:read_u8(0x1082e3), frame_number, opponent_id,
+        phase, timer, time_over and 1 or 0, gauge, max_active and 1 or 0, remaining,
+        memory:read_i16(0x108120), memory:read_i16(0x108320),
+        opponent_animation, opponent_animation_frames, table.concat(trace, ",")), pixels)
+    io.stdout:write(string.format("PLAYER %d %d %d %d\n", memory:read_u8(0x108171),
+        memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1))
+    io.stdout:flush()
+    trace = {}
+    local line = io.stdin:read("*l")
+    if not line then
+        machine:exit()
+    else
+        local mask, count, _, mode = line:match("^(%d+) (%d+) (%d+) (%a+)$")
+        stop_mode = mode
+        press(tonumber(mask))
+        frames_left = tonumber(count)
+    end
+end)

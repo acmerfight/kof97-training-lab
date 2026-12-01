@@ -152,3 +152,52 @@ def test_ppo_logs_and_checkpoints_match_each_update(tmp_path, monkeypatch):
     acc = EventAccumulator(str(directory)).Reload()
     assert [s.step for s in acc.Scalars("eval/win_rate")] == [8, 16]
     assert len(acc.Scalars("system/process_tree_rss_mib")) == 2
+
+
+@pytest.mark.parametrize("transition_result", [None, "transition_unverified"])
+def test_continuous_episode_contract(transition_result):
+    import json
+
+    class Turnaround(TinyRound):
+        difficulty = 4
+
+        def next_bout(self, frame_limit):
+            assert self.done and self.frames < frame_limit
+            self.frames += 14
+            self.obs.p1 = 80
+            self.obs.p2 = 103
+            if transition_result is None:
+                self.done = False
+                self.obs.opponent_id = 5
+            return transition_result
+
+        def step_result(self, mask, frames, frame_limit):
+            if self.obs.opponent_id == 4:
+                return super().step_result(mask, frames, frame_limit)
+            self.frames += 1
+            self.obs.p1 = 0
+            self.done = True
+            return self.obs, -80, NS(winner="p2", reason="ko"), False
+
+    @contextmanager
+    def game(_, route):
+        assert route
+        yield Turnaround()
+
+    env = KofEnv([OPENING], factory=game, task="route")
+    try:
+        env.reset()
+        _, reward, term, trunc, info = env.step(tuple(ACTIONS).index("C"))
+        assert not term and trunc == bool(transition_result)
+        assert reward == 103 and info["winner"] is None
+        assert (info["frames"], info["decisions"], info["defeated"]) == (18, 1, 1)
+        assert info["reason"] == transition_result
+        if not trunc:
+            _, _, term, trunc, info = env.step(0)
+            assert term and not trunc
+            assert (info["opponent"], info["winner"], info["decisions"]) == (5, "p2", 2)
+            assert [bout["opponent"] for bout in json.loads(info["bouts_json"])] == [4, 5]
+        with pytest.raises(Exception, match="Reset"):
+            env.step(0)
+    finally:
+        env.close()

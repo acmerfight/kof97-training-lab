@@ -69,10 +69,11 @@ class TimedMonitor(Monitor):
 
 
 class TrainingMonitor(BaseCallback):
-    def __init__(self, journal, validation, interval, seed):
+    def __init__(self, journal, validation, interval, seed, task="round"):
         super().__init__()
         self.journal = journal
         self.directory = journal.directory
+        self.task = task
         self.validation = validation
         self.interval = interval
         self.seed = seed
@@ -82,6 +83,7 @@ class TrainingMonitor(BaseCallback):
         self.started = monotonic()
         self.actions = Counter()
         self.window = deque(maxlen=100)
+        self.route_counts = deque(maxlen=100)
         self.episodes = 0
         self.last_heartbeat = self.started
         self.update_started = None
@@ -96,9 +98,21 @@ class TrainingMonitor(BaseCallback):
             if "episode" in info:
                 self.episodes += 1
                 self.window.append((info["winner"], info["reason"]))
-                self.logger.record_mean("arcade/train_win_rate", float(info["winner"] == "p1"))
+                if self.task == "route":
+                    self.route_counts.append(info["defeated"])
+                    self.logger.record_mean("route/defeated", info["defeated"])
+                    self.journal.emit(
+                        "route_finished",
+                        **{
+                            key: info[key]
+                            for key in ("opponent", "frames", "reason", "defeated", "bouts_json")
+                        },
+                    )
+                else:
+                    self.logger.record_mean("arcade/train_win_rate", float(info["winner"] == "p1"))
                 self.logger.record_mean(
-                    "arcade/truncation_rate", float(info["reason"] == "frame_limit")
+                    "arcade/truncation_rate",
+                    float(info.get("TimeLimit.truncated", info["reason"] == "frame_limit")),
                 )
         self.logger.record("arcade/game_frames", self.frames)
         self.logger.record(
@@ -133,10 +147,16 @@ class TrainingMonitor(BaseCallback):
             metrics["actions/" + name] = self.actions[i] / self.actions.total()
         if self.window:
             metrics["arcade/last100_episodes"] = len(self.window)
-            for label in ("p1", "p2", "draw"):
-                metrics["arcade/last100_" + label + "_rate"] = sum(
-                    w == label for w, _ in self.window
-                ) / len(self.window)
+            if self.task == "route":
+                metrics["route/last100_mean_defeated"] = sum(self.route_counts) / len(
+                    self.route_counts
+                )
+                metrics["route/last100_max_defeated"] = max(self.route_counts)
+            else:
+                for label in ("p1", "p2", "draw"):
+                    metrics["arcade/last100_" + label + "_rate"] = sum(
+                        w == label for w, _ in self.window
+                    ) / len(self.window)
             for label in ("frame_limit", "time_over", "double_ko"):
                 metrics["arcade/last100_" + label + "_rate"] = sum(
                     r == label for _, r in self.window
@@ -184,21 +204,26 @@ class TrainingMonitor(BaseCallback):
                 self.model,
                 self.seed,
                 stderr_path=self.directory / "validation.mame.log",
+                task=self.task,
             )
             save_rows(rows, self.directory / f"validation-{step}.csv")
             summary = summarize(rows)
             self.journal.emit("validation_completed", summary=summary)
-            for opponent, result in summary["by_opponent"].items():
-                self.logger.record(f"eval/opponent_{opponent}_win_rate", result["win_rate"])
-            rate = summary["win_rate"]
-            self.logger.record("eval/win_rate", rate)
-            if rate > self.best:
+            if self.task == "route":
+                metric = "mean_defeated"
+            else:
+                metric = "win_rate"
+                for opponent, result in summary["by_opponent"].items():
+                    self.logger.record(f"eval/opponent_{opponent}_win_rate", result["win_rate"])
+            score = summary[metric]
+            self.logger.record(f"eval/{metric}", score)
+            if score > self.best:
                 # Publish the exact bytes of the already validated checkpoint.
                 tmp = self.directory / ".best.tmp"
                 shutil.copyfile(path, tmp)
                 tmp.replace(self.directory / "best.zip")
-                self.journal.emit("best_selected", win_rate=rate)
-                self.best = rate
+                self.journal.emit("best_selected", **{metric: score})
+                self.best = score
 
 
 def main():
@@ -210,6 +235,7 @@ def main():
     parser.add_argument(
         "--steps", type=int, default=32768, help="Target policy decisions across workers"
     )
+    parser.add_argument("--task", choices=("round", "route"), default="route")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--rollout", type=int, default=256, help="Decisions per worker per rollout")
     parser.add_argument("--checkpoint-every", type=int, default=8192)
@@ -244,10 +270,13 @@ def train_ppo(args, batch, journal):
         def create():
             return TimedMonitor(
                 KofEnv(
-                    train, factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log")
+                    train,
+                    task=args.task,
+                    factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log"),
                 ),
                 str(args.out / f"worker-{i}"),
-                info_keywords=EPISODE_FIELDS,
+                info_keywords=EPISODE_FIELDS
+                + (("difficulty", "defeated", "bouts_json") if args.task == "route" else ()),
                 error_path=args.out / f"worker-{i}.error.log",
             )
 
@@ -296,7 +325,9 @@ def train_ppo(args, batch, journal):
             model.learn(
                 total_timesteps=args.steps,
                 log_interval=None,
-                callback=TrainingMonitor(journal, validation, args.checkpoint_every, args.seed),
+                callback=TrainingMonitor(
+                    journal, validation, args.checkpoint_every, args.seed, args.task
+                ),
             )
         finally:
             model.logger.close()

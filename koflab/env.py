@@ -6,6 +6,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
+from .route import ROUTE_FRAME_LIMIT, RouteProgress
 from .runtime import session
 
 # Screen-relative directions. Index order is part of the checkpoint interface.
@@ -59,8 +60,13 @@ def features(o):
 class KofEnv(gym.Env):
     metadata: ClassVar[dict] = {"render_modes": ["rgb_array"], "render_fps": 15}
 
-    def __init__(self, pool, frame_limit=8000, factory=session, render_mode=None):
+    def __init__(self, pool, frame_limit=None, factory=session, render_mode=None, task="round"):
         super().__init__()
+        if task not in {"round", "route"}:
+            raise ValueError(f"Unknown task: {task}")
+        self.task = task
+        if frame_limit is None:
+            frame_limit = ROUTE_FRAME_LIMIT if task == "route" else 8000
         if not pool or frame_limit < 1:
             raise ValueError("Expected at least one opening and a positive frame limit")
         self.pool = tuple(pool)
@@ -77,7 +83,10 @@ class KofEnv(gym.Env):
         super().reset(seed=seed)
         self.close()
         self.opening = self.pool[self.np_random.integers(len(self.pool))]
-        self.game = self.stack.enter_context(self.factory(self.opening))
+        options = {"route": True} if self.task == "route" else {}
+        self.game = self.stack.enter_context(self.factory(self.opening, **options))
+        self.decisions = 0
+        self.route = RouteProgress(self.game.obs) if self.task == "route" else None
         first = features(self.game.obs)
         self.history.extend([first] * HISTORY)
         return np.concatenate(self.history), {"opening": self.opening.name}
@@ -91,22 +100,42 @@ class KofEnv(gym.Env):
         obs, reward, verdict, truncated = self.game.step_result(
             MASKS[action], frames=4, frame_limit=self.frame_limit
         )
+        self.decisions += 1
+        winner = verdict.winner if verdict else None
+        reason = verdict.reason if verdict else ("frame_limit" if truncated else None)
+        terminated = verdict is not None
+        if self.route and verdict:
+            self.route.record(self.game, verdict)
+            if winner == "p1":
+                reason = self.game.next_bout(self.frame_limit)
+                obs = self.game.obs
+                winner = None
+                terminated, truncated = False, reason is not None
+                if not truncated:
+                    self.route.start_frame = self.game.frames
+                    self.route.opponent = obs.opponent_id
+                    self.history.clear()
+                    self.history.extend([features(obs)] * (HISTORY - 1))
+            elif winner == "draw":
+                # A tied clock alone does not establish Iori's elimination.
+                winner, reason, terminated, truncated = None, "draw_unverified", False, True
         self.history.append(features(obs))
         info = {
             "opening": self.opening.name,
-            "opponent": obs.opponent_id,
+            "opponent": self.route.opponent if self.route else obs.opponent_id,
             "frames": self.game.frames,
             "delta_frames": self.game.frames - before,
-            "decisions": self.game.steps,
+            "decisions": self.decisions,
             "p1_hp": obs.p1,
             "p2_hp": obs.p2,
-            "winner": verdict.winner if verdict else None,
-            "reason": verdict.reason if verdict else ("frame_limit" if truncated else None),
+            "winner": winner,
+            "reason": reason,
+            **({"difficulty": self.game.difficulty, **self.route.info()} if self.route else {}),
         }
         return (
             np.concatenate(self.history),
             float(reward),
-            verdict is not None,
+            terminated,
             bool(truncated),
             info,
         )

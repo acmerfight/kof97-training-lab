@@ -1,6 +1,6 @@
 # 拳皇 97 · 八神强化学习实验室
 
-用 Python 控制普通八神，在原版 MAME 上训练、复测策略。长期指标是固定难度与队伍下，从街机路线起点连续挑战，记录首次被 KO 的位置和一命通关率。当前可运行的任务是单回合对战，并有一条真实模拟器测试覆盖击败不知火舞、自然转场及击中 King。
+用 Python 控制普通八神，在原版 MAME 上训练、复测策略。长期指标是固定难度与队伍下，从街机路线起点连续挑战，记录首次被 KO 的位置和一命通关率。训练和评估默认使用连续街机挑战。八神赢下回合后在同一台模拟器继续打，首次被 KO 或超时判负就结束并记录对手。
 
 ## 在 Apple Silicon Mac 上开始
 
@@ -30,7 +30,7 @@ uv run --locked python -m koflab.evaluate --model runs/smoke/ppo-1024.zip --out 
 uv run --locked tensorboard --logdir runs --host 127.0.0.1
 ```
 
-TensorBoard 默认位于 `http://127.0.0.1:6006`。先看实际游戏帧、游戏帧/秒和按局计算的胜率、截断率，再看回报、策略熵和 PPO 的近似 KL。`worker-*.monitor.csv` 保存每局胜负、对手、决策数、实际帧和最终体力。`progress.csv` 与 TensorBoard 保存训练曲线。`run.json` 记录代码提交、工作树状态、依赖锁摘要、ROM/存档哈希和运行参数。评估目录含 `episodes.csv` 与 `summary.json`，加 `--video` 可保存按决策采样的 15 fps 对局录像。
+TensorBoard 默认位于 `http://127.0.0.1:6006`。先看实际游戏帧、游戏帧/秒和最近 100 次挑战的平均击败人数、截断率，再看回报、策略熵和 PPO 的近似 KL。`worker-*.monitor.csv` 保存每局胜负、对手、决策数、实际帧和最终体力。`progress.csv` 与 TensorBoard 保存训练曲线。`run.json` 记录代码提交、工作树状态、依赖锁摘要、ROM/存档哈希和运行参数。评估目录含 `episodes.csv` 与 `summary.json`，加 `--video` 可保存按决策采样的 15 fps 对局录像。
 
 ### 查看训练进度和诊断失败
 
@@ -44,14 +44,30 @@ tail -f runs/smoke/events.jsonl
 | 想知道什么 | 看哪里 | 怎样读 |
 |---|---|---|
 | 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。每批采样写一条摘要，单批较长时每经过约 30 秒的采样进度写一次心跳。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
-| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。16 项动作占比按当批策略决策数计算。正式训练用独立验证集，总胜率和逐对手胜率标在实际检查点步数上 |
+| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。16 项动作占比按当批策略决策数计算。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
 | 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。磁盘剩余空间按输出目录所在卷统计 |
 | 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
 | 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
 
 每个 PPO 更新在 CSV 里对应一行。TensorBoard 的横轴是策略决策步，比较不同动作时长的实验可用 CSV 中的实际游戏帧对齐。检查点完整写入后才替换目标文件，事件日志保存其 SHA-256。训练遇到非有限观测、动作、奖励或关键损失会报错退出。发生失败后，可用最近一次完整检查点复评。旧运行目录仍可读取原有 CSV 和 TensorBoard 曲线。
 
-### 训练任务定义
+### 连续街机挑战
+
+固定回归开局从普通八神对电脑不知火舞的第一场战斗开始，队伍、难度和开局状态由存档 SHA-256 固定。这份存档的游戏难度为 LEVEL 4。路线模式启动时核对八神的角色编号以及 BIOS 的 P1/P2 参赛状态，只向 P1 发送战斗方向和按钮。每次挑战只在开始加载一次存档。
+
+```bash
+uv run --locked python -m koflab.evaluate --task route --policy script --out runs/route-script
+uv run --locked python -m koflab.train --task route --smoke --steps 4096 --seed 97 --out runs/route-ppo
+uv run --locked python -m koflab.evaluate --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
+```
+
+每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证按平均击败人数选检查点。单一回归存档只用于确定性复测和短训练。
+
+回合胜利后松开按键等待游戏转场，到第一帧可操作时恢复决策；转场计入游戏帧，策略不消耗决策步，回合回血也不计奖励。八神被 KO（含双 KO）或超时判负均失去本次挑战资格。超时平局标为待核实。每次尝试最多 120,000 游戏帧，等待转场上限为 4,800 帧。超过预算、换人或无法识别转场会单独记录截断原因。
+
+实机固定脚本在第 1,734 帧击倒不知火舞，2,777 帧进入 King 战，2,802 帧命中 King，3,680 帧被 King 击倒。原地不动会在 1,570 帧被不知火舞击倒，持续蹲防会在 3,155 帧超时判负。另用蹲重脚脚本验证了打赢 3 名对手后自然进入下一队，第 9,740 帧继续作战，第 11,820 帧双 KO。难度取 ROM 英文设置菜单的 DIFFICULTY 选项，从 BIOS 的 `GAME_DIP` 读出。`PLAYER_MODE` 的两个字节用于核对单人参赛。[Neo Geo 开发手册](https://www.neogeodev.org/NG.pdf#page=50)
+
+### 单回合对照任务（`--task round`）
 
 - 单回合为一个 episode。动作是 16 个离散的屏幕相对按键组合，每次最多持续 4 个游戏帧，允许在终局帧提前结束。每一步奖励为对手掉血减去己方掉血。
 - PPO 使用 CPU 和 MLP，输入最近四次决策时的双方血量、位置、高度、朝向、游戏时钟、气量、对手身份和双方动作等数值。精确编码见 [env.py](koflab/env.py)。同一观测历史和动作映射用于训练和评估。
@@ -67,11 +83,11 @@ uv run --locked python -m koflab.train --manifest local/openings.toml --workers 
 uv run --locked python -m koflab.evaluate --manifest local/openings.toml --split test --model runs/ppo-97/best.zip --out runs/test-97 --video
 ```
 
-正式训练从 `train` 集合抽样。在检查点处，独立环境逐一评估 `validation` 开局，以胜率选取 `best.zip`。冻结方案后在 `test` 上评估。相同开局的确定性重放用于回归。正式报告列出训练种子、每个对手的样本数、胜负平和截断。建议在相同预算下比较多个独立训练种子。
+正式训练从 `train` 集合抽样。在检查点处，独立环境逐一评估 `validation` 开局，路线按平均击败人数、单回合按胜率选取 `best.zip`。冻结方案后在 `test` 上评估。相同开局的确定性重放用于回归。正式报告列出训练种子、每个对手的样本数、胜负平和截断。建议在相同预算下比较多个独立训练种子。
 
 ### 通关指标的边界
 
-当前连续对战测试覆盖不知火舞到 King 的转场。报告全路线成绩前，还需覆盖从投币选队开始、各队间转场、最终通关画面，以及八神首次被击倒与续币的判定。单回合胜率与完整街机路线成绩分别记录。
+路线从首战存档开始。报告全路线通关率还需要独立确认最终战胜利及结局画面。当前评估汇报击败人数和首败对手，转场超时单列为未确认。
 
 ## 测试
 

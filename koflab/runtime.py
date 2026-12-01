@@ -140,7 +140,7 @@ def mame_command(opening, script):
 
 
 @contextmanager
-def session(opening, *, stderr_path=None):
+def session(opening, *, stderr_path=None, route=False):
     module = bridge()
     with ExitStack() as stack:
         working = stack.enter_context(tempfile.TemporaryDirectory(prefix="koflab-"))
@@ -151,7 +151,9 @@ def session(opening, *, stderr_path=None):
 
         def start():
             return subprocess.Popen(
-                mame_command(opening, ROOT / "local/bridge/step.lua"),
+                mame_command(
+                    opening, ROOT / ("koflab/route.lua" if route else "local/bridge/step.lua")
+                ),
                 cwd=working,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -159,7 +161,12 @@ def session(opening, *, stderr_path=None):
                 env={**os.environ, "SDL_VIDEO_DRIVER": "dummy", "SDL_MAC_BACKGROUND_APP": "1"},
             )
 
-        game = module.Round(start)
+        if route:
+            from .route import route_bridge
+
+            game = route_bridge(module, start)
+        else:
+            game = module.Round(start)
         try:
             game.reset()
             yield game

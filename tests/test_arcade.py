@@ -35,3 +35,107 @@ def test_real_projectile_recording(tmp_path):
         )
         assert game(38)["p2"]["hp_raw"] == 103
         assert game(39)["p2"]["hp_raw"] == 90
+
+
+@pytest.mark.arcade
+def test_real_route_ko_transition_and_first_hit():
+    import json
+    from contextlib import closing
+
+    from koflab.env import SCRIPT, KofEnv
+    from koflab.runtime import DEFAULT_MANIFEST, openings
+
+    with closing(
+        KofEnv(openings(DEFAULT_MANIFEST, "regression"), task="route", frame_limit=2802)
+    ) as env:
+        env.reset()
+        process = env.game.process
+        while True:
+            previous = env.game.frames
+            first = env.route.start_frame
+            _, reward, terminated, truncated, info = env.step(
+                SCRIPT[(previous - first) // 4 % len(SCRIPT)]
+            )
+            if previous < 1734 <= info["frames"]:
+                assert not (terminated or truncated)
+                assert env.game.process is process
+                assert (info["frames"], info["opponent"], env.game.obs.p1, env.game.obs.p2) == (
+                    2777,
+                    17,
+                    76,
+                    103,
+                )
+                assert reward == 0  # Mai's display HP was already zero; no reward for HP refill
+                assert json.loads(info["bouts_json"])[0]["end_frame"] == 1734
+            if previous == 2801:
+                assert env.game.obs.p2 == 97 and reward == 6
+            if terminated or truncated:
+                assert truncated and not terminated
+                assert (info["frames"], info["p2_hp"], info["defeated"]) == (2802, 97, 1)
+                assert (info["reason"], info["winner"]) == ("frame_limit", None)
+                break
+
+
+@pytest.mark.arcade
+@pytest.mark.parametrize(
+    ("mask_name", "reason", "expected_frame"),
+    [("idle", "ko", 1570), ("down_left", "time_over", 3155)],
+)
+def test_real_route_elimination(mask_name, reason, expected_frame):
+    from contextlib import closing
+
+    from koflab.env import ACTIONS, KofEnv
+    from koflab.runtime import DEFAULT_MANIFEST, openings
+
+    with closing(KofEnv(openings(DEFAULT_MANIFEST, "regression"), task="route")) as env:
+        env.reset()
+        while True:
+            _, _, term, trunc, info = env.step(tuple(ACTIONS).index(mask_name))
+            if term or trunc:
+                assert term and not trunc
+                assert (info["frames"], info["reason"], info["winner"]) == (
+                    expected_frame,
+                    reason,
+                    "p2",
+                )
+                assert (info["opponent"], info["defeated"]) == (16, 0)
+                break
+
+
+@pytest.mark.arcade
+def test_route_rejects_two_player_save():
+    from koflab.capture import PRACTICE
+    from koflab.runtime import session
+
+    with pytest.raises(ValueError, match="single-player"), session(PRACTICE, route=True):
+        pass
+
+
+@pytest.mark.arcade
+def test_iori_survives_entire_team_and_stops_at_double_ko():
+    from koflab.runtime import DEFAULT_MANIFEST, openings, session
+
+    (opening,) = openings(DEFAULT_MANIFEST, "regression")
+    with session(opening, route=True) as game:
+        assert game.difficulty == 4
+        process = game.process
+        for opponent, arrival, finish in [
+            (16, 0, 1752),
+            (17, 2795, 4139),
+            (15, 5197, 6517),
+            (10, 9740, 11820),
+        ]:
+            assert (game.obs.opponent_id, game.frames) == (opponent, arrival)
+            step = 0
+            while not game.done:
+                obs = game.obs
+                toward = 8 if obs.facing_right else 4
+                mask = (2 if step % 2 == 0 else 130) if abs(obs.x - obs.opponent_x) < 88 else toward
+                _, _, verdict, truncated = game.step_result(mask, frames=4, frame_limit=16000)
+                step += 1
+            assert not truncated and game.frames == finish
+            if opponent == 10:
+                assert verdict.reason == "double_ko" and game.obs.p1_raw >= 128
+            else:
+                assert verdict.winner == "p1"
+                assert game.next_bout(16000) is None and game.process is process

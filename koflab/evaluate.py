@@ -15,12 +15,20 @@ from .telemetry import atomic_json, run_log
 
 
 def evaluate(
-    pool, policy="script", model=None, seed=97, video_dir=None, *, stderr_path=None, on_episode=None
+    pool,
+    policy="script",
+    model=None,
+    seed=97,
+    video_dir=None,
+    *,
+    stderr_path=None,
+    on_episode=None,
+    task="round",
 ):
     rows = []
     for opening in pool:
         options = {"factory": partial(session, stderr_path=stderr_path)} if stderr_path else {}
-        env = KofEnv([opening], render_mode="rgb_array", **options)
+        env = KofEnv([opening], render_mode="rgb_array", task=task, **options)
         with ExitStack() as stack:
             stack.callback(env.close)
             obs, _ = env.reset(seed=seed)
@@ -46,8 +54,13 @@ def evaluate(
                 if model is not None:
                     action, _ = model.predict(obs, deterministic=True)
                     action = int(action)
+                elif policy == "idle":
+                    action = 0
                 elif policy == "script":
-                    action = SCRIPT[step % len(SCRIPT)]
+                    step_in_bout = (
+                        (env.game.frames - env.route.start_frame) // 4 if env.route else step
+                    )
+                    action = SCRIPT[step_in_bout % len(SCRIPT)]
                 else:
                     action = env.action_space.sample()
                 obs, reward, terminated, truncated, info = env.step(action)
@@ -81,6 +94,21 @@ def save_rows(rows, path):
 
 
 def summarize(rows):
+    if "defeated" in rows[0]:
+        return {
+            "attempts": len(rows),
+            "mean_defeated": mean(row["defeated"] for row in rows),
+            "max_defeated": max(row["defeated"] for row in rows),
+            "losses_by_opponent": dict(
+                Counter(
+                    str(row["opponent"])
+                    for row in rows
+                    if row["winner"] == "p2" or row["reason"] == "double_ko"
+                )
+            ),
+            "end_reasons": dict(Counter(row["reason"] for row in rows)),
+        }
+
     def aggregate(group):
         outcomes = Counter(row["winner"] or row["reason"] for row in group)
         return {
@@ -106,8 +134,9 @@ def main():
     parser.add_argument(
         "--split", choices=("regression", "validation", "test", "train"), default="regression"
     )
+    parser.add_argument("--task", choices=("round", "route"), default="route")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--policy", choices=("script", "random"), default="script")
+    group.add_argument("--policy", choices=("script", "random", "idle"), default="script")
     group.add_argument("--model", type=Path)
     parser.add_argument("--seed", type=int, default=97)
     parser.add_argument("--out", type=Path, required=True)
@@ -163,6 +192,7 @@ def run_evaluation(args, journal):
             args.out / "videos" if args.video else None,
             stderr_path=args.out / "evaluation.mame.log",
             on_episode=record,
+            task=args.task,
         )
     summary = {"split": args.split, **summarize(rows)}
     atomic_json(args.out / "summary.json", summary)
