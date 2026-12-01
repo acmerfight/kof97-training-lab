@@ -1,0 +1,7 @@
+# A fixed benchmark. Add independent source games before using held-out metrics.
+[[opening]]
+name = "iori-mai"
+source = "upstream-iori-mai"
+split = "regression"
+file = "rl-iori.sta"
+sha256 = "78eeaa2b7d628ea6074cb5e34aae0397ab6b3261ad32a089b2befd89f6ba2c42"

@@ -1,0 +1,108 @@
+from contextlib import contextmanager
+from types import SimpleNamespace as NS
+
+import numpy as np
+import pytest
+from stable_baselines3.common.env_checker import check_env
+
+from koflab.env import ACTIONS, SCRIPT, KofEnv
+from koflab.evaluate import evaluate
+from koflab.runtime import Opening, openings
+
+OPENING = Opening("fixture", "unit", "regression", "fixture.sta", "0" * 64)
+
+
+class TinyRound:
+    def __init__(self):
+        self.frames = self.steps = 0
+        self.done = False
+        self.obs = NS(
+            p1=103,
+            p2=103,
+            x=50,
+            opponent_x=250,
+            y=0,
+            opponent_y=0,
+            facing_right=True,
+            timer_raw=0x60,
+            stocks=0,
+            power_gauge=0,
+            max_active=False,
+            max_frames_remaining=0,
+            opponent_animation_frames=1,
+            opponent_id=4,
+            animations=[1],
+            opponent_animation=2,
+            width=1,
+            height=1,
+            pixels=bytes([10, 20, 30, 0]),
+        )
+
+    def step_result(self, mask, frames, frame_limit):
+        self.steps += 1
+        self.frames = min(self.frames + frames, frame_limit)
+        if mask == ACTIONS["C"]:
+            result = NS(winner="p1", reason="ko")
+            self.obs.p2 = 0
+        else:
+            result = None
+        truncated = not result and self.frames >= frame_limit
+        self.done = bool(result or truncated)
+        return self.obs, 103 if result else 0, result, truncated
+
+
+@contextmanager
+def tiny_session(_):
+    yield TinyRound()
+
+
+def test_sb3_contract_and_seed():
+    env = KofEnv([OPENING], factory=tiny_session)
+    check_env(env)
+    a, _ = env.reset(seed=42)
+    b, _ = env.reset(seed=42)
+    np.testing.assert_array_equal(a, b)
+    np.testing.assert_array_equal(env.render(), [[[30, 20, 10]]])
+    env.close()
+
+
+@pytest.mark.parametrize(
+    "limit,action,expected", [(3, "idle", (False, True)), (4, "C", (True, False))]
+)
+def test_episode_end(limit, action, expected):
+    env = KofEnv([OPENING], limit, tiny_session)
+    env.reset()
+    _, reward, terminal, truncated, info = env.step(tuple(ACTIONS).index(action))
+    assert (terminal, truncated) == expected
+    assert info["delta_frames"] == limit
+    assert reward == (103 if terminal else 0)
+    with pytest.raises(Exception, match="Reset"):
+        env.step(0)
+    env.close()
+
+
+@pytest.mark.parametrize("same", ["source", "sha256"])
+def test_split_leakage(tmp_path, same):
+    manifest = tmp_path / "data.toml"
+    entries = []
+    for i, split in enumerate(("train", "validation")):
+        source = "a" if same == "source" else str(i)
+        digest = "1" * 64 if same == "sha256" else str(i) * 64
+        entries.append(
+            f'[[opening]]\nname="{i}"\nsource="{source}"\nsplit="{split}"\n'
+            f'file="{i}.sta"\nsha256="{digest}"'
+        )
+    manifest.write_text("\n".join(entries))
+    with pytest.raises(ValueError, match="leaks"):
+        openings(manifest, "train")
+
+
+def test_script_through_evaluator(monkeypatch):
+    import koflab.evaluate as evaluation
+
+    monkeypatch.setattr(
+        evaluation, "KofEnv", lambda pool, **kw: KofEnv(pool, factory=tiny_session, **kw)
+    )
+    (row,) = evaluate([OPENING])
+    assert row["reason"] == "ko" and row["episode_return"] == 103
+    assert row["decisions"] == SCRIPT.index(tuple(ACTIONS).index("C")) + 1
