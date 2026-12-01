@@ -139,3 +139,48 @@ def test_iori_survives_entire_team_and_stops_at_double_ko():
             else:
                 assert verdict.winner == "p1"
                 assert game.next_bout(16000) is None and game.process is process
+
+
+@pytest.mark.arcade
+def test_recorded_seven_win_route():
+    import csv
+    import json
+    from pathlib import Path
+
+    from koflab.route import ROUTE_FRAME_LIMIT, RouteProgress
+    from koflab.runtime import DEFAULT_MANIFEST, openings, session, sha256
+
+    directory = Path(__file__).resolve().parents[1] / "benchmarks/arcade-level4-2026-12-02"
+    record = json.loads((directory / "results.json").read_text())
+    replay = record["tuned_input_replay"]
+    inputs = directory / replay["input_file"]
+    assert sha256(inputs) == replay["input_sha256"]
+    opening = next(
+        o for o in openings(DEFAULT_MANIFEST, record["split"]) if o.name == record["opening"]
+    )
+    assert opening.sha256 == record["opening_sha256"]
+
+    with session(opening, route=True) as game, inputs.open(newline="") as stream:
+        progress = RouteProgress(game.obs)
+        assert game.difficulty == record["difficulty"]
+        for row in csv.DictReader(stream):
+            frame = int(row["frame"])
+            mask = int(row["next_p1_mask"])
+            duration = int(row["max_frames"])
+            assert game.frames == frame
+            if game.done:
+                assert progress.bouts[-1]["winner"] == "p1" and mask == 0
+                assert game.next_bout(ROUTE_FRAME_LIMIT) is None
+                assert game.frames == frame + duration
+                progress.start_frame, progress.opponent = game.frames, game.obs.opponent_id
+            else:
+                _, _, verdict, truncated = game.step_result(
+                    mask, frames=duration, frame_limit=ROUTE_FRAME_LIMIT
+                )
+                assert not truncated
+                if verdict:
+                    progress.record(game, verdict)
+                    assert progress.bouts[-1] == replay["bouts"][len(progress.bouts) - 1]
+        assert game.done and progress.bouts[-1]["winner"] == "p2"
+        assert progress.bouts == replay["bouts"]
+        assert (progress.defeated, game.frames) == (replay["defeated"], replay["frames"])

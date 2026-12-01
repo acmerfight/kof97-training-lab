@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "task": "route",
+  "opening": "iori-mai",
+  "opening_sha256": "78eeaa2b7d628ea6074cb5e34aae0397ab6b3261ad32a089b2befd89f6ba2c42",
+  "split": "regression",
+  "difficulty": 4,
+  "environment": {
+    "manifest_sha256": "1e493009c344debe8f6877b86131ccdca4f17008bbc5bc3540f818abcb933d4f",
+    "lock_sha256": "90c43dabe523739ad90e79fafe7c69789caa186555176d0312be111d6ff3925e",
+    "bridge_revision": "2f4724691ede9d2f52eb45a2ac47459e65d0f28a",
+    "rom_sha256": {
+      "kof97.zip": "804f892924d4650545d3ea2d19fb85670094dc46db882fecaf3e03009e2c4b9f",
+      "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+    },
+    "versions": {
+      "torch": "2.15.0",
+      "stable-baselines3": "2.9.2",
+      "gymnasium": "1.3.0",
+      "numpy": "2.5.5",
+      "tensorboard": "2.21.0"
+    },
+    "python": "3.12.11",
+    "platform": "macOS-27.2.1-arm64-i386-64bit",
+    "mame": "0.289 (mame0289)"
+  },
+  "fixed_script": {
+    "commit": "88ed134bc6d1beecc78433a6c9ad1504754d2fb2",
+    "run_id": "02e86b35da8d494da9aef935db7f17dc",
+    "seed": 97,
+    "result": {
+      "defeated": 1,
+      "frames": 3680,
+      "decisions": 660,
+      "p1_hp": 0,
+      "p2_hp": 69,
+      "opponent": 17,
+      "winner": "p2",
+      "reason": "ko",
+      "episode_return": 14.0
+    }
+  },
+  "tuned_input_replay": {
+    "commit": "88ed134bc6d1beecc78433a6c9ad1504754d2fb2",
+    "run_id": "c7a858f379774ffdb7d879c6c10c5d81",
+    "input_file": "reference-inputs.csv",
+    "input_sha256": "f756badf38004359325982e6dc17c06b3f3b7ee9fe8d7587dedd213b88adbfa3",
+    "frames": 22757,
+    "defeated": 7,
+    "bouts": [
+      {
+        "opponent": 16,
+        "opponent_name": "Mai Shiranui",
+        "start_frame": 0,
+        "end_frame": 1752,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 17,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 17,
+        "opponent_name": "King",
+        "start_frame": 2795,
+        "end_frame": 4139,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 5,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 15,
+        "opponent_name": "Chizuru Kagura",
+        "start_frame": 5197,
+        "end_frame": 6517,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 0,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 10,
+        "opponent_name": "Ralf",
+        "start_frame": 9740,
+        "end_frame": 11817,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 20,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 11,
+        "opponent_name": "Clark",
+        "start_frame": 12834,
+        "end_frame": 14146,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 5,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 9,
+        "opponent_name": "Leona",
+        "start_frame": 15362,
+        "end_frame": 16343,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 1,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 3,
+        "opponent_name": "Terry Bogard",
+        "start_frame": 19457,
+        "end_frame": 21369,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 4,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 5,
+        "opponent_name": "Joe Higashi",
+        "start_frame": 22383,
+        "end_frame": 22757,
+        "winner": "p2",
+        "reason": "ko",
+        "p1_hp": 0,
+        "p2_hp": 103
+      }
+    ]
+  },
+  "ppo": {
+    "training_commit": "88ed134bc6d1beecc78433a6c9ad1504754d2fb2",
+    "training_run_id": "7e1d9d86c97742aab4372826fd6fc70d",
+    "training_seed": 97,
+    "workers": 1,
+    "smoke": true,
+    "training_decisions": 4096,
+    "training_game_frames": 18506,
+    "training_completed_episodes": 5,
+    "hyperparameters": {
+      "n_steps": 256,
+      "batch_size": 64,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "learning_rate": 0.0003,
+      "ent_coef": 0.0,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "normalize_advantage": true,
+      "target_kl": null,
+      "clip_range": 0.2,
+      "policy": "ActorCriticPolicy",
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      }
+    },
+    "checkpoint_sha256": "6c58d9fdc8e1c2e793532fe27fd9123295e5f209ea165884ba32ce50ce8a25a3",
+    "evaluation_commit": "53c1e1fd7bb95b2a938117d523526842c7c7536e",
+    "evaluation_run_id": "dad67b7dc0b14fc986ec91c831b0d5ed",
+    "evaluation_seed": 97,
+    "deterministic_evaluation": true,
+    "evaluation_attempts": 1,
+    "result": {
+      "defeated": 0,
+      "frames": 3146,
+      "decisions": 787,
+      "p1_hp": 19,
+      "p2_hp": 103,
+      "opponent": 16,
+      "winner": "p2",
+      "reason": "time_over",
+      "episode_return": -84.0
+    }
+  },
+  "ending_verified": false,
+  "one_life_clear_rate": null
+}

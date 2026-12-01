@@ -1,0 +1,2 @@
+# Archived input traces are checksummed byte-for-byte before emulator replay.
+benchmarks/**/reference-inputs.csv text eol=lf
