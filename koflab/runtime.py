@@ -110,6 +110,35 @@ def rom_dir():
     return Path(os.getenv("KOF97_ROMS", Path.home() / "Downloads")).resolve()
 
 
+def mame_command(opening, script):
+    return [
+        emulator(),
+        "kof97",
+        "-rompath",
+        str(rom_dir()),
+        "-state",
+        str(opening.path().resolve()),
+        "-skip_gameinfo",
+        "-noautoframeskip",
+        "-frameskip",
+        "0",
+        "-nonvram_save",
+        "-autoboot_delay",
+        "0",
+        "-autoboot_script",
+        str(script),
+        "-video",
+        "none",
+        "-sound",
+        "none",
+        "-nothrottle",
+        "-keyboardprovider",
+        "none",
+        "-joystickprovider",
+        "none",
+    ]
+
+
 @contextmanager
 def session(opening, *, stderr_path=None):
     module = bridge()
@@ -119,36 +148,10 @@ def session(opening, *, stderr_path=None):
         if stderr_path is not None:
             stderr = stack.enter_context(stderr_path.open("a", buffering=1))
             print(f"Opening {opening.name} [{opening.sha256}]", file=stderr)
-        command = [
-            emulator(),
-            "kof97",
-            "-rompath",
-            str(rom_dir()),
-            "-state",
-            str(opening.path().resolve()),
-            "-skip_gameinfo",
-            "-noautoframeskip",
-            "-frameskip",
-            "0",
-            "-nonvram_save",
-            "-autoboot_delay",
-            "0",
-            "-autoboot_script",
-            str(ROOT / "local/bridge/step.lua"),
-            "-video",
-            "none",
-            "-sound",
-            "none",
-            "-nothrottle",
-            "-keyboardprovider",
-            "none",
-            "-joystickprovider",
-            "none",
-        ]
 
         def start():
             return subprocess.Popen(
-                command,
+                mame_command(opening, ROOT / "local/bridge/step.lua"),
                 cwd=working,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
