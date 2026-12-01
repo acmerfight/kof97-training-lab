@@ -1,11 +1,12 @@
 """Train a state-based PPO baseline with local checkpoints and episode metrics."""
 
 import argparse
-import json
-import platform
-import subprocess
+import math
+import shutil
+import traceback
+from collections import Counter, deque
 from dataclasses import asdict
-from importlib.metadata import version
+from functools import partial
 from pathlib import Path
 from time import monotonic
 
@@ -14,11 +15,12 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecCheckNan
 
 from .env import ACTIONS, KofEnv
-from .evaluate import evaluate, save_rows
-from .runtime import DEFAULT_MANIFEST, REVISION, ROOT, emulator, openings, rom_dir, sha256
+from .evaluate import evaluate, save_rows, summarize
+from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
+from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
 
 EPISODE_FIELDS = (
     "opening",
@@ -32,10 +34,45 @@ EPISODE_FIELDS = (
 )
 
 
+class TimedMonitor(Monitor):
+    """Report each reset once, on the first decision of the episode."""
+
+    def __init__(self, *args, error_path=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.error_path = error_path
+
+    def log_worker_error(self):
+        if self.error_path is not None:
+            with self.error_path.open("a") as stream:
+                traceback.print_exc(file=stream)
+
+    def reset(self, **kwargs):
+        started = monotonic()
+        try:
+            result = super().reset(**kwargs)
+        except Exception:
+            self.log_worker_error()
+            raise
+        self.reset_seconds = monotonic() - started
+        return result
+
+    def step(self, action):
+        try:
+            obs, reward, terminated, truncated, info = super().step(action)
+        except Exception:
+            self.log_worker_error()
+            raise
+        if self.reset_seconds is not None:
+            info["reset_seconds"] = self.reset_seconds
+            self.reset_seconds = None
+        return obs, reward, terminated, truncated, info
+
+
 class TrainingMonitor(BaseCallback):
-    def __init__(self, directory, validation, interval, seed):
+    def __init__(self, journal, validation, interval, seed):
         super().__init__()
-        self.directory = directory
+        self.journal = journal
+        self.directory = journal.directory
         self.validation = validation
         self.interval = interval
         self.seed = seed
@@ -43,11 +80,22 @@ class TrainingMonitor(BaseCallback):
         self.last_save = 0
         self.best = -1
         self.started = monotonic()
+        self.actions = Counter()
+        self.window = deque(maxlen=100)
+        self.episodes = 0
+        self.last_heartbeat = self.started
+        self.update_started = None
+        self.rollouts = 0
 
     def _on_step(self):
+        self.actions.update(int(a) for a in self.locals["actions"].flat)
         for info in self.locals["infos"]:
+            if "reset_seconds" in info:
+                self.logger.record_mean("perf/reset_seconds", info["reset_seconds"])
             self.frames += info["delta_frames"]
             if "episode" in info:
+                self.episodes += 1
+                self.window.append((info["winner"], info["reason"]))
                 self.logger.record_mean("arcade/train_win_rate", float(info["winner"] == "p1"))
                 self.logger.record_mean(
                     "arcade/truncation_rate", float(info["reason"] == "frame_limit")
@@ -56,27 +104,100 @@ class TrainingMonitor(BaseCallback):
         self.logger.record(
             "arcade/game_frames_per_second", self.frames / (monotonic() - self.started)
         )
+        self.journal.state.update(
+            decisions=self.num_timesteps, game_frames=self.frames, episodes=self.episodes
+        )
+        if monotonic() - self.last_heartbeat >= 30:
+            self.journal.emit("heartbeat")
+            self.last_heartbeat = monotonic()
         return True
 
     def _on_rollout_start(self):
-        if self.num_timesteps - self.last_save >= self.interval:
+        self.finish_update()
+
+        self.rollout_started = monotonic()
+        self.first_frame = self.frames
+        self.actions.clear()
+
+    def _on_rollout_end(self):
+        seconds = monotonic() - self.rollout_started
+        metrics = host_metrics(self.directory)
+        metrics.update(
+            {
+                "perf/rollout_seconds": seconds,
+                "perf/sampling_frames_per_second": (self.frames - self.first_frame) / seconds,
+                "arcade/completed_episodes": self.episodes,
+            }
+        )
+        for i, name in enumerate(ACTIONS):
+            metrics["actions/" + name] = self.actions[i] / self.actions.total()
+        if self.window:
+            metrics["arcade/last100_episodes"] = len(self.window)
+            for label in ("p1", "p2", "draw"):
+                metrics["arcade/last100_" + label + "_rate"] = sum(
+                    w == label for w, _ in self.window
+                ) / len(self.window)
+            for label in ("frame_limit", "time_over", "double_ko"):
+                metrics["arcade/last100_" + label + "_rate"] = sum(
+                    r == label for _, r in self.window
+                ) / len(self.window)
+        for key, value in metrics.items():
+            self.logger.record(key, value)
+        self.journal.emit("rollout", metrics=metrics)
+        self.last_heartbeat = monotonic()
+        self.rollouts += 1
+        self.update_started = monotonic()
+
+    def finish_update(self, final=False):
+        if self.update_started is None:
+            return
+        self.logger.record("perf/policy_update_seconds", monotonic() - self.update_started)
+        for key in ("train/loss", "train/value_loss", "train/approx_kl"):
+            value = self.logger.name_to_value.get(key)
+            if value is not None and not math.isfinite(float(value)):
+                raise FloatingPointError(
+                    f"{key} is non-finite at decision {self.num_timesteps}: {value}"
+                )
+
+        if final or self.num_timesteps - self.last_save >= self.interval:
             self.checkpoint()
+        # SB3 normally dumps before the PPO update. Align all metrics with the
+        # actual trained checkpoint and write one CSV row per completed rollout.
+        self.model.dump_logs(iteration=self.rollouts)
+        self.update_started = None
 
     def _on_training_end(self):
-        self.checkpoint()
-        self.logger.dump(self.num_timesteps)
+        self.finish_update(final=True)
 
     def checkpoint(self):
         step = self.num_timesteps
-        self.model.save(self.directory / f"ppo-{step}.zip")
+        path = save_checkpoint(self.model, self.directory, f"ppo-{step}.zip")
+        digest = sha256(path)
+        self.journal.state.update(checkpoint=path.name, checkpoint_sha256=digest)
+        self.journal.emit("checkpoint_saved")
         self.last_save = step
         if self.validation:
-            rows = evaluate(self.validation, "ppo", self.model, self.seed)
+            self.journal.emit("validation_started")
+            rows = evaluate(
+                self.validation,
+                "ppo",
+                self.model,
+                self.seed,
+                stderr_path=self.directory / "validation.mame.log",
+            )
             save_rows(rows, self.directory / f"validation-{step}.csv")
-            rate = sum(row["winner"] == "p1" for row in rows) / len(rows)
+            summary = summarize(rows)
+            self.journal.emit("validation_completed", summary=summary)
+            for opponent, result in summary["by_opponent"].items():
+                self.logger.record(f"eval/opponent_{opponent}_win_rate", result["win_rate"])
+            rate = summary["win_rate"]
             self.logger.record("eval/win_rate", rate)
             if rate > self.best:
-                self.model.save(self.directory / "best.zip")
+                # Publish the exact bytes of the already validated checkpoint.
+                tmp = self.directory / ".best.tmp"
+                shutil.copyfile(path, tmp)
+                tmp.replace(self.directory / "best.zip")
+                self.journal.emit("best_selected", win_rate=rate)
                 self.best = rate
 
 
@@ -100,38 +221,34 @@ def main():
     batch = min(64, args.workers * args.rollout)
     if args.workers * args.rollout % batch:
         parser.error("Choose a rollout whose total samples are divisible by the minibatch size")
+    with run_log(args.out, "training", vars(args)) as journal:
+        train_ppo(args, batch, journal)
+
+
+def train_ppo(args, batch, journal):
     train = openings(args.manifest, "regression" if args.smoke else "train")
     validation = [] if args.smoke else openings(args.manifest, "validation")
-    args.out.mkdir(parents=True, exist_ok=False)
-
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
     meta = {
+        **provenance(args.manifest),
         "config": vars(args),
         "actions": ACTIONS,
         "training": [asdict(o) for o in train],
         "validation": [asdict(o) for o in validation],
-        "bridge_revision": REVISION,
-        "lock_sha256": sha256(ROOT / "uv.lock"),
-        "git": git("rev-parse", "HEAD"),
-        "dirty": bool(git("status", "--porcelain")),
-        "platform": platform.platform(),
-        "python": platform.python_version(),
-        "versions": {
-            p: version(p)
-            for p in ("torch", "stable-baselines3", "gymnasium", "numpy", "tensorboard")
-        },
-        "mame": subprocess.check_output([emulator(), "-version"], text=True).strip(),
-        "rom_sha256": {name: sha256(rom_dir() / name) for name in ("kof97.zip", "neogeo.zip")},
     }
-    (args.out / "run.json").write_text(json.dumps(meta, default=str, indent=2))
+    meta["run_id"] = journal.state["run_id"]
+    atomic_json(args.out / "run.json", meta)
     torch.set_num_threads(1)
 
     def worker(i):
         def create():
-            return Monitor(
-                KofEnv(train), str(args.out / f"worker-{i}"), info_keywords=EPISODE_FIELDS
+            return TimedMonitor(
+                KofEnv(
+                    train, factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log")
+                ),
+                str(args.out / f"worker-{i}"),
+                info_keywords=EPISODE_FIELDS,
+                error_path=args.out / f"worker-{i}.error.log",
             )
 
         return create
@@ -142,6 +259,7 @@ def main():
         if args.workers == 1
         else SubprocVecEnv(factories, start_method="spawn")
     )
+    env = VecCheckNan(env, raise_exception=True)
     try:
         model = PPO(
             "MlpPolicy",
@@ -153,11 +271,32 @@ def main():
             learning_rate=3e-4,
             verbose=0,
         )
+        meta["ppo"] = {
+            name: getattr(model, name)
+            for name in (
+                "n_steps",
+                "batch_size",
+                "n_epochs",
+                "gamma",
+                "gae_lambda",
+                "learning_rate",
+                "ent_coef",
+                "vf_coef",
+                "max_grad_norm",
+                "normalize_advantage",
+                "target_kl",
+            )
+        }
+        meta["ppo"]["clip_range"] = float(model.clip_range(1.0))
+        meta["ppo"]["policy"] = type(model.policy).__name__
+        meta["ppo"]["net_arch"] = model.policy.net_arch
+        atomic_json(args.out / "run.json", meta)
         model.set_logger(configure(str(args.out), ["csv", "tensorboard"]))
         try:
             model.learn(
                 total_timesteps=args.steps,
-                callback=TrainingMonitor(args.out, validation, args.checkpoint_every, args.seed),
+                log_interval=None,
+                callback=TrainingMonitor(journal, validation, args.checkpoint_every, args.seed),
             )
         finally:
             model.logger.close()

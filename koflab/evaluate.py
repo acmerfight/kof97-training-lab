@@ -5,16 +5,22 @@ import csv
 import json
 from collections import Counter
 from contextlib import ExitStack
+from functools import partial
 from pathlib import Path
+from statistics import mean
 
 from .env import SCRIPT, KofEnv
-from .runtime import DEFAULT_MANIFEST, openings
+from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
+from .telemetry import atomic_json, run_log
 
 
-def evaluate(pool, policy="script", model=None, seed=97, video_dir=None):
+def evaluate(
+    pool, policy="script", model=None, seed=97, video_dir=None, *, stderr_path=None, on_episode=None
+):
     rows = []
     for opening in pool:
-        env = KofEnv([opening], render_mode="rgb_array")
+        options = {"factory": partial(session, stderr_path=stderr_path)} if stderr_path else {}
+        env = KofEnv([opening], render_mode="rgb_array", **options)
         with ExitStack() as stack:
             stack.callback(env.close)
             obs, _ = env.reset(seed=seed)
@@ -62,6 +68,8 @@ def evaluate(pool, policy="script", model=None, seed=97, video_dir=None):
                     policy=policy,
                 )
             )
+            if on_episode:
+                on_episode(rows[-1])
     return rows
 
 
@@ -70,6 +78,26 @@ def save_rows(rows, path):
         writer = csv.DictWriter(out, fieldnames=rows[0])
         writer.writeheader()
         writer.writerows(rows)
+
+
+def summarize(rows):
+    def aggregate(group):
+        outcomes = Counter(row["winner"] or row["reason"] for row in group)
+        return {
+            "openings": len(group),
+            "outcomes": dict(outcomes),
+            "win_rate": outcomes["p1"] / len(group),
+            "mean_return": mean(row["episode_return"] for row in group),
+            "end_reasons": dict(Counter(row["reason"] for row in group)),
+        }
+
+    opponents = {}
+    for row in rows:
+        opponents.setdefault(str(row["opponent"]), []).append(row)
+    return {
+        **aggregate(rows),
+        "by_opponent": {key: aggregate(group) for key, group in opponents.items()},
+    }
 
 
 def main():
@@ -85,29 +113,60 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
+    with run_log(args.out, "evaluation", vars(args)) as journal:
+        run_evaluation(args, journal)
+
+
+def run_evaluation(args, journal):
     model = None
     if args.model:
         from stable_baselines3 import PPO
 
         model = PPO.load(args.model, device="cpu")
+        journal.state["model_sha256"] = sha256(
+            args.model if args.model.exists() else Path(str(args.model) + ".zip")
+        )
     pool = openings(args.manifest, args.split)
-    args.out.mkdir(parents=True, exist_ok=False)
-    rows = evaluate(
-        pool,
-        str(args.model) if model else args.policy,
-        model,
-        args.seed,
-        args.out / "videos" if args.video else None,
+    atomic_json(
+        args.out / "run.json",
+        {
+            **provenance(args.manifest),
+            "config": vars(args),
+            "run_id": journal.state["run_id"],
+            "model_sha256": journal.state.get("model_sha256"),
+        },
     )
-    save_rows(rows, args.out / "episodes.csv")
-    counts = Counter(row["winner"] or row["reason"] for row in rows)
-    summary = {
-        "split": args.split,
-        "openings": len(rows),
-        "outcomes": counts,
-        "win_rate": counts["p1"] / len(rows),
-    }
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=2))
+    with (args.out / "episodes.csv").open("x", newline="") as stream:
+        writer = None
+
+        def record(row):
+            nonlocal writer
+            if writer is None:
+                writer = csv.DictWriter(stream, fieldnames=row)
+                writer.writeheader()
+            writer.writerow(row)
+            stream.flush()
+            journal.state["game_frames"] += row["frames"]
+            journal.state["decisions"] += row["decisions"]
+            journal.emit(
+                "episode_completed",
+                opening=row["opening"],
+                winner=row["winner"],
+                reason=row["reason"],
+            )
+
+        rows = evaluate(
+            pool,
+            str(args.model) if model else args.policy,
+            model,
+            args.seed,
+            args.out / "videos" if args.video else None,
+            stderr_path=args.out / "evaluation.mame.log",
+            on_episode=record,
+        )
+    summary = {"split": args.split, **summarize(rows)}
+    atomic_json(args.out / "summary.json", summary)
+    journal.emit("evaluation_summary", **summary)
     print(json.dumps(summary))
 
 

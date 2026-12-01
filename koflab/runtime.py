@@ -3,14 +3,17 @@
 import hashlib
 import importlib.util
 import os
+import platform
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
-from contextlib import contextmanager
+import traceback
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from functools import cache
+from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +62,27 @@ def openings(manifest, split):
     return chosen
 
 
+def provenance(manifest):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
+
+    return {
+        "manifest_sha256": sha256(Path(manifest)),
+        "bridge_revision": REVISION,
+        "lock_sha256": sha256(ROOT / "uv.lock"),
+        "git": git("rev-parse", "HEAD"),
+        "dirty": bool(git("status", "--porcelain")),
+        "platform": platform.platform(),
+        "python": platform.python_version(),
+        "versions": {
+            p: version(p)
+            for p in ("torch", "stable-baselines3", "gymnasium", "numpy", "tensorboard")
+        },
+        "mame": subprocess.check_output([emulator(), "-version"], text=True).strip(),
+        "rom_sha256": {name: sha256(rom_dir() / name) for name in ("kof97.zip", "neogeo.zip")},
+    }
+
+
 def emulator():
     candidates = [
         os.getenv("KOF97_MAME"),
@@ -87,9 +111,14 @@ def rom_dir():
 
 
 @contextmanager
-def session(opening):
+def session(opening, *, stderr_path=None):
     module = bridge()
-    with tempfile.TemporaryDirectory(prefix="koflab-") as working:
+    with ExitStack() as stack:
+        working = stack.enter_context(tempfile.TemporaryDirectory(prefix="koflab-"))
+        stderr = None
+        if stderr_path is not None:
+            stderr = stack.enter_context(stderr_path.open("a", buffering=1))
+            print(f"Opening {opening.name} [{opening.sha256}]", file=stderr)
         command = [
             emulator(),
             "kof97",
@@ -123,6 +152,7 @@ def session(opening):
                 cwd=working,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
+                stderr=stderr,
                 env={**os.environ, "SDL_VIDEO_DRIVER": "dummy", "SDL_MAC_BACKGROUND_APP": "1"},
             )
 
@@ -130,5 +160,9 @@ def session(opening):
         try:
             game.reset()
             yield game
+        except Exception:
+            if stderr is not None:
+                traceback.print_exc(file=stderr)
+            raise
         finally:
             game.close()

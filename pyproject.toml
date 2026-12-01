@@ -4,8 +4,13 @@ version = "0.1.0"
 description = "Reproducible single-round reinforcement learning for KOF '97"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "gymnasium>=1.2,<1.4", "stable-baselines3>=2.7,<3",
-    "imageio-ffmpeg>=0.6,<1", "tensorboard>=2.19,<3", "torch>=2.6,<3", "numpy>=1.26,<3",
+    "gymnasium>=1.2,<1.4",
+    "stable-baselines3>=2.7,<3",
+    "imageio-ffmpeg>=0.6,<1",
+    "tensorboard>=2.19,<3",
+    "torch>=2.6,<3",
+    "numpy>=1.26,<3",
+    "psutil>=6,<8",
 ]
 
 [dependency-groups]

@@ -106,3 +106,49 @@ def test_script_through_evaluator(monkeypatch):
     (row,) = evaluate([OPENING])
     assert row["reason"] == "ko" and row["episode_return"] == 103
     assert row["decisions"] == SCRIPT.index(tuple(ACTIONS).index("C")) + 1
+
+
+def test_ppo_logs_and_checkpoints_match_each_update(tmp_path, monkeypatch):
+    import csv
+    import json
+
+    import torch
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.logger import configure
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+
+    import koflab.evaluate as evaluation
+    from koflab.runtime import sha256
+    from koflab.telemetry import run_log
+    from koflab.train import EPISODE_FIELDS, TimedMonitor, TrainingMonitor
+
+    monkeypatch.setattr(
+        evaluation, "KofEnv", lambda pool, **kw: KofEnv(pool, frame_limit=8, factory=tiny_session)
+    )
+    directory = tmp_path / "run"
+    torch.set_num_threads(1)
+    with run_log(directory, "training", {}) as log:
+        env = TimedMonitor(
+            KofEnv([OPENING], frame_limit=8, factory=tiny_session),
+            str(directory / "worker-0"),
+            info_keywords=EPISODE_FIELDS,
+        )
+        model = PPO("MlpPolicy", env, n_steps=8, batch_size=8, n_epochs=1, seed=8, device="cpu")
+        logger = configure(str(directory), ["csv", "tensorboard"])
+        model.set_logger(logger)
+        try:
+            model.learn(16, log_interval=None, callback=TrainingMonitor(log, [OPENING], 8, 8))
+        finally:
+            logger.close()
+            env.close()
+    with (directory / "progress.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert [int(r["time/total_timesteps"]) for r in rows] == [8, 16]
+    assert all(r["train/loss"] and r["eval/win_rate"] for r in rows)
+    assert all(sum(float(r["actions/" + k]) for k in ACTIONS) == pytest.approx(1) for r in rows)
+    events = [json.loads(line) for line in (directory / "events.jsonl").read_text().splitlines()]
+    best = [e for e in events if e["event"] == "best_selected"][-1]
+    assert sha256(directory / "best.zip") == best["checkpoint_sha256"]
+    acc = EventAccumulator(str(directory)).Reload()
+    assert [s.step for s in acc.Scalars("eval/win_rate")] == [8, 16]
+    assert len(acc.Scalars("system/process_tree_rss_mib")) == 2

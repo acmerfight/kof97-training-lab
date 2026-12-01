@@ -32,6 +32,25 @@ uv run --locked tensorboard --logdir runs --host 127.0.0.1
 
 TensorBoard 默认位于 `http://127.0.0.1:6006`。先看实际游戏帧、游戏帧/秒和按局计算的胜率、截断率，再看回报、策略熵和 PPO 的近似 KL。`worker-*.monitor.csv` 保存每局胜负、对手、决策数、实际帧和最终体力。`progress.csv` 与 TensorBoard 保存训练曲线。`run.json` 记录代码提交、工作树状态、依赖锁摘要、ROM/存档哈希和运行参数。评估目录含 `episodes.csv` 与 `summary.json`，加 `--video` 可保存按决策采样的 15 fps 对局录像。
 
+### 查看训练进度和诊断失败
+
+每次训练和独立评估都有唯一的 run ID。以下命令读取最近一次写入的状态与事件，可以在训练进行中运行。用实际运行目录替换示例路径。
+
+```bash
+uv run --locked python -m koflab.status runs/smoke
+tail -f runs/smoke/events.jsonl
+```
+
+| 想知道什么 | 看哪里 | 怎样读 |
+|---|---|---|
+| 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。每批采样写一条摘要，单批较长时每经过约 30 秒的采样进度写一次心跳。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
+| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。16 项动作占比按当批策略决策数计算。正式训练用独立验证集，总胜率和逐对手胜率标在实际检查点步数上 |
+| 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。磁盘剩余空间按输出目录所在卷统计 |
+| 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
+| 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
+
+每个 PPO 更新在 CSV 里对应一行。TensorBoard 的横轴是策略决策步，比较不同动作时长的实验可用 CSV 中的实际游戏帧对齐。检查点完整写入后才替换目标文件，事件日志保存其 SHA-256。训练遇到非有限观测、动作、奖励或关键损失会报错退出。发生失败后，可用最近一次完整检查点复评。旧运行目录仍可读取原有 CSV 和 TensorBoard 曲线。
+
 ### 训练任务定义
 
 - 单回合为一个 episode。动作是 16 个离散的屏幕相对按键组合，每次最多持续 4 个游戏帧，允许在终局帧提前结束。每一步奖励为对手掉血减去己方掉血。
