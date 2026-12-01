@@ -76,6 +76,20 @@ COMMANDS = commands()
 IMAGE_SIZE = (112, 84)  # width, height; retain the complete arcade HUD
 
 
+def action_spec(interface):
+    if interface == "state":
+        return [[name, mask] for name, mask in ACTIONS.items()]
+    return [
+        {
+            "name": c.name,
+            "inputs": [list(pair) for pair in c.inputs],
+            "needs_stock": c.needs_stock,
+            "activate_max": c.activate_max,
+        }
+        for c in COMMANDS
+    ]
+
+
 def available(command, obs):
     return (not command.needs_stock or obs.stocks > 0) and (
         not command.activate_max or not obs.max_active

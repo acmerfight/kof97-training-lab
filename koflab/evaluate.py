@@ -9,10 +9,10 @@ from functools import partial
 from pathlib import Path
 from statistics import mean
 
-from .env import SCRIPT, KofEnv
-from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
+from .env import ACTIONS, SCRIPT, KofEnv
+from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, run_log
-from .vision import VisionEnv
+from .vision import COMMANDS, VisionEnv, action_spec
 
 
 def evaluate(
@@ -27,9 +27,22 @@ def evaluate(
     task="round",
     interface="state",
 ):
+    names = tuple(c.name for c in COMMANDS) if interface == "vision" else tuple(ACTIONS)
+    constant = None
+    if policy.startswith("constant:"):
+        name = policy.removeprefix("constant:")
+        if name not in names:
+            raise ValueError(f"Unknown {interface} command: {name}")
+        constant = names.index(name)
+    if hasattr(model, "koflab_contract") and model.koflab_contract["actions"] != action_spec(
+        interface
+    ):
+        raise ValueError("Checkpoint action definition differs from current interface")
     rows = []
     for opening in pool:
         options = {"factory": partial(session, stderr_path=stderr_path)} if stderr_path else {}
+        if stderr_path is not None:
+            options["review_dir"] = stderr_path.parent / "reviews" / "evaluation"
         env_class = VisionEnv if interface == "vision" else KofEnv
         env = env_class([opening], render_mode="rgb_array", task=task, **options)
         if model is not None and (
@@ -60,10 +73,13 @@ def evaluate(
             env.action_space.seed(seed)
             total = 0
             step = 0
+            requested = Counter()
             while True:
                 if model is not None:
                     action, _ = model.predict(obs, deterministic=True)
                     action = int(action)
+                elif constant is not None:
+                    action = constant
                 elif policy == "idle":
                     action = 0
                 elif policy == "script":
@@ -73,6 +89,7 @@ def evaluate(
                     action = SCRIPT[step_in_bout % len(SCRIPT)]
                 else:
                     action = env.action_space.sample()
+                requested[int(action)] += 1
                 obs, reward, terminated, truncated, info = env.step(action)
                 if video is not None:
                     video.send(env.render())
@@ -84,6 +101,10 @@ def evaluate(
                 dict(
                     **info,
                     episode_return=total,
+                    dominant_action=names[requested.most_common(1)[0][0]],
+                    dominant_action_index=requested.most_common(1)[0][0],
+                    dominant_action_fraction=max(requested.values()) / step,
+                    distinct_actions=len(requested),
                     split=opening.split,
                     source=opening.source,
                     seed=seed,
@@ -105,8 +126,22 @@ def save_rows(rows, path):
 
 def summarize(rows):
     if "defeated" in rows[0]:
+        fought = {}
+        for row in rows:
+            for bout in json.loads(row.get("bouts_json", "[]")):
+                totals = fought.setdefault(str(bout["opponent"]), Counter())
+                totals["bouts"] += 1
+                totals["wins"] += int(bout["winner"] == "p1")
+        diagnostics = {}
+        if all("dominant_action_fraction" in row for row in rows):
+            diagnostics["mean_dominant_action_fraction"] = mean(
+                row["dominant_action_fraction"] for row in rows
+            )
         return {
             "attempts": len(rows),
+            "clear_rate": None,
+            "by_bout_opponent": fought,
+            **diagnostics,
             "mean_defeated": mean(row["defeated"] for row in rows),
             "max_defeated": max(row["defeated"] for row in rows),
             "losses_by_opponent": dict(
@@ -140,7 +175,7 @@ def summarize(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument(
         "--split", choices=("regression", "validation", "test", "train"), default="regression"
     )
@@ -153,10 +188,14 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--policy", choices=("script", "random", "idle"), default="script")
     group.add_argument("--model", type=Path)
+    group.add_argument("--constant-command", choices=[c.name for c in COMMANDS])
     parser.add_argument("--seed", type=int, default=97)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
+    args.manifest = args.manifest or (
+        DEFAULT_MANIFEST if args.split == "regression" else FORMAL_MANIFEST
+    )
     with run_log(args.out, "evaluation", vars(args)) as journal:
         run_evaluation(args, journal)
 
@@ -209,7 +248,9 @@ def run_evaluation(args, journal):
 
         rows = evaluate(
             pool,
-            str(args.model) if model else args.policy,
+            str(args.model)
+            if model
+            else (f"constant:{args.constant_command}" if args.constant_command else args.policy),
             model,
             args.seed,
             args.out / "videos" if args.video else None,

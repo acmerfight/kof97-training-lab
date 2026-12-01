@@ -1,11 +1,11 @@
 import pytest
 
-from koflab.doctor import main
+from koflab.doctor import verify_regression
 
 
 @pytest.mark.arcade
 def test_real_mame_round_and_transition():
-    main()
+    verify_regression()
 
 
 @pytest.mark.arcade
@@ -184,3 +184,20 @@ def test_recorded_seven_win_route():
         assert game.done and progress.bouts[-1]["winner"] == "p2"
         assert progress.bouts == replay["bouts"]
         assert (progress.defeated, game.frames) == (replay["defeated"], replay["frames"])
+
+
+@pytest.mark.arcade
+def test_cold_boot_reproduces_visual_trace_and_settled_clock(tmp_path, monkeypatch):
+    from koflab.prepare_openings import RECIPE, capture
+    from koflab.runtime import session
+
+    monkeypatch.setenv("KOF97_STATES", str(tmp_path))
+    reference = next(row for row in RECIPE if row["delay"] == 6)
+    opening, opponent, trace = capture((reference["split"], reference["delay"]))
+    assert (opponent, trace) == (reference["opponent"], reference["trace_sha256"])
+    with session(opening, route=True, visual=True) as game:
+        assert game.obs.phase_raw == 0
+        while not game.done:
+            obs, _, verdict, truncated = game.step_result(6, frames=120, frame_limit=5000)
+        assert not truncated and (verdict.reason, verdict.winner) == ("time_over", "p2")
+        assert (game.frames, obs.phase_raw, obs.p1, obs.p2) == (3161, 3, 1, 103)

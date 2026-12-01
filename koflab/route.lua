@@ -26,7 +26,8 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     local p1, p2 = memory:read_u8(0x108239), memory:read_u8(0x108439)
     local phase, timer = memory:read_u8(0x10a83e), memory:read_u8(0x10a83a)
     -- 00 can remain on the clock during live attacks. Wait for TIME OVER settlement.
-    local time_over = timer == 0 and (phase & 0x3f) == 0x23
+    local in_match = memory:read_u8(0x10b092)
+    local time_over = in_match > 0 and timer == 0 and (phase & 0x1f) == 3
     local opponent_id = memory:read_u8(0x108371) -- referee: bout record
     local current = 0
     if not visual_only then
@@ -43,7 +44,7 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     local both_alive = p1 < 128 and p2 < 128
     local stop
     if stop_mode == "arrival" then
-        stop = phase == 0x20 and both_alive and timer > 0
+        stop = in_match > 0 and (phase == 0 or phase == 0x20) and both_alive and timer > 0
     else
         stop = not both_alive or time_over
     end
@@ -70,8 +71,8 @@ frame_subscription = emu.add_machine_frame_notifier(function()
         memory:read_u8(0x1082e3), frame_number, opponent_id,
         phase, timer, time_over and 1 or 0, gauge, max_active and 1 or 0, remaining,
         y, opponent_y, current, opponent_animation_frames, actions), pixels)
-    io.stdout:write(string.format("PLAYER %d %d %d %d\n", memory:read_u8(0x108171),
-        memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1))
+    io.stdout:write(string.format("PLAYER %d %d %d %d %d\n", memory:read_u8(0x108171),
+        memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1, in_match))
     io.stdout:flush()
     trace = {}
     local line = io.stdin:read("*l")

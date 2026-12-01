@@ -1,0 +1,98 @@
+[
+  {
+    "split": "train",
+    "delay": 0,
+    "opponent": 25,
+    "trace_sha256": "84e809408082ad496a8334771083acd1221fce2788e32c22f2da529ca641feba"
+  },
+  {
+    "split": "train",
+    "delay": 6,
+    "opponent": 3,
+    "trace_sha256": "3e7c17f94c9a97b8d00af19975b6277744dff5ae5e454606e6bdd0dd52fa8117"
+  },
+  {
+    "split": "train",
+    "delay": 12,
+    "opponent": 13,
+    "trace_sha256": "d7ab9271fc251930ab59945b3b2e2988304dd4804f8b90a50b0a57d598f38187"
+  },
+  {
+    "split": "train",
+    "delay": 18,
+    "opponent": 26,
+    "trace_sha256": "a8bb2d8ae77739d1efb399312a3cac5a5aea2c7bf674c04e896d52df1e12b367"
+  },
+  {
+    "split": "train",
+    "delay": 22,
+    "opponent": 2,
+    "trace_sha256": "c9d1696766e6ab34ae1ba89fbb674686dd8a2db2a7acb23441443fc40d9c98b6"
+  },
+  {
+    "split": "train",
+    "delay": 30,
+    "opponent": 15,
+    "trace_sha256": "e7bc683b57a393ec88d762e00218fbf7055c12d2f8e9c9a3cc78a1fd3ad82801"
+  },
+  {
+    "split": "train",
+    "delay": 36,
+    "opponent": 0,
+    "trace_sha256": "a33a87da879417c10cae9881fc17264cd6ffb571f467bfd1e42722d3e1f8f9cd"
+  },
+  {
+    "split": "train",
+    "delay": 42,
+    "opponent": 9,
+    "trace_sha256": "1698435d2d97ed51c20e9f45efb7158dd7d030ffe67a43c4d51f00104f8f85e5"
+  },
+  {
+    "split": "validation",
+    "delay": 3,
+    "opponent": 2,
+    "trace_sha256": "2ac9e2a4de75d33f756689a90f4a1bc8a3dac02c3233f6567ff03d9d27741393"
+  },
+  {
+    "split": "validation",
+    "delay": 15,
+    "opponent": 15,
+    "trace_sha256": "7f4f9b7b79eb54cf7e1ec8115a19cf6b4b2c424349a1f569b51d0ed7ae8b53b3"
+  },
+  {
+    "split": "validation",
+    "delay": 27,
+    "opponent": 13,
+    "trace_sha256": "09100352adf75c92da2ee7770f94d0959206d800da42afc42143c6d2c90a6336"
+  },
+  {
+    "split": "validation",
+    "delay": 39,
+    "opponent": 4,
+    "trace_sha256": "76403db6d8b5a2db2063c2cd6b8e871005090e1fa63660c622a41ce915a1a9c6"
+  },
+  {
+    "split": "test",
+    "delay": 4,
+    "opponent": 0,
+    "trace_sha256": "b76eb17de752a49eb2c0ac566071460ae3762b773bdc6b4454ffac3ebe50088e"
+  },
+  {
+    "split": "test",
+    "delay": 16,
+    "opponent": 24,
+    "trace_sha256": "b3a15a5542c8c0b3d1b894d24a3eb3fbfe27636c8a4d0b24861ddb74bc189b98"
+  },
+  {
+    "split": "test",
+    "delay": 28,
+    "opponent": 13,
+    "trace_sha256": "4e83194a492a08ee2b417d580ed2b29a0979621951d26dbc0a13a7824b031afd"
+  },
+  {
+    "split": "test",
+    "delay": 40,
+    "opponent": 11,
+    "trace_sha256": "5bbf9c965001c61e3a0fc3812c2c8981fe4426f22534c161eef41561b6ead162"
+  }
+]

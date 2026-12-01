@@ -1,10 +1,12 @@
 from collections import deque
 from contextlib import ExitStack
 from typing import ClassVar
+from uuid import uuid4
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
+from PIL import Image
 
 from .route import ROUTE_FRAME_LIMIT, RouteProgress
 from .runtime import session
@@ -62,11 +64,20 @@ class KofEnv(gym.Env):
 
     visual = False
 
-    def __init__(self, pool, frame_limit=None, factory=session, render_mode=None, task="round"):
+    def __init__(
+        self,
+        pool,
+        frame_limit=None,
+        factory=session,
+        render_mode=None,
+        task="round",
+        review_dir=None,
+    ):
         super().__init__()
         if task not in {"round", "route"}:
             raise ValueError(f"Unknown task: {task}")
         self.task = task
+        self.review_dir = review_dir
         if frame_limit is None:
             frame_limit = ROUTE_FRAME_LIMIT if task == "route" else 8000
         if not pool or frame_limit < 1:
@@ -89,6 +100,7 @@ class KofEnv(gym.Env):
         if self.visual:
             options.update(route=True, visual=True)
         self.game = self.stack.enter_context(self.factory(self.opening, **options))
+        self.game.capture_transition = self.review_dir is not None
         self.decisions = 0
         self.route = RouteProgress(self.game.obs) if self.task == "route" else None
         self._push(self.game.obs, reset=True)
@@ -126,9 +138,11 @@ class KofEnv(gym.Env):
         winner = verdict.winner if verdict else None
         reason = verdict.reason if verdict else ("frame_limit" if truncated else None)
         terminated = verdict is not None
+        review = None
         if self.route and verdict:
             self.route.record(self.game, verdict)
             if winner == "p1":
+                victory = (self.game.frames, obs)
                 reason = self.game.next_bout(self.frame_limit)
                 obs = self.game.obs
                 winner = None
@@ -136,6 +150,24 @@ class KofEnv(gym.Env):
                 if not truncated:
                     self.route.start_frame = self.game.frames
                     self.route.opponent = obs.opponent_id
+                if self.review_dir and reason in {
+                    "transition_unverified",
+                    "fighter_changed",
+                    "player_mode_changed",
+                }:
+                    directory = self.review_dir / uuid4().hex
+                    directory.mkdir(parents=True)
+                    samples = [
+                        victory,
+                        *getattr(self.game, "transition_samples", []),
+                        (self.game.frames, obs),
+                    ]
+                    for frame, sample in dict(samples).items():
+                        image = Image.frombytes(
+                            "RGB", (sample.width, sample.height), sample.pixels, "raw", "BGRX"
+                        )
+                        image.save(directory / f"{frame:06d}.png")
+                    review = str(directory)
                 self._push(obs, reset=True)
             elif winner == "draw":
                 # A tied clock alone does not establish Iori's elimination.
@@ -150,7 +182,15 @@ class KofEnv(gym.Env):
             "p2_hp": obs.p2,
             "winner": winner,
             "reason": reason,
-            **({"difficulty": self.game.difficulty, **self.route.info()} if self.route else {}),
+            **(
+                {
+                    "difficulty": self.game.difficulty,
+                    "review_frames_dir": review,
+                    **self.route.info(),
+                }
+                if self.route
+                else {}
+            ),
         }
         return (
             self._observation(),

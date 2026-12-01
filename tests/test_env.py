@@ -155,7 +155,7 @@ def test_ppo_logs_and_checkpoints_match_each_update(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("transition_result", [None, "transition_unverified"])
-def test_continuous_episode_contract(transition_result):
+def test_continuous_episode_contract(transition_result, tmp_path):
     import json
 
     class Turnaround(TinyRound):
@@ -184,7 +184,7 @@ def test_continuous_episode_contract(transition_result):
         assert route
         yield Turnaround()
 
-    env = KofEnv([OPENING], factory=game, task="route")
+    env = KofEnv([OPENING], factory=game, task="route", review_dir=tmp_path)
     try:
         env.reset()
         _, reward, term, trunc, info = env.step(tuple(ACTIONS).index("C"))
@@ -192,6 +192,13 @@ def test_continuous_episode_contract(transition_result):
         assert reward == 103 and info["winner"] is None
         assert (info["frames"], info["decisions"], info["defeated"]) == (18, 1, 1)
         assert info["reason"] == transition_result
+        if trunc:
+            from pathlib import Path
+
+            assert sorted(p.name for p in Path(info["review_frames_dir"]).glob("*.png")) == [
+                "000004.png",
+                "000018.png",
+            ]
         if not trunc:
             _, _, term, trunc, info = env.step(0)
             assert term and not trunc
@@ -201,3 +208,12 @@ def test_continuous_episode_contract(transition_result):
             env.step(0)
     finally:
         env.close()
+
+
+def test_constant_command_control(monkeypatch):
+    import koflab.evaluate as evaluation
+
+    monkeypatch.setattr(evaluation, "KofEnv", lambda pool, **kw: KofEnv(pool, factory=tiny_session))
+    (row,) = evaluate([OPENING], "constant:C")
+    assert row["dominant_action"] == "C" and row["distinct_actions"] == 1
+    assert row["dominant_action_fraction"] == 1 and row["winner"] == "p1"

@@ -1,7 +1,7 @@
 [project]
 name = "kof97-training-lab"
 version = "0.1.0"
-description = "Reproducible single-round reinforcement learning for KOF '97"
+description = "Visual reinforcement learning for single-life KOF '97 arcade runs"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "gymnasium>=1.2,<1.4",

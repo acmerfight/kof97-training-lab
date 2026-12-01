@@ -2,6 +2,8 @@
 
 用 Python 控制普通八神，在原版 MAME 上训练、复测策略。长期指标是固定难度与队伍下，从街机路线起点连续挑战，记录首次被 KO 的位置和一命通关率。训练和评估默认使用连续街机挑战。八神赢下回合后在同一台模拟器继续打，首次被 KO 或超时判负就结束并记录对手。
 
+**训练准备状态**　MAME 0.289 上已验证视觉策略接口、八神单人连续对战、独立开局、检查点恢复和动作集中度监控。正式训练使用难度 4 的 8 个训练开局，另有 4 个验证和 4 个保留测试开局。当前能可靠比较的主指标是每次挑战连续击败的人数。最终 Boss 胜利与结局的自动裁判仍待实机正例验收。
+
 ## 八神的视觉策略
 
 训练入口默认使用 `--interface vision --task route`。策略每次接收最近四次采样的完整街机灰度画面（每张 112×84，保留双方血条和 HUD），以及八神的气珠数、气槽和 MAX 灯。气槽每 8 个原始单位分一档。画面在每段输入的末帧采样，相邻样本最多隔 4 个游戏帧；转场后重新填充历史。PPO 的 CNN 提取画面特征，与三项气量拼接后预测动作和价值。旧数值检查点可用 `--interface state` 复现。评估会从检查点自动识别接口。
@@ -30,10 +32,11 @@ git clone https://github.com/acmerfight/kof97-training-lab.git
 cd kof97-training-lab
 uv sync --locked
 ./scripts/prepare.sh
+uv run --locked python -m koflab.prepare_openings
 uv run --locked python -m koflab.doctor
 ```
 
-已有项目目录时从 `uv sync` 开始。可用 `KOF97_MAME` 指定可执行文件、`KOF97_ROMS` 指定 ROM 目录、`KOF97_STATES` 指定开局目录。`KOF97_UPSTREAM` 可以指向已有的 Gist 克隆。默认还原目录为 `~/Library/Application Support/KOF97-MAME/sta/kof97/`。安装记录固定 Python 3.12.11。Linux x86-64 CI 使用 CPU 版 PyTorch 运行接口测试。
+已有项目目录时从 `uv sync` 开始。可用 `KOF97_MAME` 指定可执行文件、`KOF97_ROMS` 指定 ROM 目录、`KOF97_STATES` 指定开局目录。覆盖开局目录时，把 `prepare.sh` 已校验的回归存档一并放入该目录。`KOF97_UPSTREAM` 可以指向已有的 Gist 克隆。默认还原目录为 `~/Library/Application Support/KOF97-MAME/sta/kof97/`。安装记录固定 Python 3.12.11。Linux x86-64 CI 使用 CPU 版 PyTorch 运行接口测试。
 
 验收时，固定输入应在 **1,734 帧**击倒不知火舞，血量 **56/0**。同一模拟器进程继续到 **2,777 帧**进入下一战，**2,802 帧**击中 King，将其体力降至 **97**。
 
@@ -68,7 +71,7 @@ tail -f runs/smoke/events.jsonl
 | 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
 | 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
 
-每个 PPO 更新在 CSV 里对应一行。TensorBoard 的横轴是策略决策步，比较不同动作时长的实验可用 CSV 中的实际游戏帧对齐。检查点完整写入后才替换目标文件，事件日志保存其 SHA-256。训练遇到非有限观测、动作、奖励或关键损失会报错退出。发生失败后，可用最近一次完整检查点复评。旧运行目录仍可读取原有 CSV 和 TensorBoard 曲线。
+每个 PPO 更新在 CSV 里对应一行。TensorBoard 的横轴是策略决策步，比较不同动作时长的实验可用 CSV 中的实际游戏帧对齐。检查点完整写入后才替换目标文件，事件日志保存其 SHA-256。训练遇到非有限观测、动作、奖励或关键损失会报错退出。发生中断后可从本版的完整检查点续训，命令见下节。旧运行目录仍可读取原有 CSV 和 TensorBoard 曲线。
 
 ### 连续街机挑战
 
@@ -113,16 +116,35 @@ uv run --locked pytest -q tests/test_arcade.py::test_recorded_seven_win_route
 - KO 和游戏内时间到为 `terminated`，外部 8,000 游戏帧预算耗尽为 `truncated`。自然裁决优先。同归于尽沿用桥接层的待裁决标记。
 - `--steps` 指所有工作进程合计的策略决策数。PPO 会完成整批 rollout。比较策略时同时记录真实模拟器帧数、决策数和墙钟时间。多进程使用 `--workers 2` 或 `--workers 4`，各自拥有独立 MAME 进程和临时目录。
 
-### 扩充开局和选择模型
+### 开局划分与正式实验
 
-随仓库提供的清单有一个确定性的八神对电脑开局，用于回归和短训练验收。要测泛化，另行采集独立来源的、双方满血的八神对电脑存档，固定游戏难度并记录队伍和对手。将清单复制到 `local/openings.toml`，参照 [开局清单](configs/openings.toml) 填写 `name/source/split/file/sha256`。用 `shasum -a 256 文件.sta` 计算摘要。`source` 标识采集时的原始整局，同一局衍生的所有存档共用该值。校验会拒绝来源或存档摘要跨集合重复。
+`prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。16 个难度 4 的首战分为 8 个训练、4 个验证、4 个测试开局。固定时序在另一批冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](configs/cold-boots.json)
+
+正式训练默认从 `local/openings.toml` 的训练集抽样。独立验证环境逐一运行验证开局，按平均击败人数选择本次运行的 `best.zip`。预先固定种子、输入接口、动作表、难度和预算，冻结方案后再给每个种子的检查点做一次相同测试。每个开局重放同一个确定性策略只计一次。报告每个种子的成绩、实际游戏帧、各对手对局数、胜场和截断原因。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
 
 ```bash
-uv run --locked python -m koflab.train --manifest local/openings.toml --workers 2 --seed 97 --out runs/ppo-97
-uv run --locked python -m koflab.evaluate --manifest local/openings.toml --split test --model runs/ppo-97/best.zip --out runs/test-97 --video
+uv run --locked python -m koflab.train --workers 2 --steps 32768 --seed 97 --out runs/formal-97
+uv run --locked python -m koflab.evaluate --split validation --model runs/formal-97/best.zip --out runs/validation-97
+uv run --locked python -m koflab.evaluate --split validation --constant-command right_aoihana_A --out runs/constant-validation
+# 冻结实验方案和检查点后再执行
+uv run --locked python -m koflab.evaluate --split test --model runs/formal-97/best.zip --out runs/test-97
 ```
 
-正式训练从 `train` 集合抽样。在检查点处，独立环境逐一评估 `validation` 开局，路线按平均击败人数、单回合按胜率选取 `best.zip`。冻结方案后在 `test` 上评估。相同开局的确定性重放用于回归。正式报告列出训练种子、每个对手的样本数、胜负平和截断。建议在相同预算下比较多个独立训练种子。
+比较同一方案时可预先使用 97、197、297 等独立训练种子，给每个种子相同预算，保留全部结果。验证和测试报告记录每局最常请求的动作、占比及实际用过的动作数。对手的 `bouts` 和 `wins` 按实际交手统计，分母随策略能走多远而变化。视频以每秒 15 张决策末帧播放，真实战斗时长见游戏帧数。
+
+### 中断恢复与对局复核
+
+```bash
+uv run --locked python -m koflab.train --workers 2 --seed 97 --resume runs/formal-97/ppo-32768.zip --steps 8192 --out runs/formal-97-resumed
+```
+
+本版检查点带有训练接口、动作表、来源清单、工作进程数和种子。续训恢复 PPO 权重、优化器、更新计数和累计决策数，另开目录记录父检查点哈希和本段游戏帧。`--steps` 表示要增加的决策数。恢复时重新开局，随机种子由原种子与父检查点步数推导。每个目录的 `best.zip` 按本段验证结果选择；比较跨段候选时使用同一验证集。历史发布的视觉模型仍可用评估命令加载。
+
+无法识别胜利后的转场或出现异常换人时，训练及评估将裁决帧、转场采样帧和末帧保存到运行目录的 `reviews/`，并把路径写入该局记录。超时平局和双 KO 各自保留原因。最终战正例确认前，报告的 `clear_rate` 保持 `null`。
+
+### 与街霸参考项目的取舍
+
+街霸项目用画面驱动共享的 NatureCNN/PPO，12 个关卡可各自从存档并行采样，并用从第一关自然推进的连续模式检验通关。这里保留共享视觉策略、独立模拟器和连续评估，按拳皇规则加入自己的气量与指令表。16 个开局都位于路线起点，主要检验首战变化和自然晋级。后期敌人的训练覆盖取决于策略能否抵达，可从逐对手对局数检查。这套基线的采样规模、超参数和首战数量属于本项目的实验选择。[街霸项目固定版本](https://github.com/LYiHub/pub-street-fighter-ai/tree/64bbf617640d5e55e1aee37d0d6ae1b411a51663) · [SB3 训练与评估建议](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) · [Gymnasium 时间限制语义](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
 
 ### 通关指标的边界
 

@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "2f4724691ede9d2f52eb45a2ac47459e65d0f28a"
 DEFAULT_MANIFEST = ROOT / "configs/openings.toml"
+FORMAL_MANIFEST = ROOT / "local/openings.toml"
 STATE_DIR = Path.home() / "Library/Application Support/KOF97-MAME/sta/kof97"
 
 
@@ -78,6 +79,12 @@ def provenance(manifest):
             p: version(p)
             for p in ("torch", "stable-baselines3", "gymnasium", "numpy", "tensorboard")
         },
+        "runtime_sha256": {
+            "mame_launcher": sha256(Path(emulator())),
+            "base_bridge": sha256(ROOT / "local/bridge/kof97.py"),
+            "round_bridge": sha256(ROOT / "local/bridge/step.lua"),
+            "route_bridge": sha256(ROOT / "koflab/route.lua"),
+        },
         "mame": subprocess.check_output([emulator(), "-version"], text=True).strip(),
         "rom_sha256": {name: sha256(rom_dir() / name) for name in ("kof97.zip", "neogeo.zip")},
     }
@@ -114,10 +121,10 @@ def mame_command(opening, script):
     return [
         emulator(),
         "kof97",
+        "-noreadconfig",
         "-rompath",
         str(rom_dir()),
-        "-state",
-        str(opening.path().resolve()),
+        *(["-state", str(opening.path().resolve())] if opening else []),
         "-skip_gameinfo",
         "-noautoframeskip",
         "-frameskip",
@@ -142,6 +149,8 @@ def mame_command(opening, script):
 @contextmanager
 def session(opening, *, stderr_path=None, route=False, visual=False):
     module = bridge()
+    # Cold-boot single-player starts use the referee that covers both battle phases.
+    route = route or opening.split in {"train", "validation", "test"}
     with ExitStack() as stack:
         working = stack.enter_context(tempfile.TemporaryDirectory(prefix="koflab-"))
         stderr = None

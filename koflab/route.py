@@ -3,7 +3,7 @@
 import json
 
 IORI = 0x1B
-FIGHT_PHASE = 0x20
+FIGHT_PHASES = {0x00, 0x20}
 TRANSITION_LIMIT = 4800
 ROUTE_FRAME_LIMIT = 120000
 
@@ -24,14 +24,16 @@ def route_bridge(module, start):
     class ArcadeGame(module.Round):
         def read_identity(self):
             fields = self.process.stdout.readline().split()
-            if len(fields) != 5 or fields[0] != b"PLAYER":
+            if len(fields) != 6 or fields[0] != b"PLAYER":
                 raise RuntimeError("Incomplete route bridge frame")
-            self.player_id, self.p1_mode, self.p2_mode, self.difficulty = map(int, fields[1:])
+            self.player_id, self.p1_mode, self.p2_mode, self.difficulty, self.in_match = map(
+                int, fields[1:]
+            )
 
         def reset(self):
             obs = super().reset()
             self.read_identity()
-            if self.player_id != IORI or obs.phase_raw != FIGHT_PHASE:
+            if self.player_id != IORI or obs.phase_raw not in FIGHT_PHASES or not self.in_match:
                 raise ValueError("Route opening must start with ordinary Iori in active combat")
             if (self.p1_mode, self.p2_mode) != (1, 0):
                 raise ValueError("Route opening must be a single-player arcade game")
@@ -44,11 +46,17 @@ def route_bridge(module, start):
 
         def next_bout(self, frame_limit):
             # The native sampler stops on the first playable frame even inside a batch.
+            self.transition_samples = []
+            next_sample = self.frames + 600
             deadline = min(frame_limit, self.frames + TRANSITION_LIMIT)
             while self.frames < deadline:
                 obs = self._advance(0, min(120, deadline - self.frames), 0, stop_mode="arrival")
+                if getattr(self, "capture_transition", False) and self.frames >= next_sample:
+                    self.transition_samples.append((self.frames, obs))
+                    next_sample += 600
                 if (
-                    obs.phase_raw == FIGHT_PHASE
+                    self.in_match
+                    and obs.phase_raw in FIGHT_PHASES
                     and max(obs.p1_raw, obs.p2_raw) < 128
                     and obs.timer_raw
                 ):

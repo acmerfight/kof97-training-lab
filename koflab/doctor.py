@@ -1,15 +1,25 @@
 """Exercise the Gym interface, deterministic round and same-process opponent transition."""
 
+import argparse
 import subprocess
+import tomllib
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
 
 from stable_baselines3.common.env_checker import check_env
 
 from .env import MASKS, SCRIPT, KofEnv
-from .runtime import DEFAULT_MANIFEST, emulator, openings, rom_dir
+from .prepare_openings import probe
+from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, emulator, openings, rom_dir
+from .vision import VisionEnv
 
 
-def main():
-    print(subprocess.check_output([emulator(), "-version"], text=True).strip())
+def verify_regression():
+    version = subprocess.check_output([emulator(), "-version"], text=True).strip()
+    if version.split()[0] != "0.289":
+        raise RuntimeError(f"Expected MAME 0.289, got {version}")
+    print(version)
     subprocess.run([emulator(), "kof97", "-rompath", str(rom_dir()), "-verifyroms"], check=True)
     env = KofEnv(openings(DEFAULT_MANIFEST, "regression"))
     try:
@@ -46,6 +56,42 @@ def main():
         raise RuntimeError("Next opponent did not enter and take damage")
     finally:
         env.close()
+
+
+def verify_formal(manifest):
+    with manifest.open("rb") as stream:
+        captures = {r["name"]: r for r in tomllib.load(stream).get("verification", [])}
+    seen = {}
+    for split in ("train", "validation", "test"):
+        counts = Counter()
+        pool = openings(manifest, split)
+        for opening in pool:
+            opponent, trace = probe(opening)
+            if trace in seen:
+                raise ValueError(
+                    f"Duplicate fixed-input trajectory: {opening.name} and {seen[trace]}"
+                )
+            seen[trace] = opening.name
+            recorded = captures.get(opening.name)
+            if recorded and (recorded["opponent"], recorded["trace_sha256"]) != (opponent, trace):
+                raise ValueError(f"Reference trajectory changed: {opening.name}")
+            counts[opponent] += 1
+        print(f"{split}: {len(pool)} Level 4 openings; first opponents {dict(counts)}")
+    with closing(VisionEnv(openings(manifest, "train"), task="route")) as env:
+        check_env(env, warn=True)
+    print("Verified visual Gym API, P1-only starts and disjoint replay traces")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=FORMAL_MANIFEST)
+    parser.add_argument("--regression-only", action="store_true")
+    args = parser.parse_args()
+    verify_regression()
+    if not args.regression_only:
+        if not args.manifest.exists():
+            parser.error("Prepare independent openings with python -m koflab.prepare_openings")
+        verify_formal(args.manifest)
 
 
 if __name__ == "__main__":

@@ -19,9 +19,9 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecChec
 
 from .env import ACTIONS, KofEnv
 from .evaluate import evaluate, save_rows, summarize
-from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
+from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
-from .vision import COMMANDS, VisionEnv
+from .vision import COMMANDS, VisionEnv, action_spec
 
 EPISODE_FIELDS = (
     "opening",
@@ -91,6 +91,9 @@ class TrainingMonitor(BaseCallback):
         self.update_started = None
         self.rollouts = 0
 
+    def _on_training_start(self):
+        self.start_step = self.last_save = self.num_timesteps
+
     def _on_step(self):
         self.actions.update(int(a) for a in self.locals["actions"].flat)
         for info in self.locals["infos"]:
@@ -121,7 +124,10 @@ class TrainingMonitor(BaseCallback):
             "arcade/game_frames_per_second", self.frames / (monotonic() - self.started)
         )
         self.journal.state.update(
-            decisions=self.num_timesteps, game_frames=self.frames, episodes=self.episodes
+            decisions=self.num_timesteps,
+            segment_decisions=self.num_timesteps - self.start_step,
+            game_frames=self.frames,
+            episodes=self.episodes,
         )
         if monotonic() - self.last_heartbeat >= 30:
             self.journal.emit("heartbeat")
@@ -215,6 +221,9 @@ class TrainingMonitor(BaseCallback):
             self.journal.emit("validation_completed", summary=summary)
             if self.task == "route":
                 metric = "mean_defeated"
+                self.logger.record(
+                    "eval/mean_dominant_action_fraction", summary["mean_dominant_action_fraction"]
+                )
             else:
                 metric = "win_rate"
                 for opponent, result in summary["by_opponent"].items():
@@ -232,7 +241,7 @@ class TrainingMonitor(BaseCallback):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument(
         "--smoke", action="store_true", help="Exercise PPO on the regression opening"
     )
@@ -241,16 +250,31 @@ def main():
     )
     parser.add_argument("--interface", choices=("vision", "state"), default="vision")
     parser.add_argument("--task", choices=("round", "route"), default="route")
+    parser.add_argument(
+        "--resume", type=Path, help="Continue an audited checkpoint in a new run directory"
+    )
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--rollout", type=int, default=256, help="Decisions per worker per rollout")
+    parser.add_argument(
+        "--rollout",
+        type=int,
+        help="Decisions per worker per rollout (default 256, or inherited on resume)",
+    )
     parser.add_argument("--checkpoint-every", type=int, default=8192)
     parser.add_argument("--seed", type=int, default=97)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if min(args.steps, args.workers, args.checkpoint_every) < 1 or args.rollout < 2:
+    args.manifest = args.manifest or (DEFAULT_MANIFEST if args.smoke else FORMAL_MANIFEST)
+    if not args.manifest.is_file():
+        parser.error(
+            f"Missing {args.manifest}. Prepare the formal splits with python -m koflab.prepare_openings"
+        )
+    if min(args.steps, args.workers, args.checkpoint_every) < 1 or (
+        args.rollout is not None and args.rollout < 2
+    ):
         parser.error("Positive steps/workers/interval and rollout >= 2 required")
-    batch = min(64, args.workers * args.rollout)
-    if args.workers * args.rollout % batch:
+    rollout = args.rollout or 256
+    batch = min(64, args.workers * rollout)
+    if args.workers * rollout % batch:
         parser.error("Choose a rollout whose total samples are divisible by the minibatch size")
     with run_log(args.out, "training", vars(args)) as journal:
         train_ppo(args, batch, journal)
@@ -263,7 +287,7 @@ def train_ppo(args, batch, journal):
     meta = {
         **provenance(args.manifest),
         "config": vars(args),
-        "actions": [asdict(c) for c in COMMANDS] if args.interface == "vision" else ACTIONS,
+        "actions": action_spec(args.interface),
         "training": [asdict(o) for o in train],
         "validation": [asdict(o) for o in validation],
     }
@@ -280,12 +304,13 @@ def train_ppo(args, batch, journal):
                 env_class(
                     train,
                     task=args.task,
+                    review_dir=args.out / "reviews" / f"worker-{i}",
                     factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log"),
                 ),
                 str(args.out / f"worker-{i}"),
                 info_keywords=EPISODE_FIELDS
                 + (
-                    ("difficulty", "opponent_name", "defeated", "bouts_json")
+                    ("difficulty", "opponent_name", "defeated", "bouts_json", "review_frames_dir")
                     if args.task == "route"
                     else ()
                 )
@@ -303,16 +328,46 @@ def train_ppo(args, batch, journal):
     )
     env = VecCheckNan(env, raise_exception=True)
     try:
-        model = PPO(
-            "MultiInputPolicy" if visual else "MlpPolicy",
-            env,
-            device="cpu",
-            seed=args.seed,
-            n_steps=args.rollout,
-            batch_size=batch,
-            learning_rate=3e-4,
-            verbose=0,
-        )
+        contract = {
+            "task": args.task,
+            "interface": args.interface,
+            "actions": meta["actions"],
+            "manifest": meta["manifest_sha256"],
+            "training_states": [o.sha256 for o in train],
+            "workers": args.workers,
+            "seed": args.seed,
+        }
+        if args.resume:
+            model = PPO.load(args.resume, env=env, device="cpu", force_reset=True)
+            if getattr(model, "koflab_contract", None) != contract:
+                raise ValueError(
+                    "Resume requires the original checkpoint training contract (task, actions, split, workers and seed)"
+                )
+            if args.rollout is not None and model.n_steps != args.rollout:
+                raise ValueError("Resume requires the original rollout size")
+            # Start fresh MAME episodes at a reproducible segment-specific RNG seed.
+            restart_seed = (args.seed + model.num_timesteps) % (2**32)
+            model.set_random_seed(restart_seed)
+            meta["resume"] = {
+                "sha256": sha256(args.resume),
+                "parent_decisions": model.num_timesteps,
+                "restart_seed": restart_seed,
+                "optimizer_updates": model._n_updates,
+            }
+            journal.state["parent_decisions"] = model.num_timesteps
+            journal.emit("checkpoint_restored", **meta["resume"])
+        else:
+            model = PPO(
+                "MultiInputPolicy" if visual else "MlpPolicy",
+                env,
+                device="cpu",
+                seed=args.seed,
+                n_steps=args.rollout or 256,
+                batch_size=batch,
+                learning_rate=3e-4,
+                verbose=0,
+            )
+            model.koflab_contract = contract
         meta["ppo"] = {
             name: getattr(model, name)
             for name in (
@@ -337,6 +392,7 @@ def train_ppo(args, batch, journal):
         try:
             model.learn(
                 total_timesteps=args.steps,
+                reset_num_timesteps=not args.resume,
                 log_interval=None,
                 callback=TrainingMonitor(
                     journal, validation, args.checkpoint_every, args.seed, args.task, args.interface
