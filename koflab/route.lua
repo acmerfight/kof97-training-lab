@@ -2,6 +2,7 @@
 -- frame stop at the next playable round. Only player one receives actions.
 local machine = manager.machine
 local memory = machine.devices[":maincpu"].spaces["program"]
+local visual_only = os.getenv("KOF97_VISUAL_ONLY") == "1"
 local screen = machine.screens[":screen"]
 local names = {"Up", "Down", "Left", "Right", "A", "B", "C", "D"}
 local fields = {}
@@ -26,15 +27,18 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     local phase, timer = memory:read_u8(0x10a83e), memory:read_u8(0x10a83a)
     -- 00 can remain on the clock during live attacks. Wait for TIME OVER settlement.
     local time_over = timer == 0 and (phase & 0x3f) == 0x23
-    local animation = memory:read_u16(0x108172)
-    if trace[#trace] ~= animation then trace[#trace + 1] = animation end
-    local current = memory:read_u16(0x108372)
-    local opponent_id = memory:read_u8(0x108371)
-    if current ~= opponent_animation or opponent_id ~= previous_opponent_id then
-        previous_opponent_id = opponent_id
-        opponent_animation, opponent_animation_frames = current, 0
+    local opponent_id = memory:read_u8(0x108371) -- referee: bout record
+    local current = 0
+    if not visual_only then
+        local animation = memory:read_u16(0x108172)
+        if trace[#trace] ~= animation then trace[#trace + 1] = animation end
+        current = memory:read_u16(0x108372)
+        if current ~= opponent_animation or opponent_id ~= previous_opponent_id then
+            previous_opponent_id = opponent_id
+            opponent_animation, opponent_animation_frames = current, 0
+        end
+        opponent_animation_frames = opponent_animation_frames + 1
     end
-    opponent_animation_frames = opponent_animation_frames + 1
     -- HP is signed; zero is still playable. A lethal hit takes HP negative.
     local both_alive = p1 < 128 and p2 < 128
     local stop
@@ -50,18 +54,22 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     local pixels, width, height = screen:pixels()
     local gauge = memory:read_u8(0x1081e8)
     local max_active = (memory:read_u8(0x1081e0) & 0x10) ~= 0
-    local max_time = memory:read_u16(0x1081ea)
-    local drain = memory:read_u16(0x1081ec)
-    -- Count game timer updates; pauses in gameplay may extend wall-clock duration.
-    local remaining = 0
-    if max_active and drain > 0 then remaining = (max_time + drain - 1) // drain end
+    -- Preserve the pinned wire format. Visual sessions never fetch these fields.
+    local facing, x, opponent_x, y, opponent_y, remaining = 0, 0, 0, 0, 0, 0
+    local actions = "0"
+    if not visual_only then
+        facing = memory:read_u8(0x108131) & 1
+        x, opponent_x = memory:read_u16(0x108118), memory:read_u16(0x108318)
+        y, opponent_y = memory:read_i16(0x108120), memory:read_i16(0x108320)
+        local counter, drain = memory:read_u16(0x1081ea), memory:read_u16(0x1081ec)
+        if max_active and drain > 0 then remaining = (counter + drain - 1) // drain end
+        actions = table.concat(trace, ",")
+    end
     io.stdout:write(string.format("KOF97 %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s\n",
-        width, height, p1, p2, memory:read_u8(0x108131) & 1,
-        memory:read_u16(0x108118), memory:read_u16(0x108318),
+        width, height, p1, p2, facing, x, opponent_x,
         memory:read_u8(0x1082e3), frame_number, opponent_id,
         phase, timer, time_over and 1 or 0, gauge, max_active and 1 or 0, remaining,
-        memory:read_i16(0x108120), memory:read_i16(0x108320),
-        opponent_animation, opponent_animation_frames, table.concat(trace, ",")), pixels)
+        y, opponent_y, current, opponent_animation_frames, actions), pixels)
     io.stdout:write(string.format("PLAYER %d %d %d %d\n", memory:read_u8(0x108171),
         memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1))
     io.stdout:flush()

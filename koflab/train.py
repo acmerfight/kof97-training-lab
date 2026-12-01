@@ -1,4 +1,4 @@
-"""Train a state-based PPO baseline with local checkpoints and episode metrics."""
+"""Train a visual or state-based PPO baseline with local checkpoints and episode metrics."""
 
 import argparse
 import math
@@ -21,6 +21,7 @@ from .env import ACTIONS, KofEnv
 from .evaluate import evaluate, save_rows, summarize
 from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
+from .vision import COMMANDS, VisionEnv
 
 EPISODE_FIELDS = (
     "opening",
@@ -69,10 +70,11 @@ class TimedMonitor(Monitor):
 
 
 class TrainingMonitor(BaseCallback):
-    def __init__(self, journal, validation, interval, seed, task="round"):
+    def __init__(self, journal, validation, interval, seed, task="round", interface="state"):
         super().__init__()
         self.journal = journal
         self.directory = journal.directory
+        self.interface = interface
         self.task = task
         self.validation = validation
         self.interval = interval
@@ -143,7 +145,8 @@ class TrainingMonitor(BaseCallback):
                 "arcade/completed_episodes": self.episodes,
             }
         )
-        for i, name in enumerate(ACTIONS):
+        names = (c.name for c in COMMANDS) if self.interface == "vision" else ACTIONS
+        for i, name in enumerate(names):
             metrics["actions/" + name] = self.actions[i] / self.actions.total()
         if self.window:
             metrics["arcade/last100_episodes"] = len(self.window)
@@ -205,6 +208,7 @@ class TrainingMonitor(BaseCallback):
                 self.seed,
                 stderr_path=self.directory / "validation.mame.log",
                 task=self.task,
+                interface=self.interface,
             )
             save_rows(rows, self.directory / f"validation-{step}.csv")
             summary = summarize(rows)
@@ -235,6 +239,7 @@ def main():
     parser.add_argument(
         "--steps", type=int, default=32768, help="Target policy decisions across workers"
     )
+    parser.add_argument("--interface", choices=("vision", "state"), default="vision")
     parser.add_argument("--task", choices=("round", "route"), default="route")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--rollout", type=int, default=256, help="Decisions per worker per rollout")
@@ -258,7 +263,7 @@ def train_ppo(args, batch, journal):
     meta = {
         **provenance(args.manifest),
         "config": vars(args),
-        "actions": ACTIONS,
+        "actions": [asdict(c) for c in COMMANDS] if args.interface == "vision" else ACTIONS,
         "training": [asdict(o) for o in train],
         "validation": [asdict(o) for o in validation],
     }
@@ -266,10 +271,13 @@ def train_ppo(args, batch, journal):
     atomic_json(args.out / "run.json", meta)
     torch.set_num_threads(1)
 
+    visual = args.interface == "vision"
+    env_class = VisionEnv if visual else KofEnv
+
     def worker(i):
         def create():
             return TimedMonitor(
-                KofEnv(
+                env_class(
                     train,
                     task=args.task,
                     factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log"),
@@ -280,7 +288,8 @@ def train_ppo(args, batch, journal):
                     ("difficulty", "opponent_name", "defeated", "bouts_json")
                     if args.task == "route"
                     else ()
-                ),
+                )
+                + (("meter_blocks", "commands_executed") if visual else ()),
                 error_path=args.out / f"worker-{i}.error.log",
             )
 
@@ -295,7 +304,7 @@ def train_ppo(args, batch, journal):
     env = VecCheckNan(env, raise_exception=True)
     try:
         model = PPO(
-            "MlpPolicy",
+            "MultiInputPolicy" if visual else "MlpPolicy",
             env,
             device="cpu",
             seed=args.seed,
@@ -330,7 +339,7 @@ def train_ppo(args, batch, journal):
                 total_timesteps=args.steps,
                 log_interval=None,
                 callback=TrainingMonitor(
-                    journal, validation, args.checkpoint_every, args.seed, args.task
+                    journal, validation, args.checkpoint_every, args.seed, args.task, args.interface
                 ),
             )
         finally:

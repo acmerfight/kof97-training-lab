@@ -2,6 +2,19 @@
 
 用 Python 控制普通八神，在原版 MAME 上训练、复测策略。长期指标是固定难度与队伍下，从街机路线起点连续挑战，记录首次被 KO 的位置和一命通关率。训练和评估默认使用连续街机挑战。八神赢下回合后在同一台模拟器继续打，首次被 KO 或超时判负就结束并记录对手。
 
+## 八神的视觉策略
+
+训练入口默认使用 `--interface vision --task route`。策略每次接收最近四次采样的完整街机灰度画面（每张 112×84，保留双方血条和 HUD），以及八神的气珠数、气槽和 MAX 灯。气槽每 8 个原始单位分一档。画面在每段输入的末帧采样，相邻样本最多隔 4 个游戏帧；转场后重新填充历史。PPO 的 CNN 提取画面特征，与三项气量拼接后预测动作和价值。旧数值检查点可用 `--interface state` 复现。评估会从检查点自动识别接口。
+
+街机裁判读取双方体力、时钟及阶段进行奖励、KO 和超时判定，读取角色、P1/P2 参赛状态与难度核对开局、连续转场及首败对手。这些字段只进入裁判和日志。视觉模式关闭了对双方坐标、朝向、动作编号、动作持续时间和 MAX 精确倒计时的内存读取。
+
+策略有 66 个选择，包含摇杆方向、普通攻击、蹲攻击、投技、爆气，以及按左右方向展开的暗拂、鬼烧、葵花、屑风、琴月阴、八稚女和八酒杯等按键序列。方向由策略选择。序列按真实帧数输入，命中、距离和收招都交给游戏处理；回合裁决或预算耗尽立即停止当前指令。ADVANCED 下，爆气需要至少一颗气且未爆气，八稚女和八酒杯需要至少一颗气，游戏根据 MAX 状态决定版本。气量不足的请求执行 4 帧待机，并计入 `meter_blocks`。日志里的 `commands_executed` 是实际发送的指令次数，招式能否成立取决于游戏当前状态。[指令定义与视觉观测](koflab/vision.py)
+
+```bash
+uv run --locked python -m koflab.train --interface vision --task route --smoke --steps 4096 --seed 97 --out runs/vision-route-4096
+uv run --locked python -m koflab.evaluate --model runs/vision-route-4096/ppo-4096.zip --task route --video --out runs/vision-route-4096-eval
+```
+
 ## 在 Apple Silicon Mac 上开始
 
 准备 Git、原生 ARM64 的 uv、MAME 0.289，以及本地的 `kof97.zip` 和 `neogeo.zip`。默认在 `~/Downloads` 查找两个压缩包。已有上游环境的机器可直接复用。项目通过固定的 Gist 提交还原模拟器桥接代码和开局，四份存档在写入前校验 SHA-256。[上游安装与键位说明](https://gist.github.com/acmerfight/66ca6e056f6f7dccbf346179b6f9dc1d/2f4724691ede9d2f52eb45a2ac47459e65d0f28a)
@@ -57,7 +70,7 @@ tail -f runs/smoke/events.jsonl
 
 ```bash
 uv run --locked python -m koflab.evaluate --task route --policy script --out runs/route-script
-uv run --locked python -m koflab.train --task route --smoke --steps 4096 --seed 97 --out runs/route-ppo
+uv run --locked python -m koflab.train --interface state --task route --smoke --steps 4096 --seed 97 --out runs/route-ppo
 uv run --locked python -m koflab.evaluate --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
 ```
 
@@ -87,7 +100,7 @@ MAME 0.289，难度 4，普通八神从 `iori-mai` 开局连续打电脑。每�
 uv run --locked pytest -q tests/test_arcade.py::test_recorded_seven_win_route
 ```
 
-### 单回合对照任务（`--task round`）
+### 旧数值单回合对照（`--task round --interface state`）
 
 - 单回合为一个 episode。动作是 16 个离散的屏幕相对按键组合，每次最多持续 4 个游戏帧，允许在终局帧提前结束。每一步奖励为对手掉血减去己方掉血。
 - PPO 使用 CPU 和 MLP，输入最近四次决策时的双方血量、位置、高度、朝向、游戏时钟、气量、对手身份和双方动作等数值。精确编码见 [env.py](koflab/env.py)。同一观测历史和动作映射用于训练和评估。
@@ -122,7 +135,7 @@ GitHub Actions 在每次推送和拉取请求上运行前三项。最后一项�
 
 ## 逐帧内存采集
 
-在已准备好的 MAME 0.289 环境中运行下列命令。街机样本从八神对不知火舞开始，采到击中 King；双人练习样本覆盖暗拂飞行道具命中、P2 自然攒气和爆气结束。采集器通过手柄操作游戏，每个模拟器帧结束时读一次，可用 `--frames N` 指定最后一帧（包含开局帧 0）。训练策略默认仍使用原有 216 维观测。
+在已准备好的 MAME 0.289 环境中运行下列命令。街机样本从八神对不知火舞开始，采到击中 King；双人练习样本覆盖暗拂飞行道具命中、P2 自然攒气和爆气结束。采集器通过手柄操作游戏，每个模拟器帧结束时读一次，可用 `--frames N` 指定最后一帧（包含开局帧 0）。原有 216 维数值策略可通过 `--interface state` 运行。
 
 ```bash
 uv run --locked python -m koflab.capture --scenario arcade --out runs/raw-arcade

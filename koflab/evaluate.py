@@ -12,6 +12,7 @@ from statistics import mean
 from .env import SCRIPT, KofEnv
 from .runtime import DEFAULT_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, run_log
+from .vision import VisionEnv
 
 
 def evaluate(
@@ -24,11 +25,20 @@ def evaluate(
     stderr_path=None,
     on_episode=None,
     task="round",
+    interface="state",
 ):
     rows = []
     for opening in pool:
         options = {"factory": partial(session, stderr_path=stderr_path)} if stderr_path else {}
-        env = KofEnv([opening], render_mode="rgb_array", task=task, **options)
+        env_class = VisionEnv if interface == "vision" else KofEnv
+        env = env_class([opening], render_mode="rgb_array", task=task, **options)
+        if model is not None and (
+            model.observation_space != env.observation_space
+            or model.action_space != env.action_space
+        ):
+            raise ValueError(
+                "Checkpoint observation/action spaces do not match the selected interface"
+            )
         with ExitStack() as stack:
             stack.callback(env.close)
             obs, _ = env.reset(seed=seed)
@@ -134,6 +144,11 @@ def main():
     parser.add_argument(
         "--split", choices=("regression", "validation", "test", "train"), default="regression"
     )
+    parser.add_argument(
+        "--interface",
+        choices=("vision", "state"),
+        help="Defaults to checkpoint interface, or vision",
+    )
     parser.add_argument("--task", choices=("round", "route"), default="route")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--policy", choices=("script", "random", "idle"), default="script")
@@ -149,11 +164,19 @@ def main():
 def run_evaluation(args, journal):
     model = None
     if args.model:
+        import torch
         from stable_baselines3 import PPO
 
+        torch.set_num_threads(1)
         model = PPO.load(args.model, device="cpu")
         journal.state["model_sha256"] = sha256(
             args.model if args.model.exists() else Path(str(args.model) + ".zip")
+        )
+    if args.interface is None:
+        from gymnasium.spaces import Dict
+
+        args.interface = (
+            "vision" if model is None or isinstance(model.observation_space, Dict) else "state"
         )
     pool = openings(args.manifest, args.split)
     atomic_json(
@@ -193,6 +216,7 @@ def run_evaluation(args, journal):
             stderr_path=args.out / "evaluation.mame.log",
             on_episode=record,
             task=args.task,
+            interface=args.interface,
         )
     summary = {"split": args.split, **summarize(rows)}
     atomic_json(args.out / "summary.json", summary)

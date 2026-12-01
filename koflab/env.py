@@ -60,6 +60,8 @@ def features(o):
 class KofEnv(gym.Env):
     metadata: ClassVar[dict] = {"render_modes": ["rgb_array"], "render_fps": 15}
 
+    visual = False
+
     def __init__(self, pool, frame_limit=None, factory=session, render_mode=None, task="round"):
         super().__init__()
         if task not in {"round", "route"}:
@@ -84,12 +86,34 @@ class KofEnv(gym.Env):
         self.close()
         self.opening = self.pool[self.np_random.integers(len(self.pool))]
         options = {"route": True} if self.task == "route" else {}
+        if self.visual:
+            options.update(route=True, visual=True)
         self.game = self.stack.enter_context(self.factory(self.opening, **options))
         self.decisions = 0
         self.route = RouteProgress(self.game.obs) if self.task == "route" else None
-        first = features(self.game.obs)
-        self.history.extend([first] * HISTORY)
-        return np.concatenate(self.history), {"opening": self.opening.name}
+        self._push(self.game.obs, reset=True)
+        return self._observation(), {"opening": self.opening.name}
+
+    def _push(self, obs, *, reset=False):
+        frame = self._frame(obs)
+        if reset:
+            self.history.clear()
+            self.history.extend([frame] * HISTORY)
+        else:
+            self.history.append(frame)
+
+    def _frame(self, obs):
+        return features(obs)
+
+    def _observation(self):
+        return np.concatenate(self.history)
+
+    def _fight_action(self, action):
+        obs, reward, verdict, truncated = self.game.step_result(
+            MASKS[action], frames=4, frame_limit=self.frame_limit
+        )
+        self._push(obs)
+        return obs, reward, verdict, truncated
 
     def step(self, action):
         if self.game is None or self.game.done:
@@ -97,9 +121,7 @@ class KofEnv(gym.Env):
         if not self.action_space.contains(action):
             raise ValueError(f"Invalid action: {action}")
         before = self.game.frames
-        obs, reward, verdict, truncated = self.game.step_result(
-            MASKS[action], frames=4, frame_limit=self.frame_limit
-        )
+        obs, reward, verdict, truncated = self._fight_action(action)
         self.decisions += 1
         winner = verdict.winner if verdict else None
         reason = verdict.reason if verdict else ("frame_limit" if truncated else None)
@@ -114,12 +136,10 @@ class KofEnv(gym.Env):
                 if not truncated:
                     self.route.start_frame = self.game.frames
                     self.route.opponent = obs.opponent_id
-                    self.history.clear()
-                    self.history.extend([features(obs)] * (HISTORY - 1))
+                self._push(obs, reset=True)
             elif winner == "draw":
                 # A tied clock alone does not establish Iori's elimination.
                 winner, reason, terminated, truncated = None, "draw_unverified", False, True
-        self.history.append(features(obs))
         info = {
             "opening": self.opening.name,
             "opponent": self.route.opponent if self.route else obs.opponent_id,
@@ -133,7 +153,7 @@ class KofEnv(gym.Env):
             **({"difficulty": self.game.difficulty, **self.route.info()} if self.route else {}),
         }
         return (
-            np.concatenate(self.history),
+            self._observation(),
             float(reward),
             terminated,
             bool(truncated),

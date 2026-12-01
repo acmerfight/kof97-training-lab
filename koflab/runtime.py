@@ -140,7 +140,7 @@ def mame_command(opening, script):
 
 
 @contextmanager
-def session(opening, *, stderr_path=None, route=False):
+def session(opening, *, stderr_path=None, route=False, visual=False):
     module = bridge()
     with ExitStack() as stack:
         working = stack.enter_context(tempfile.TemporaryDirectory(prefix="koflab-"))
@@ -148,6 +148,9 @@ def session(opening, *, stderr_path=None, route=False):
         if stderr_path is not None:
             stderr = stack.enter_context(stderr_path.open("a", buffering=1))
             print(f"Opening {opening.name} [{opening.sha256}]", file=stderr)
+
+        if visual and not route:
+            raise ValueError("The visual interface requires the arcade bridge")
 
         def start():
             return subprocess.Popen(
@@ -158,7 +161,12 @@ def session(opening, *, stderr_path=None, route=False):
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=stderr,
-                env={**os.environ, "SDL_VIDEO_DRIVER": "dummy", "SDL_MAC_BACKGROUND_APP": "1"},
+                env={
+                    **os.environ,
+                    "SDL_VIDEO_DRIVER": "dummy",
+                    "SDL_MAC_BACKGROUND_APP": "1",
+                    "KOF97_VISUAL_ONLY": str(int(visual)),
+                },
             )
 
         if route:
