@@ -7,6 +7,18 @@ FIGHT_PHASE = 0x20
 TRANSITION_LIMIT = 4800
 ROUTE_FRAME_LIMIT = 120000
 
+# Verified against the names displayed in combat on this ROM.
+OPPONENT_NAMES = {
+    3: "Terry Bogard",
+    5: "Joe Higashi",
+    9: "Leona",
+    10: "Ralf",
+    11: "Clark",
+    15: "Chizuru Kagura",
+    16: "Mai Shiranui",
+    17: "King",
+}
+
 
 def route_bridge(module, start):
     class ArcadeGame(module.Round):
@@ -64,6 +76,7 @@ class RouteProgress:
         self.bouts.append(
             {
                 "opponent": self.opponent,
+                "opponent_name": OPPONENT_NAMES.get(self.opponent),
                 "start_frame": self.start_frame,
                 "end_frame": game.frames,
                 "winner": verdict.winner,
@@ -77,5 +90,6 @@ class RouteProgress:
     def info(self):
         return {
             "defeated": self.defeated,
+            "opponent_name": OPPONENT_NAMES.get(self.opponent),
             "bouts_json": json.dumps(self.bouts, separators=(",", ":")),
         }

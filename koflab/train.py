@@ -276,7 +276,11 @@ def train_ppo(args, batch, journal):
                 ),
                 str(args.out / f"worker-{i}"),
                 info_keywords=EPISODE_FIELDS
-                + (("difficulty", "defeated", "bouts_json") if args.task == "route" else ()),
+                + (
+                    ("difficulty", "opponent_name", "defeated", "bouts_json")
+                    if args.task == "route"
+                    else ()
+                ),
                 error_path=args.out / f"worker-{i}.error.log",
             )
 

@@ -61,7 +61,7 @@ uv run --locked python -m koflab.train --task route --smoke --steps 4096 --seed 
 uv run --locked python -m koflab.evaluate --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
 ```
 
-每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证按平均击败人数选检查点。单一回归存档只用于确定性复测和短训练。
+每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手编号、已核对的角色名字、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证按平均击败人数选检查点。单一回归存档只用于确定性复测和短训练。
 
 回合胜利后松开按键等待游戏转场，到第一帧可操作时恢复决策；转场计入游戏帧，策略不消耗决策步，回合回血也不计奖励。八神被 KO（含双 KO）或超时判负均失去本次挑战资格。超时平局标为待核实。每次尝试最多 120,000 游戏帧，等待转场上限为 4,800 帧。超过预算、换人或无法识别转场会单独记录截断原因。
 
