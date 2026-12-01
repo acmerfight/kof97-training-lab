@@ -25,18 +25,17 @@ uv run --locked python -m koflab.evaluate --model runs/vision-route-4096/ppo-409
 
 ## 在 Apple Silicon Mac 上开始
 
-准备 Git、原生 ARM64 的 uv、MAME 0.289，以及本地的 `kof97.zip` 和 `neogeo.zip`。默认在 `~/Downloads` 查找两个压缩包。已有上游环境的机器可直接复用。项目通过固定的 Gist 提交还原模拟器桥接代码和开局，四份存档在写入前校验 SHA-256。[上游安装与键位说明](https://gist.github.com/acmerfight/66ca6e056f6f7dccbf346179b6f9dc1d/2f4724691ede9d2f52eb45a2ac47459e65d0f28a)
+准备 Git、uv、MAME 0.289，以及本地的 `kof97.zip` 和 `neogeo.zip`。默认在 `~/Downloads` 查找两个压缩包。已有上游环境的机器可直接复用。项目通过固定的 Gist 提交还原模拟器桥接代码和开局，四份存档在写入前校验 SHA-256。[上游安装与键位说明](https://gist.github.com/acmerfight/66ca6e056f6f7dccbf346179b6f9dc1d/2f4724691ede9d2f52eb45a2ac47459e65d0f28a)
 
 ```bash
 git clone https://github.com/acmerfight/kof97-training-lab.git
 cd kof97-training-lab
-uv sync --locked
 ./scripts/prepare.sh
 uv run --locked python -m koflab.prepare_openings
 uv run --locked python -m koflab.doctor
 ```
 
-已有项目目录时从 `uv sync` 开始。可用 `KOF97_MAME` 指定可执行文件、`KOF97_ROMS` 指定 ROM 目录、`KOF97_STATES` 指定开局目录。覆盖开局目录时，把 `prepare.sh` 已校验的回归存档一并放入该目录。`KOF97_UPSTREAM` 可以指向已有的 Gist 克隆。默认还原目录为 `~/Library/Application Support/KOF97-MAME/sta/kof97/`。安装记录固定 Python 3.12.11。Linux x86-64 CI 使用 CPU 版 PyTorch 运行接口测试。
+已有项目目录时从 `./scripts/prepare.sh` 开始。该脚本在 Apple Silicon 上显式选取锁定版本的原生 ARM64 Python。可用 `KOF97_MAME` 指定可执行文件、`KOF97_ROMS` 指定 ROM 目录、`KOF97_STATES` 指定开局目录。覆盖开局目录时，准备脚本也会把已校验的回归存档安装到该目录。`KOF97_UPSTREAM` 可以指向已有的 Gist 克隆。默认还原目录为 `~/Library/Application Support/KOF97-MAME/sta/kof97/`。安装记录固定 Python 3.12.11。Linux x86-64 CI 使用 CPU 版 PyTorch 运行接口测试。
 
 验收时，固定输入应在 **1,734 帧**击倒不知火舞，血量 **56/0**。同一模拟器进程继续到 **2,777 帧**进入下一战，**2,802 帧**击中 King，将其体力降至 **97**。
 
