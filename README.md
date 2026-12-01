@@ -15,6 +15,12 @@ uv run --locked python -m koflab.train --interface vision --task route --smoke -
 uv run --locked python -m koflab.evaluate --model runs/vision-route-4096/ppo-4096.zip --task route --video --out runs/vision-route-4096-eval
 ```
 
+### 视觉版首轮实测 · 2026-12-02
+
+难度 4，固定首战存档，种子 97。PPO 训练 4,096 个决策步，经历 47,312 个游戏帧，完成 12 次挑战，探索采样中单次最多击败 2 人。重新加载检查点，确定性复评一次，第 2,122 帧击倒不知火舞，第 3,165 帧进入 King 战，第 4,019 帧被 King 击倒，King 剩 15 点体力。
+
+这次复评的 249 次决策全部选择朝右的轻葵花指令。独立从首战开始重复该指令，逐场结果和结束帧均一致。虽然换画面会改变模型输出的动作概率，这次战绩尚不足以说明它学会了根据对手选择招式。两版策略的动作空间和每个决策消耗的游戏帧不同。最终 Boss 和结局画面仍待验收。[完整记录](benchmarks/vision-route-level4-2026-12-02/results.json) · [模型下载](https://github.com/acmerfight/kof97-training-lab/releases/tag/vision-route-level4-4096-v1)
+
 ## 在 Apple Silicon Mac 上开始
 
 准备 Git、原生 ARM64 的 uv、MAME 0.289，以及本地的 `kof97.zip` 和 `neogeo.zip`。默认在 `~/Downloads` 查找两个压缩包。已有上游环境的机器可直接复用。项目通过固定的 Gist 提交还原模拟器桥接代码和开局，四份存档在写入前校验 SHA-256。[上游安装与键位说明](https://gist.github.com/acmerfight/66ca6e056f6f7dccbf346179b6f9dc1d/2f4724691ede9d2f52eb45a2ac47459e65d0f28a)
@@ -57,7 +63,7 @@ tail -f runs/smoke/events.jsonl
 | 想知道什么 | 看哪里 | 怎样读 |
 |---|---|---|
 | 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。每批采样写一条摘要，单批较长时每经过约 30 秒的采样进度写一次心跳。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
-| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。16 项动作占比按当批策略决策数计算。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
+| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。动作占比按当批策略请求计算，视觉版另在每局记录耗气拦截和实际发送的指令。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
 | 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。磁盘剩余空间按输出目录所在卷统计 |
 | 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
 | 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
@@ -131,7 +137,7 @@ uv run --locked pytest -q -m 'not arcade'
 uv run --locked pytest -q -m arcade
 ```
 
-GitHub Actions 在每次推送和拉取请求上运行前三项。最后一项直接启动 MAME，验证真实 ROM、Gym 接口、获胜帧和自然转场。游戏数据、实验产物与模型保存在本机。
+GitHub Actions 在每次推送和拉取请求上运行前三项。最后一项直接启动 MAME，验证真实 ROM、Gym 接口、获胜帧和自然转场。原始游戏数据与运行日志保存在本机，已发布的基线记录及检查点见对应实验条目。
 
 ## 逐帧内存采集
 
