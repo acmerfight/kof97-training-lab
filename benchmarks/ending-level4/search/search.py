@@ -1,5 +1,6 @@
 """Historical fixed-input search for the Level 4 referee acceptance replays."""
 
+import argparse
 import concurrent.futures as cf
 import json
 import os
@@ -168,13 +169,21 @@ def solve(start, bout):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    args = parser.parse_args()
+    (opening,) = openings(args.manifest, "regression")
+    identity = base / "opening.sha256"
+    if identity.exists() and identity.read_text().strip() != opening.sha256:
+        raise ValueError("Use a fresh search directory for a different opening")
+    if progress and not identity.exists() and args.manifest != DEFAULT_MANIFEST:
+        raise ValueError("Unidentified existing search; use a fresh directory for this opening")
+    identity.write_text(opening.sha256 + "\n")
     while len(progress) < 32:
         bout = len(progress)
-        start = (
-            openings(DEFAULT_MANIFEST, "regression")[0].path()
-            if not bout
-            else base / f"stage-{bout}.sta"
-        )
+        start = opening.path() if not bout else base / f"stage-{bout}.sta"
+        if bout and progress[-1]["record"]["op"] == 30:
+            break
         seq, r = solve(start, bout)
         dst = base / f"stage-{bout + 1}"
         r = run(start, seq, keep=dst)

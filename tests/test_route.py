@@ -106,3 +106,16 @@ def test_best_route_checkpoint_matches_the_one_life_objective():
     assert validation_rank(dict(summary, mean_defeated=11)) > validation_rank(summary)
     assert validation_rank(dict(summary, clear_rate=None)) is None
     assert validation_rank(dict(summary, eligible_attempts=3)) is None
+
+
+def test_maximum_difficulty_replay_rejects_lower_difficulty():
+    from types import SimpleNamespace
+
+    import pytest
+
+    from koflab.evaluate import MAX_REPLAY, ending_replay
+
+    opening = SimpleNamespace(source="level8-v1-000")
+    game = SimpleNamespace(difficulty=4, route_from_start=True)
+    with pytest.raises(ValueError, match="Level 8"):
+        next(ending_replay(opening, "vision", "route", MAX_REPLAY, game))

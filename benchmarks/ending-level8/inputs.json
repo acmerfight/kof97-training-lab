@@ -1,0 +1,422 @@
+{
+  "opening_source": "level8-v1-000",
+  "opening_pixels_sha256": "1118a0a85a291ec55bc3f52eb6865514685bc8566433dd45276f789d40827d62",
+  "bouts": [
+    {
+      "opponent": 16,
+      "inputs": [
+        [
+          153,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 17,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          86,
+          [
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 15,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          48,
+          [
+            "right_kototsuki_B"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 1,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          72,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 2,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          91,
+          [
+            "left_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 0,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          36,
+          [
+            "left_aoihana_C",
+            "left_aoihana_A"
+          ]
+        ],
+        [
+          1,
+          [
+            "left_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 12,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          106,
+          [
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 14,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          133,
+          [
+            "right_roll",
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 13,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          63,
+          [
+            "right_aoihana_C",
+            "right_oniyaki_C"
+          ]
+        ],
+        [
+          1,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 19,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          215,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 18,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          78,
+          [
+            "right",
+            "down_D",
+            "idle",
+            "down_D"
+          ]
+        ],
+        [
+          1,
+          [
+            "right"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 20,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          201,
+          [
+            "right_oniyaki_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 6,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          183,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 8,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          150,
+          [
+            "right_yamibarai_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 7,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          167,
+          [
+            "right_aoihana_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 21,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          276,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 23,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          521,
+          [
+            "right_goufu"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 22,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          92,
+          [
+            "right_aoihana_A"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 29,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          107,
+          [
+            "right_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 23,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          279,
+          [
+            "left_oniyaki_C"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 22,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          161,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 21,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          51,
+          [
+            "right_kototsuki_D"
+          ]
+        ]
+      ]
+    },
+    {
+      "opponent": 30,
+      "inputs": [
+        [
+          1,
+          [
+            "idle"
+          ]
+        ],
+        [
+          113,
+          [
+            "left_aoihana_C",
+            "left_oniyaki_C"
+          ]
+        ],
+        [
+          1,
+          [
+            "left_aoihana_C"
+          ]
+        ]
+      ]
+    }
+  ]
+}

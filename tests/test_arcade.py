@@ -204,7 +204,7 @@ def test_cold_boot_reproduces_visual_trace_and_settled_clock(tmp_path, monkeypat
 
 
 @pytest.mark.arcade
-@pytest.mark.parametrize("policy", ["ending-replay", "ending-clock-replay"])
+@pytest.mark.parametrize("policy", ["ending-replay", "ending-clock-replay", "ending-level8-replay"])
 def test_continuous_iori_clear_replays(policy, tmp_path, monkeypatch):
     import json
     from contextlib import contextmanager
@@ -214,7 +214,15 @@ def test_continuous_iori_clear_replays(policy, tmp_path, monkeypatch):
     import koflab.evaluate as evaluation
     from koflab.runtime import DEFAULT_MANIFEST, ROOT, openings, session, sha256
 
-    directory = ROOT / "benchmarks/ending-level4"
+    if policy == evaluation.MAX_REPLAY:
+        import koflab.prepare_level8 as level8
+
+        monkeypatch.setenv("KOF97_STATES", str(tmp_path))
+        pool = [level8.prepare(tmp_path / "level8.toml")]
+        directory = ROOT / "benchmarks/ending-level8"
+    else:
+        pool = openings(DEFAULT_MANIFEST, "regression")
+        directory = ROOT / "benchmarks/ending-level4"
     record = json.loads((directory / "results.json").read_text())
     expected = record["replays"][policy]
     starts = []
@@ -228,21 +236,21 @@ def test_continuous_iori_clear_replays(policy, tmp_path, monkeypatch):
     monkeypatch.setattr(evaluation, "session", counted)
     assert sha256(directory / "inputs.json") == record["inputs_sha256"]
     rows = evaluation.evaluate(
-        openings(DEFAULT_MANIFEST, "regression"),
+        pool,
         policy,
         task="route",
         interface="vision",
         stderr_path=tmp_path / "mame.log",
     )
     (row,) = rows
-    assert len(starts) == 1
+    assert len(starts) == 1 and row["difficulty"] == record["difficulty"]
     assert row["terminated"] and not row["truncated"] and row["route_clear"]
     assert (row["winner"], row["reason"]) == ("p1", "one_life_clear")
     assert json.loads(row["bouts_json"]) == expected["bouts"]
     for key in ("frames", "boss_victory_frame", "ending_frame", "decisions", "defeated"):
         assert row[key] == expected[key]
     assert evaluation.summarize(rows)["clear_rate"] == 1
-    if policy == "ending-replay":
+    if policy != "ending-clock-replay":
         from pathlib import Path
 
         for name, saved in record["screens"].items():

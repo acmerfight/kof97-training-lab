@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from contextlib import ExitStack, contextmanager
@@ -15,13 +16,30 @@ from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, provenan
 from .telemetry import atomic_json, run_log
 from .vision import COMMANDS, FRAME_SHAPES, VisionEnv, action_spec, resolve_profile
 
-ENDING_REPLAYS = ("ending-replay", "ending-clock-replay")
+MAX_REPLAY = "ending-level8-replay"
+ENDING_REPLAYS = ("ending-replay", "ending-clock-replay", MAX_REPLAY)
 
 
-def ending_replay(opening, interface, task, policy):
-    fixture = json.loads((ROOT / "benchmarks/ending-level4/inputs.json").read_text())
-    if (opening.sha256, interface, task) != (fixture["opening_sha256"], "vision", "route"):
-        raise ValueError("The ending replay requires its pinned visual arcade route opening")
+def ending_replay(opening, interface, task, policy, game):
+    level = 8 if policy == MAX_REPLAY else 4
+    fixture = json.loads((ROOT / f"benchmarks/ending-level{level}/inputs.json").read_text())
+    if (
+        (interface, task) != ("vision", "route")
+        or game.difficulty != level
+        or not game.route_from_start
+    ):
+        raise ValueError(
+            f"The ending replay requires its Level {level} visual arcade route opening"
+        )
+    if policy == MAX_REPLAY:
+        match = (
+            opening.source == fixture["opening_source"]
+            and hashlib.sha256(game.obs.pixels).hexdigest() == fixture["opening_pixels_sha256"]
+        )
+    else:
+        match = opening.sha256 == fixture["opening_sha256"]
+    if not match:
+        raise ValueError("Opening differs from the reference ending replay")
     actions = {command.name: i for i, command in enumerate(COMMANDS)}
     for bout in fixture["bouts"]:
         inputs = (
@@ -98,7 +116,7 @@ def evaluate(
             step = 0
             requested = Counter()
             replay = (
-                ending_replay(opening, interface, task, policy)
+                ending_replay(opening, interface, task, policy, env.game)
                 if policy in ENDING_REPLAYS
                 else None
             )
@@ -114,7 +132,8 @@ def evaluate(
                     opponent, action = next(replay, (None, None))
                     if opponent != env.route.opponent:
                         raise RuntimeError(
-                            "Ending replay diverged from the recorded opponent or exhausted its inputs"
+                            f"Ending replay expected opponent {opponent}, observed {env.route.opponent} "
+                            f"at decision {step}, frame {env.game.frames}"
                         )
                 elif constant is not None:
                     action = constant
@@ -129,6 +148,8 @@ def evaluate(
                     action = env.action_space.sample()
                 requested[int(action)] += 1
                 obs, reward, terminated, truncated, info = env.step(action)
+                if policy == MAX_REPLAY and info["difficulty"] != 8:
+                    raise RuntimeError("Cabinet difficulty changed during Level 8 replay")
                 if video is not None:
                     video.send(env.render())
                 total += reward
@@ -258,6 +279,13 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
+    if args.policy == MAX_REPLAY:
+        from .prepare_level8 import MANIFEST
+
+        if args.manifest is None:
+            args.manifest = MANIFEST
+            if not MANIFEST.is_file():
+                parser.error("Prepare the Level 8 opening with python -m koflab.prepare_level8")
     args.manifest = args.manifest or (
         DEFAULT_MANIFEST if args.split == "regression" else FORMAL_MANIFEST
     )

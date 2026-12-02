@@ -124,7 +124,7 @@ def rom_dir():
     return Path(os.getenv("KOF97_ROMS", Path.home() / "Downloads")).resolve()
 
 
-def mame_command(opening, script):
+def mame_command(opening, script, *, save_nvram=False):
     return [
         emulator(),
         "kof97",
@@ -136,7 +136,7 @@ def mame_command(opening, script):
         "-noautoframeskip",
         "-frameskip",
         "0",
-        "-nonvram_save",
+        "-nvram_save" if save_nvram else "-nonvram_save",
         "-autoboot_delay",
         "0",
         "-autoboot_script",

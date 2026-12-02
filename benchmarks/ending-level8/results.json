@@ -1,0 +1,302 @@
+{
+  "purpose": "Fixed P1 command replay from first fight, single-player Level 8 arcade; no PPO training.",
+  "difficulty": 8,
+  "opening": "level8-v1-000",
+  "search_state_sha256": "553085d6d9ebeceff00a08ca02070df3afa03f4ce9fa00d594aebc1776cb2351",
+  "verification_state_sha256": "5674d0bcc584413ddf2748afd3479c87ad955431b4d0bf0ea201d99df24220b7",
+  "neutral_trace_sha256": "fe81aef232ad27159f5b6a3886d3c8ade2cfb18711748a34e0e2a207ec609c26",
+  "inputs_sha256": "aba142963cb76b7615565d37b5070ab14d0812fcbbd9d9ba01609b98925fbc82",
+  "settings_script_sha256": "0b7a24d5c387ec5953318c869bdcc01ead18074d56b55792aa31ff794bf06ccf",
+  "service_menu_sha256": "80a4e031cfdba608d037c19b8c928227f741c4de2766046102d3cccfd59cbe2b",
+  "mame": "0.289 (mame0289)",
+  "bridge_revision": "2f4724691ede9d2f52eb45a2ac47459e65d0f28a",
+  "lock_sha256": "9a917d0fbef80905f550fe25f96d6f40395458fae8e965cb3484c6e5e9cc4371",
+  "rom_sha256": {
+    "kof97.zip": "804f892924d4650545d3ea2d19fb85670094dc46db882fecaf3e03009e2c4b9f",
+    "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+  },
+  "replays": {
+    "ending-level8-replay": {
+      "frames": 99849,
+      "boss_victory_frame": 92433,
+      "ending_frame": 99849,
+      "decisions": 3987,
+      "defeated": 23,
+      "p1_hp": 0,
+      "p2_hp": 0,
+      "winner": "p1",
+      "reason": "one_life_clear",
+      "bouts": [
+        {
+          "opponent": 16,
+          "opponent_name": "Mai Shiranui",
+          "start_frame": 0,
+          "end_frame": 1834,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 66,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 17,
+          "opponent_name": "King",
+          "start_frame": 2875,
+          "end_frame": 3904,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 73,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 15,
+          "opponent_name": "Chizuru Kagura",
+          "start_frame": 4961,
+          "end_frame": 5817,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 101,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 1,
+          "opponent_name": null,
+          "start_frame": 8854,
+          "end_frame": 10150,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 52,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 2,
+          "opponent_name": null,
+          "start_frame": 11216,
+          "end_frame": 12851,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 1,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 0,
+          "opponent_name": null,
+          "start_frame": 14051,
+          "end_frame": 14924,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 9,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 12,
+          "opponent_name": null,
+          "start_frame": 18075,
+          "end_frame": 19348,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 99,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 14,
+          "opponent_name": null,
+          "start_frame": 20365,
+          "end_frame": 23559,
+          "winner": "p1",
+          "reason": "time_over",
+          "p1_hp": 37,
+          "p2_hp": 29
+        },
+        {
+          "opponent": 13,
+          "opponent_name": null,
+          "start_frame": 24568,
+          "end_frame": 26090,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 18,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 19,
+          "opponent_name": null,
+          "start_frame": 30476,
+          "end_frame": 33051,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 49,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 18,
+          "opponent_name": null,
+          "start_frame": 34107,
+          "end_frame": 35363,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 6,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 20,
+          "opponent_name": null,
+          "start_frame": 36426,
+          "end_frame": 38836,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 30,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 6,
+          "opponent_name": null,
+          "start_frame": 41976,
+          "end_frame": 45271,
+          "winner": "p1",
+          "reason": "time_over",
+          "p1_hp": 90,
+          "p2_hp": 3
+        },
+        {
+          "opponent": 8,
+          "opponent_name": null,
+          "start_frame": 46189,
+          "end_frame": 47992,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 77,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 7,
+          "opponent_name": null,
+          "start_frame": 49097,
+          "end_frame": 51098,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 55,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 21,
+          "opponent_name": null,
+          "start_frame": 54217,
+          "end_frame": 57522,
+          "winner": "p1",
+          "reason": "time_over",
+          "p1_hp": 89,
+          "p2_hp": 25
+        },
+        {
+          "opponent": 23,
+          "opponent_name": null,
+          "start_frame": 58493,
+          "end_frame": 61623,
+          "winner": "p1",
+          "reason": "time_over",
+          "p1_hp": 100,
+          "p2_hp": 97
+        },
+        {
+          "opponent": 22,
+          "opponent_name": null,
+          "start_frame": 62501,
+          "end_frame": 63604,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 103,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 29,
+          "opponent_name": null,
+          "start_frame": 68890,
+          "end_frame": 70175,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 26,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 23,
+          "opponent_name": null,
+          "start_frame": 74944,
+          "end_frame": 78286,
+          "winner": "p1",
+          "reason": "time_over",
+          "p1_hp": 70,
+          "p2_hp": 8
+        },
+        {
+          "opponent": 22,
+          "opponent_name": null,
+          "start_frame": 79267,
+          "end_frame": 82167,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 82,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 21,
+          "opponent_name": null,
+          "start_frame": 83196,
+          "end_frame": 84112,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 54,
+          "p2_hp": 0
+        },
+        {
+          "opponent": 30,
+          "opponent_name": "Orochi",
+          "start_frame": 89711,
+          "end_frame": 92433,
+          "winner": "p1",
+          "reason": "ko",
+          "p1_hp": 0,
+          "p2_hp": 0
+        }
+      ]
+    }
+  },
+  "screens": {
+    "orochi-victory.png": {
+      "frame": 92433,
+      "sha256": "a5fb6b5caa790f576f8725be93d797d539840b25b0983dc99eda58f51637144e"
+    },
+    "credits.png": {
+      "frame": 99849,
+      "sha256": "beb666b294df47fc67e2b4348bae62ecb242f66a9c730cb5b28db5749f33b0b6"
+    }
+  },
+  "independent_verification": {
+    "regenerated_opening_sha256": "a82eda1ffcd201a32c820cd8bb2c0f38ddd75e6a5e5c15d792a31f657f0bd735",
+    "decisions": 3987,
+    "ending_frame": 99849,
+    "matched_bouts": 23,
+    "single_emulator_process": true,
+    "boss_verdict": {
+      "opponent": 30,
+      "fighter": 27,
+      "p1_hp_raw": 0,
+      "p2_hp_raw": 255,
+      "frame": 92433,
+      "level": 8,
+      "verdict": "ko",
+      "winner": "p1"
+    }
+  },
+  "cabinet": {
+    "service_rtc": "2026-12-02T09:59:03",
+    "game_rtc": "2026-12-02T09:59:05",
+    "timezone": "Asia/Shanghai",
+    "nvram_sha256": "6cbb506484efb325bd1dbd10a50b91d4987328930bf0c9ef1e8088f6a039c5fe"
+  },
+  "boss_video": {
+    "filename": "kof97-level8-iori-vs-orochi.mp4",
+    "sha256": "51a859e74da0110a78ecfbd3587e39fd593dec407388e06c16497cf63d00f851",
+    "native_frames": 2873,
+    "seconds": 48.542
+  }
+}

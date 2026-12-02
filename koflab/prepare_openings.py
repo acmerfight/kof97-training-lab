@@ -1,4 +1,4 @@
-"""Capture and verify disjoint Level 4 arcade starts using only P1 menu inputs."""
+"""Capture and verify single-player arcade openings using cabinet and P1 menu inputs."""
 
 import hashlib
 import json
@@ -24,23 +24,47 @@ RECIPE = json.loads((ROOT / "configs/cold-boots.json").read_text())
 SPLITS = ("train", "validation", "test")
 
 
-def capture(entry):
+def capture(entry, *, level=4):
     split, delay = entry
-    source = f"boot-v1-{delay:03d}"
+    if level not in (4, 8):
+        raise ValueError("Supported cabinet recipes are Level 4 and Level 8")
+    source = f"boot-v1-{delay:03d}" if level == 4 else f"level8-v1-{delay:03d}"
     states = Path(os.getenv("KOF97_STATES", STATE_DIR)).resolve()
     states.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=states) as scratch:
         file = Path(scratch) / "opening.sta"
+        env = {
+            **os.environ,
+            "SDL_VIDEO_DRIVER": "dummy",
+            "SDL_MAC_BACKGROUND_APP": "1",
+            "KOF97_BOOT_DELAY": str(delay),
+            "KOF97_OPENING_OUTPUT": str(file),
+        }
+        clock_args = []
+        if level == 8:
+            # The RTC is consulted during cold boot; equal HUD pixels alone
+            # did not guarantee the same CPU behaviour in the late fights.
+            env["TZ"] = "Asia/Shanghai"
+            clock_args = ["-rtc", "20261202095905"]
+            settings = ROOT / "benchmarks/ending-level8/settings.lua"
+            subprocess.run(
+                mame_command(None, settings, save_nvram=True)
+                + ["-rtc", "20261202095903", "-seconds_to_run", "40"],
+                cwd=scratch,
+                env=env,
+                stdout=subprocess.DEVNULL,
+                check=True,
+                timeout=120,
+            )
+            backup = Path(scratch) / "nvram/kof97/saveram"
+            if sha256(backup) != "6cbb506484efb325bd1dbd10a50b91d4987328930bf0c9ef1e8088f6a039c5fe":
+                raise RuntimeError("Cabinet NVRAM differs after Level 8 service-menu setup")
         subprocess.run(
-            mame_command(None, ROOT / "koflab/opening.lua") + ["-seconds_to_run", "110"],
+            mame_command(None, ROOT / "koflab/opening.lua")
+            + clock_args
+            + ["-seconds_to_run", "110"],
             cwd=scratch,
-            env={
-                **os.environ,
-                "SDL_VIDEO_DRIVER": "dummy",
-                "SDL_MAC_BACKGROUND_APP": "1",
-                "KOF97_BOOT_DELAY": str(delay),
-                "KOF97_OPENING_OUTPUT": str(file),
-            },
+            env=env,
             stdout=subprocess.DEVNULL,
             check=True,
             timeout=120,
@@ -57,15 +81,15 @@ def capture(entry):
         if sha256(dest) != digest:
             raise ValueError(f"Stored state digest mismatch: {dest}")
     opening = Opening(source, source, split, filename, digest)
-    opponent, trace = probe(opening)
+    opponent, trace = probe(opening, level=level)
     return opening, opponent, trace
 
 
-def probe(opening):
+def probe(opening, *, level=4):
     """Replay two seconds of neutral input. Pixels are hashed before policy resizing."""
     trace = hashlib.sha256()
     with session(opening, route=True, visual=True) as game:
-        if game.difficulty != 4 or game.obs.timer_raw != 0x60:
+        if game.difficulty != level or game.obs.timer_raw != 0x60 or not game.route_from_start:
             raise ValueError(f"Unexpected difficulty or opening clock: {opening.name}")
         opponent = game.obs.opponent_id
         trace.update(game.obs.pixels)
