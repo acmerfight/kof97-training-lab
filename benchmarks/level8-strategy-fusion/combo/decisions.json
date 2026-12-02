@@ -1,0 +1,641 @@
+{
+  "17": [
+    {
+      "frames": 315,
+      "cfg": {
+        "source": "human-hit-confirm",
+        "timing": {
+          "normals": [
+            "2B",
+            "2A",
+            "dream"
+          ],
+          "delays": [
+            5,
+            10,
+            3,
+            8
+          ],
+          "hold": 6,
+          "fin": "DM",
+          "d": 1,
+          "buffer": 8,
+          "button": 20
+        }
+      },
+      "hp": 90,
+      "q": 63,
+      "maxrush": 11,
+      "start_score": 318000,
+      "end_score": 321200
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "fire",
+          "flower"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 75,
+        "spacing": 100,
+        "travel": "hop",
+        "delay": 1,
+        "maxmove": "sureSuper"
+      },
+      "hp": 90,
+      "q": 35,
+      "maxrush": 1,
+      "start_score": 321200,
+      "end_score": 321600
+    },
+    {
+      "frames": 254,
+      "cfg": {
+        "seq": [
+          "jumpD",
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 190,
+        "spacing": 70,
+        "travel": "guard",
+        "delay": 6,
+        "maxmove": "sureSuper"
+      },
+      "hp": 90,
+      "q": 253,
+      "maxrush": 8,
+      "start_score": 321600,
+      "end_score": 324100
+    }
+  ],
+  "18": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "dash",
+        "delay": 1,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 82,
+      "maxrush": 3,
+      "start_score": 324100,
+      "end_score": 325100
+    },
+    {
+      "frames": 1094,
+      "cfg": {
+        "seq": [
+          "groundWave",
+          "hopHeavy"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "superA",
+        "period": 2,
+        "reach": 130,
+        "spacing": 100,
+        "travel": "guard",
+        "delay": 7,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 253,
+      "maxrush": 8,
+      "start_score": 325100,
+      "end_score": 329400
+    }
+  ],
+  "19": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "back",
+          "fire"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 190,
+        "spacing": 170,
+        "travel": "roll",
+        "delay": 4,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 90,
+      "maxrush": 1,
+      "start_score": 373900,
+      "end_score": 374500
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "jumpD",
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "superA",
+        "period": 2,
+        "reach": 190,
+        "spacing": 170,
+        "travel": "roll",
+        "delay": 13,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 66,
+      "maxrush": 1,
+      "start_score": 374500,
+      "end_score": 375700
+    },
+    {
+      "frames": 485,
+      "cfg": {
+        "seq": [
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "superA",
+        "period": 2,
+        "reach": 130,
+        "spacing": 100,
+        "travel": "lateJump",
+        "delay": 5,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 255,
+      "maxrush": 3,
+      "start_score": 375700,
+      "end_score": 378700
+    }
+  ],
+  "20": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 130,
+        "spacing": 100,
+        "travel": "guard",
+        "delay": 6,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 81,
+      "maxrush": 3,
+      "start_score": 414600,
+      "end_score": 415600
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "lowDash",
+          "kot"
+        ],
+        "side": 0,
+        "bank": 1,
+        "super": "superA",
+        "period": 2,
+        "reach": 130,
+        "spacing": 70,
+        "travel": "hop",
+        "delay": 7,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 56,
+      "maxrush": 3,
+      "start_score": 415600,
+      "end_score": 416400
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 190,
+        "spacing": 170,
+        "travel": "hop",
+        "delay": 8,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 37,
+      "maxrush": 3,
+      "start_score": 416400,
+      "end_score": 417400
+    },
+    {
+      "frames": 412,
+      "cfg": {
+        "seq": [
+          "punchFlower",
+          "kot"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "roll",
+        "delay": 5,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 255,
+      "maxrush": 3,
+      "start_score": 417400,
+      "end_score": 419400
+    }
+  ],
+  "21": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "fireCover",
+          "heavyConfirm"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 190,
+        "spacing": 130,
+        "travel": "dash",
+        "delay": 11,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 90,
+      "maxrush": 1,
+      "start_score": 419800,
+      "end_score": 420100
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "rekka"
+        ],
+        "side": 0,
+        "bank": 1,
+        "super": "flame",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "guard",
+        "delay": 9,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 67,
+      "maxrush": 3,
+      "start_score": 420100,
+      "end_score": 421100
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "jumpD",
+          "rekka"
+        ],
+        "side": 0,
+        "bank": 1,
+        "super": "superA",
+        "period": 2,
+        "reach": 190,
+        "spacing": 170,
+        "travel": "hop",
+        "delay": 13,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 52,
+      "maxrush": 3,
+      "start_score": 421100,
+      "end_score": 421500
+    },
+    {
+      "frames": 230,
+      "cfg": {
+        "seq": [
+          "lowDash",
+          "kot"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 130,
+        "spacing": 100,
+        "travel": "guard",
+        "delay": 9,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 33,
+      "maxrush": 2,
+      "start_score": 421500,
+      "end_score": 424800
+    },
+    {
+      "frames": 526,
+      "cfg": {
+        "seq": [
+          "lowDash",
+          "kot"
+        ],
+        "side": 0,
+        "bank": 1,
+        "super": "superA",
+        "period": 2,
+        "reach": 190,
+        "spacing": 100,
+        "travel": "hop",
+        "delay": 9,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 249,
+      "maxrush": 2,
+      "start_score": 424800,
+      "end_score": 426400
+    }
+  ],
+  "22": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "back",
+          "fire"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "superA",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "roll",
+        "delay": 10,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 102,
+      "maxrush": 1,
+      "start_score": 426400,
+      "end_score": 428900
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "guard",
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 75,
+        "spacing": 130,
+        "travel": "dash",
+        "delay": 13,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 93,
+      "maxrush": 4,
+      "start_score": 428900,
+      "end_score": 431400
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "fire",
+          "flower"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 190,
+        "spacing": 70,
+        "travel": "hop",
+        "delay": 9,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 63,
+      "maxrush": 8,
+      "start_score": 431400,
+      "end_score": 431400
+    },
+    {
+      "frames": 230,
+      "cfg": {
+        "seq": [
+          "guardCatch",
+          "rekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "guard",
+        "delay": 5,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 43,
+      "maxrush": 3,
+      "start_score": 431400,
+      "end_score": 432400
+    },
+    {
+      "frames": 230,
+      "cfg": {
+        "policy": "mix",
+        "side": 0,
+        "delay": 6,
+        "reach": 75,
+        "close": 90,
+        "anti": 100,
+        "grab": 54,
+        "far": 130,
+        "bank": null,
+        "window": 21,
+        "press": "punchFlower",
+        "follow": "staggerRekka",
+        "throw": "guardCatch",
+        "punish": "punchFlower",
+        "light": "pokeB",
+        "wave": "fire",
+        "travel": "dash"
+      },
+      "hp": 103,
+      "q": 14,
+      "maxrush": 3,
+      "start_score": 432400,
+      "end_score": 434000
+    },
+    {
+      "frames": 140,
+      "cfg": {
+        "seq": [
+          "groundWave",
+          "hopHeavy"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 75,
+        "spacing": 70,
+        "travel": "lateJump",
+        "delay": 7,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 251,
+      "maxrush": 3,
+      "start_score": 434000,
+      "end_score": 435100
+    }
+  ],
+  "23": [
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "heavyConfirm",
+          "shortRekka"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "superA",
+        "period": 2,
+        "reach": 130,
+        "spacing": 70,
+        "travel": "hop",
+        "delay": 6,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 78,
+      "maxrush": 1,
+      "start_score": 501300,
+      "end_score": 502400
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "oni",
+          "kot"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 75,
+        "spacing": 100,
+        "travel": "roll",
+        "delay": 6,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 52,
+      "maxrush": 3,
+      "start_score": 502400,
+      "end_score": 503400
+    },
+    {
+      "frames": 135,
+      "cfg": {
+        "seq": [
+          "punchFlower",
+          "kot"
+        ],
+        "side": 0,
+        "bank": null,
+        "super": "flame",
+        "period": 2,
+        "reach": 75,
+        "spacing": 170,
+        "travel": "roll",
+        "delay": 4,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 37,
+      "maxrush": 4,
+      "start_score": 503400,
+      "end_score": 504400
+    },
+    {
+      "frames": 1141,
+      "cfg": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "bank": 1,
+        "super": "sureSuper",
+        "period": 2,
+        "reach": 130,
+        "spacing": 70,
+        "travel": "guard",
+        "delay": 5,
+        "maxmove": "sureSuper"
+      },
+      "hp": 103,
+      "q": 253,
+      "maxrush": 4,
+      "start_score": 504400,
+      "end_score": 507900
+    }
+  ]
+}

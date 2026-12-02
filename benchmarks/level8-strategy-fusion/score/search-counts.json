@@ -1,0 +1,194 @@
+[
+  {
+    "stage": 19,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 11,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "68"
+  },
+  {
+    "stage": 19,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 36,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "42"
+  },
+  {
+    "stage": 19,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 32,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "16"
+  },
+  {
+    "stage": 19,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 24,
+    "unhurt_wins": 1,
+    "best_cut_enemy_hp": "5"
+  },
+  {
+    "stage": 20,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 11,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "76"
+  },
+  {
+    "stage": 20,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 46,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "62"
+  },
+  {
+    "stage": 20,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 55,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "40"
+  },
+  {
+    "stage": 20,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 28,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "22"
+  },
+  {
+    "stage": 20,
+    "depth": 4,
+    "cumulative_candidates": 454,
+    "unhurt_cuts": 45,
+    "unhurt_wins": 15,
+    "best_cut_enemy_hp": "3"
+  },
+  {
+    "stage": 21,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 13,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "71"
+  },
+  {
+    "stage": 21,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 42,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "51"
+  },
+  {
+    "stage": 21,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 30,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "39"
+  },
+  {
+    "stage": 21,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 22,
+    "unhurt_wins": 1,
+    "best_cut_enemy_hp": "2"
+  },
+  {
+    "stage": 22,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 8,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "86"
+  },
+  {
+    "stage": 22,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 29,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "74"
+  },
+  {
+    "stage": 22,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 21,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "62"
+  },
+  {
+    "stage": 22,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 12,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "33"
+  },
+  {
+    "stage": 22,
+    "depth": 4,
+    "cumulative_candidates": 454,
+    "unhurt_cuts": 26,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "0"
+  },
+  {
+    "stage": 22,
+    "depth": 5,
+    "cumulative_candidates": 559,
+    "unhurt_cuts": 1,
+    "unhurt_wins": 84,
+    "best_cut_enemy_hp": "3"
+  },
+  {
+    "stage": 23,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 13,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "88"
+  },
+  {
+    "stage": 23,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 39,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "70"
+  },
+  {
+    "stage": 23,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 26,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "44"
+  },
+  {
+    "stage": 23,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 17,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "21"
+  },
+  {
+    "stage": 23,
+    "depth": 4,
+    "cumulative_candidates": 454,
+    "unhurt_cuts": 47,
+    "unhurt_wins": 5,
+    "best_cut_enemy_hp": "2"
+  }
+]

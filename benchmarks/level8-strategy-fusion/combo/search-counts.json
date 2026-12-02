@@ -1,0 +1,210 @@
+[
+  {
+    "stage": 17,
+    "depth": 0,
+    "cumulative_candidates": 35,
+    "unhurt_cuts": 26,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "35"
+  },
+  {
+    "stage": 17,
+    "depth": 1,
+    "cumulative_candidates": 140,
+    "unhurt_cuts": 29,
+    "unhurt_wins": 2,
+    "best_cut_enemy_hp": "26"
+  },
+  {
+    "stage": 18,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 11,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "82"
+  },
+  {
+    "stage": 18,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 57,
+    "unhurt_wins": 1,
+    "best_cut_enemy_hp": "64"
+  },
+  {
+    "stage": 19,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 6,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "90"
+  },
+  {
+    "stage": 19,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 25,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "61"
+  },
+  {
+    "stage": 19,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 26,
+    "unhurt_wins": 2,
+    "best_cut_enemy_hp": "45"
+  },
+  {
+    "stage": 20,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 9,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "81"
+  },
+  {
+    "stage": 20,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 27,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "56"
+  },
+  {
+    "stage": 20,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 47,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "37"
+  },
+  {
+    "stage": 20,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 38,
+    "unhurt_wins": 3,
+    "best_cut_enemy_hp": "8"
+  },
+  {
+    "stage": 21,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 9,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "90"
+  },
+  {
+    "stage": 21,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 43,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "58"
+  },
+  {
+    "stage": 21,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 45,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "52"
+  },
+  {
+    "stage": 21,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 13,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "33"
+  },
+  {
+    "stage": 21,
+    "depth": 4,
+    "cumulative_candidates": 454,
+    "unhurt_cuts": 24,
+    "unhurt_wins": 1,
+    "best_cut_enemy_hp": "12"
+  },
+  {
+    "stage": 22,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 12,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "85"
+  },
+  {
+    "stage": 22,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 34,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "93"
+  },
+  {
+    "stage": 22,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 84,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "62"
+  },
+  {
+    "stage": 22,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 29,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "43"
+  },
+  {
+    "stage": 22,
+    "depth": 4,
+    "cumulative_candidates": 454,
+    "unhurt_cuts": 13,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "14"
+  },
+  {
+    "stage": 22,
+    "depth": 5,
+    "cumulative_candidates": 559,
+    "unhurt_cuts": 6,
+    "unhurt_wins": 2,
+    "best_cut_enemy_hp": "1"
+  },
+  {
+    "stage": 23,
+    "depth": 0,
+    "cumulative_candidates": 34,
+    "unhurt_cuts": 10,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "72"
+  },
+  {
+    "stage": 23,
+    "depth": 1,
+    "cumulative_candidates": 139,
+    "unhurt_cuts": 50,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "52"
+  },
+  {
+    "stage": 23,
+    "depth": 2,
+    "cumulative_candidates": 244,
+    "unhurt_cuts": 33,
+    "unhurt_wins": 0,
+    "best_cut_enemy_hp": "35"
+  },
+  {
+    "stage": 23,
+    "depth": 3,
+    "cumulative_candidates": 349,
+    "unhurt_cuts": 35,
+    "unhurt_wins": 2,
+    "best_cut_enemy_hp": "10"
+  }
+]
