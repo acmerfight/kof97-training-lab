@@ -5,6 +5,7 @@
 | 要复核什么 | 实验条件与结果 | 原始记录 |
 |---|---|---|
 | 最高难度综合实战与计分 | 主展示为 **541,700 分综合实战**，同一局含红丸 11 连和大蛇 MAX 收尾。历次最高分 346,300 → 413,500 → 493,300 → 534,500 → 535,700 → 538,200 → 549,100。 | [最新录像与战术融合实验](level8-strategy-fusion/README.md) · [红丸 11 连时序实验](level8-player-tactics/README.md) · [早期实战录像](level8-iori-exhibition/README.md) · [534,500 分策略](level8-score-finale/README.md) · [前三套路线对照](level8-score-showcase/README.md) |
+| 限制反应速度与连续同招 | 14 帧反馈下限，390,500 分，23 场全 KO，各场同类攻击最多连续 3 段。 | [实机录像、控制器和反击对照](level8-reaction/README.md) |
 | 电脑选招与时钟 | 四个开机时钟各捕获两批；定位第 10 场分叉，并将两组的一次取数互换验证因果。 | [实验、机器码地址与原始观测](ai-clock-study/README.md) |
 | 难度 8 的一命通关裁判 | 1 个首战，固定 P1 按键连续击败 23 人，KO 大蛇后出现字幕 | [按键、录像与复验](ending-level8/README.md) |
 | 难度 4 的两种结局 | 同一首战分别用 KO 和超时击败大蛇，两次均确认字幕 | [搜索方法](ending-level4/README.md) · [逐场裁决](ending-level4/results.json) |

@@ -1,0 +1,20 @@
+{
+  "bout": 17,
+  "cue": "roll",
+  "actual": "站C",
+  "source_frame": 56509,
+  "decision_frame": 56523,
+  "impact_frame": 56532,
+  "source_local": 15,
+  "decision_local": 29,
+  "impact_local": 38,
+  "original_hp": [
+    37,
+    90
+  ],
+  "neutral_hp": [
+    37,
+    103
+  ],
+  "health_difference": 13
+}
