@@ -1,0 +1,219 @@
+{
+  "peak": 11,
+  "chain": [
+    "葵花",
+    "鬼烧"
+  ],
+  "score": 573100,
+  "chain_start": 73293,
+  "peak_frame": 73653,
+  "reset": 73759,
+  "max_start": 74030,
+  "max_hp": 32,
+  "ko": 74385,
+  "times": [
+    5.12,
+    11.2,
+    12.99,
+    17.57,
+    23.57
+  ],
+  "max_hits": [
+    {
+      "frame": 74140,
+      "before": 32,
+      "after": 28,
+      "action": "0xab"
+    },
+    {
+      "frame": 74161,
+      "before": 28,
+      "after": 24,
+      "action": "0xac"
+    },
+    {
+      "frame": 74182,
+      "before": 24,
+      "after": 20,
+      "action": "0xab"
+    },
+    {
+      "frame": 74203,
+      "before": 20,
+      "after": 17,
+      "action": "0xac"
+    },
+    {
+      "frame": 74228,
+      "before": 17,
+      "after": 13,
+      "action": "0xad"
+    },
+    {
+      "frame": 74321,
+      "before": 13,
+      "after": 9,
+      "action": "0xaf"
+    },
+    {
+      "frame": 74341,
+      "before": 9,
+      "after": 5,
+      "action": "0xaf"
+    },
+    {
+      "frame": 74382,
+      "before": 5,
+      "after": 2,
+      "action": "0xb0"
+    },
+    {
+      "frame": 74385,
+      "before": 2,
+      "after": -1,
+      "action": "0xb1"
+    }
+  ],
+  "video": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "nb_frames": "1635"
+      },
+      {
+        "codec_name": "aac",
+        "nb_frames": "1297"
+      }
+    ],
+    "format": {
+      "duration": "27.640000"
+    }
+  },
+  "chain_hits": [
+    {
+      "frame": 73293,
+      "rush": 1,
+      "move": "葵花",
+      "action": "0x8d",
+      "before": 103,
+      "after": 101
+    },
+    {
+      "frame": 73315,
+      "rush": 2,
+      "move": "葵花",
+      "action": "0x91",
+      "before": 101,
+      "after": 97
+    },
+    {
+      "frame": 73362,
+      "rush": 3,
+      "move": "葵花",
+      "action": "0x8d",
+      "before": 97,
+      "after": 94
+    },
+    {
+      "frame": 73388,
+      "rush": 4,
+      "move": "葵花",
+      "action": "0x91",
+      "before": 94,
+      "after": 90
+    },
+    {
+      "frame": 73435,
+      "rush": 5,
+      "move": "葵花",
+      "action": "0x8d",
+      "before": 90,
+      "after": 87
+    },
+    {
+      "frame": 73461,
+      "rush": 6,
+      "move": "葵花",
+      "action": "0x91",
+      "before": 87,
+      "after": 83
+    },
+    {
+      "frame": 73508,
+      "rush": 7,
+      "move": "葵花",
+      "action": "0x8d",
+      "before": 83,
+      "after": 81
+    },
+    {
+      "frame": 73536,
+      "rush": 8,
+      "move": "葵花",
+      "action": "0x91",
+      "before": 81,
+      "after": 77
+    },
+    {
+      "frame": 73583,
+      "rush": 9,
+      "move": "葵花",
+      "action": "0x8d",
+      "before": 77,
+      "after": 74
+    },
+    {
+      "frame": 73609,
+      "rush": 10,
+      "move": "葵花",
+      "action": "0x91",
+      "before": 74,
+      "after": 70
+    },
+    {
+      "frame": 73653,
+      "rush": 11,
+      "move": "鬼烧",
+      "action": "0x80",
+      "before": 70,
+      "after": 62
+    }
+  ],
+  "final_style": {
+    "stage": 23,
+    "attempts": 16,
+    "unconfirmed": 6,
+    "repeated": 2,
+    "damaging_episodes": 10,
+    "max_captures": 1
+  },
+  "activate": 73955,
+  "meter_changes": [
+    {
+      "frame": 73536,
+      "before": 0,
+      "after": 1
+    },
+    {
+      "frame": 73911,
+      "before": 1,
+      "after": 2
+    },
+    {
+      "frame": 73955,
+      "before": 2,
+      "after": 1
+    },
+    {
+      "frame": 74030,
+      "before": 1,
+      "after": 0
+    }
+  ],
+  "previous_six_hit_final_style": {
+    "repeated": 5,
+    "unconfirmed": 11
+  }
+}

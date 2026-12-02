@@ -78,7 +78,7 @@ def main():
     parser.add_argument(
         "--route",
         type=Path,
-        default=HERE.parent / "level8-strategy-fusion" / "combo",
+        default=HERE.parent / "level8-strategy-fusion" / "orochi-eleven",
         help="Directory containing inputs.csv and checks.csv",
     )
     parser.add_argument("--state", type=Path, help="Use an existing level8-v1-000 state")

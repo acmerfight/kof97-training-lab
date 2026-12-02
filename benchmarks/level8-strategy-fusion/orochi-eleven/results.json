@@ -1,16 +1,16 @@
 {
   "final": {
     "totals": {
-      "hit_points": 128600,
+      "hit_points": 129800,
       "life_bonus": 25800,
-      "time_bonus": 87800,
+      "time_bonus": 87500,
       "perfect_bonus": 150000,
       "chains": 64,
-      "five": 16,
-      "eight": 13,
+      "five": 17,
+      "eight": 14,
       "timeout": 0,
       "max_combo": 11,
-      "score": 572200,
+      "score": 573100,
       "casts": {
         "MAX八稚女": 8,
         "八稚女": 16,
@@ -24,7 +24,7 @@
     },
     "score_event_amounts": {
       "400": 80,
-      "300": 101,
+      "300": 105,
       "200": 9,
       "100": 12,
       "2500": 21,
@@ -666,17 +666,17 @@
         "stage": 23,
         "op": 30,
         "start": 73001,
-        "end": 74201,
+        "end": 74385,
         "hp": 103,
-        "timer": 36,
-        "hit_points": 6300,
+        "timer": 33,
+        "hit_points": 7500,
         "life_bonus": 1300,
-        "time_bonus": 3600,
+        "time_bonus": 3300,
         "perfect_bonus": 10000,
         "chains": 3,
-        "five": 0,
-        "eight": 0,
-        "max_combo": 4,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 11,
         "casts": {
           "MAX八稚女": 1
         },
@@ -684,12 +684,12 @@
           "MAX八稚女": 1
         },
         "first_contacts": [
-          74000
+          74140
         ],
-        "score": 537300,
+        "score": 538500,
         "timeout": false,
         "settlement_hp": 103,
-        "settlement_timer": 36
+        "settlement_timer": 33
       }
     ]
   }
