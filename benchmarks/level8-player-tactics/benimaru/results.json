@@ -1,0 +1,690 @@
+{
+  "final": {
+    "totals": {
+      "hit_points": 139600,
+      "life_bonus": 23400,
+      "time_bonus": 81100,
+      "perfect_bonus": 100000,
+      "chains": 63,
+      "five": 15,
+      "eight": 12,
+      "timeout": 0,
+      "max_combo": 11,
+      "score": 524100,
+      "casts": {
+        "MAX八稚女": 7,
+        "八稚女": 17,
+        "八酒杯": 9
+      },
+      "landed": {
+        "MAX八稚女": 4,
+        "八稚女": 14
+      },
+      "straight_bonus": 180000
+    },
+    "score_event_amounts": {
+      "400": 78,
+      "300": 102,
+      "200": 17,
+      "100": 10,
+      "2500": 23,
+      "900": 7,
+      "600": 9,
+      "800": 1,
+      "1000": 3
+    },
+    "rounds": [
+      {
+        "stage": 1,
+        "op": 16,
+        "start": 1,
+        "end": 1998,
+        "hp": 103,
+        "timer": 21,
+        "hit_points": 3800,
+        "life_bonus": 1300,
+        "time_bonus": 2100,
+        "perfect_bonus": 10000,
+        "chains": 3,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 3,
+        "casts": {
+          "MAX八稚女": 2
+        },
+        "landed": {},
+        "first_contacts": [],
+        "score": 3800,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 21
+      },
+      {
+        "stage": 2,
+        "op": 17,
+        "start": 3099,
+        "end": 4197,
+        "hp": 84,
+        "timer": 38,
+        "hit_points": 5700,
+        "life_bonus": 900,
+        "time_bonus": 3800,
+        "perfect_bonus": 0,
+        "chains": 2,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 3,
+        "casts": {
+          "MAX八稚女": 1
+        },
+        "landed": {
+          "MAX八稚女": 1
+        },
+        "first_contacts": [
+          3878
+        ],
+        "score": 9500,
+        "timeout": false,
+        "settlement_hp": 84,
+        "settlement_timer": 38
+      },
+      {
+        "stage": 3,
+        "op": 15,
+        "start": 5245,
+        "end": 6179,
+        "hp": 103,
+        "timer": 42,
+        "hit_points": 5100,
+        "life_bonus": 1300,
+        "time_bonus": 4200,
+        "perfect_bonus": 10000,
+        "chains": 2,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          5761
+        ],
+        "score": 14600,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 42
+      },
+      {
+        "stage": 4,
+        "op": 6,
+        "start": 9332,
+        "end": 10936,
+        "hp": 92,
+        "timer": 29,
+        "hit_points": 5800,
+        "life_bonus": 1000,
+        "time_bonus": 2400,
+        "perfect_bonus": 0,
+        "chains": 3,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 4,
+        "casts": {
+          "MAX八稚女": 2
+        },
+        "landed": {
+          "MAX八稚女": 1
+        },
+        "first_contacts": [
+          10894
+        ],
+        "score": 74000,
+        "timeout": false,
+        "settlement_hp": 92,
+        "settlement_timer": 24
+      },
+      {
+        "stage": 5,
+        "op": 7,
+        "start": 12250,
+        "end": 13928,
+        "hp": 49,
+        "timer": 27,
+        "hit_points": 5700,
+        "life_bonus": 500,
+        "time_bonus": 2700,
+        "perfect_bonus": 0,
+        "chains": 2,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 3,
+        "casts": {
+          "MAX八稚女": 1
+        },
+        "landed": {
+          "MAX八稚女": 1
+        },
+        "first_contacts": [
+          13681
+        ],
+        "score": 79700,
+        "timeout": false,
+        "settlement_hp": 49,
+        "settlement_timer": 27
+      },
+      {
+        "stage": 6,
+        "op": 8,
+        "start": 14973,
+        "end": 16483,
+        "hp": 56,
+        "timer": 31,
+        "hit_points": 5500,
+        "life_bonus": 600,
+        "time_bonus": 2600,
+        "perfect_bonus": 0,
+        "chains": 1,
+        "five": 1,
+        "eight": 0,
+        "max_combo": 5,
+        "casts": {
+          "八酒杯": 1,
+          "MAX八稚女": 1
+        },
+        "landed": {
+          "MAX八稚女": 1
+        },
+        "first_contacts": [
+          16462
+        ],
+        "score": 85200,
+        "timeout": false,
+        "settlement_hp": 56,
+        "settlement_timer": 26
+      },
+      {
+        "stage": 7,
+        "op": 18,
+        "start": 19856,
+        "end": 20856,
+        "hp": 103,
+        "timer": 41,
+        "hit_points": 3900,
+        "life_bonus": 1300,
+        "time_bonus": 4100,
+        "perfect_bonus": 10000,
+        "chains": 2,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 2,
+        "casts": {
+          "八酒杯": 1
+        },
+        "landed": {},
+        "first_contacts": [],
+        "score": 118900,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 41
+      },
+      {
+        "stage": 8,
+        "op": 19,
+        "start": 21967,
+        "end": 22894,
+        "hp": 103,
+        "timer": 42,
+        "hit_points": 6200,
+        "life_bonus": 1300,
+        "time_bonus": 4200,
+        "perfect_bonus": 10000,
+        "chains": 3,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          22586
+        ],
+        "score": 125100,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 42
+      },
+      {
+        "stage": 9,
+        "op": 20,
+        "start": 23984,
+        "end": 25280,
+        "hp": 69,
+        "timer": 35,
+        "hit_points": 8000,
+        "life_bonus": 700,
+        "time_bonus": 3500,
+        "perfect_bonus": 0,
+        "chains": 2,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1,
+          "八酒杯": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          24108
+        ],
+        "score": 133100,
+        "timeout": false,
+        "settlement_hp": 69,
+        "settlement_timer": 35
+      },
+      {
+        "stage": 10,
+        "op": 23,
+        "start": 29750,
+        "end": 30895,
+        "hp": 103,
+        "timer": 38,
+        "hit_points": 6600,
+        "life_bonus": 1300,
+        "time_bonus": 3600,
+        "perfect_bonus": 10000,
+        "chains": 4,
+        "five": 1,
+        "eight": 0,
+        "max_combo": 5,
+        "casts": {
+          "八稚女": 2
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          30873
+        ],
+        "score": 194800,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 36
+      },
+      {
+        "stage": 11,
+        "op": 21,
+        "start": 32167,
+        "end": 33139,
+        "hp": 70,
+        "timer": 42,
+        "hit_points": 5500,
+        "life_bonus": 700,
+        "time_bonus": 4200,
+        "perfect_bonus": 0,
+        "chains": 3,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          32761
+        ],
+        "score": 200300,
+        "timeout": false,
+        "settlement_hp": 70,
+        "settlement_timer": 42
+      },
+      {
+        "stage": 12,
+        "op": 22,
+        "start": 34136,
+        "end": 35120,
+        "hp": 98,
+        "timer": 41,
+        "hit_points": 5600,
+        "life_bonus": 1000,
+        "time_bonus": 4100,
+        "perfect_bonus": 0,
+        "chains": 2,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 9,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          34491
+        ],
+        "score": 205900,
+        "timeout": false,
+        "settlement_hp": 98,
+        "settlement_timer": 41
+      },
+      {
+        "stage": 13,
+        "op": 13,
+        "start": 38406,
+        "end": 39600,
+        "hp": 89,
+        "timer": 37,
+        "hit_points": 6300,
+        "life_bonus": 900,
+        "time_bonus": 3700,
+        "perfect_bonus": 0,
+        "chains": 4,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 9,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          38936
+        ],
+        "score": 257100,
+        "timeout": false,
+        "settlement_hp": 89,
+        "settlement_timer": 37
+      },
+      {
+        "stage": 14,
+        "op": 14,
+        "start": 40618,
+        "end": 42766,
+        "hp": 95,
+        "timer": 20,
+        "hit_points": 7700,
+        "life_bonus": 1000,
+        "time_bonus": 2000,
+        "perfect_bonus": 0,
+        "chains": 4,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 3,
+        "casts": {
+          "八酒杯": 2
+        },
+        "landed": {},
+        "first_contacts": [],
+        "score": 264800,
+        "timeout": false,
+        "settlement_hp": 95,
+        "settlement_timer": 20
+      },
+      {
+        "stage": 15,
+        "op": 12,
+        "start": 43793,
+        "end": 44722,
+        "hp": 103,
+        "timer": 43,
+        "hit_points": 5700,
+        "life_bonus": 1300,
+        "time_bonus": 4300,
+        "perfect_bonus": 10000,
+        "chains": 1,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          44362
+        ],
+        "score": 270500,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 43
+      },
+      {
+        "stage": 16,
+        "op": 0,
+        "start": 47900,
+        "end": 49303,
+        "hp": 66,
+        "timer": 33,
+        "hit_points": 4300,
+        "life_bonus": 700,
+        "time_bonus": 3300,
+        "perfect_bonus": 0,
+        "chains": 3,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 4,
+        "casts": {
+          "八酒杯": 1
+        },
+        "landed": {},
+        "first_contacts": [],
+        "score": 318000,
+        "timeout": false,
+        "settlement_hp": 66,
+        "settlement_timer": 33
+      },
+      {
+        "stage": 17,
+        "op": 1,
+        "start": 50332,
+        "end": 51743,
+        "hp": 72,
+        "timer": 34,
+        "hit_points": 13700,
+        "life_bonus": 800,
+        "time_bonus": 3400,
+        "perfect_bonus": 0,
+        "chains": 3,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 11,
+        "casts": {
+          "八稚女": 2,
+          "八酒杯": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          50533
+        ],
+        "score": 331700,
+        "timeout": false,
+        "settlement_hp": 72,
+        "settlement_timer": 34
+      },
+      {
+        "stage": 18,
+        "op": 2,
+        "start": 52809,
+        "end": 54119,
+        "hp": 77,
+        "timer": 37,
+        "hit_points": 6800,
+        "life_bonus": 800,
+        "time_bonus": 3700,
+        "perfect_bonus": 0,
+        "chains": 2,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          53269
+        ],
+        "score": 338100,
+        "timeout": false,
+        "settlement_hp": 77,
+        "settlement_timer": 37
+      },
+      {
+        "stage": 19,
+        "op": 29,
+        "start": 59406,
+        "end": 60502,
+        "hp": 103,
+        "timer": 42,
+        "hit_points": 4200,
+        "life_bonus": 1300,
+        "time_bonus": 4200,
+        "perfect_bonus": 10000,
+        "chains": 3,
+        "five": 0,
+        "eight": 0,
+        "max_combo": 3,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {},
+        "first_contacts": [],
+        "score": 375400,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 42
+      },
+      {
+        "stage": 20,
+        "op": 23,
+        "start": 65322,
+        "end": 66392,
+        "hp": 103,
+        "timer": 39,
+        "hit_points": 5100,
+        "life_bonus": 1300,
+        "time_bonus": 3900,
+        "perfect_bonus": 10000,
+        "chains": 3,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          65984
+        ],
+        "score": 416000,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 39
+      },
+      {
+        "stage": 21,
+        "op": 22,
+        "start": 67580,
+        "end": 69079,
+        "hp": 103,
+        "timer": 31,
+        "hit_points": 6200,
+        "life_bonus": 1300,
+        "time_bonus": 2900,
+        "perfect_bonus": 10000,
+        "chains": 3,
+        "five": 1,
+        "eight": 0,
+        "max_combo": 5,
+        "casts": {
+          "八酒杯": 2,
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          69039
+        ],
+        "score": 422200,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 29
+      },
+      {
+        "stage": 22,
+        "op": 21,
+        "start": 70276,
+        "end": 71379,
+        "hp": 76,
+        "timer": 40,
+        "hit_points": 6400,
+        "life_bonus": 800,
+        "time_bonus": 4000,
+        "perfect_bonus": 0,
+        "chains": 4,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          71050
+        ],
+        "score": 428600,
+        "timeout": false,
+        "settlement_hp": 76,
+        "settlement_timer": 40
+      },
+      {
+        "stage": 23,
+        "op": 30,
+        "start": 76978,
+        "end": 77910,
+        "hp": 103,
+        "timer": 42,
+        "hit_points": 5800,
+        "life_bonus": 1300,
+        "time_bonus": 4200,
+        "perfect_bonus": 10000,
+        "chains": 4,
+        "five": 1,
+        "eight": 1,
+        "max_combo": 8,
+        "casts": {
+          "八稚女": 1
+        },
+        "landed": {
+          "八稚女": 1
+        },
+        "first_contacts": [
+          77433
+        ],
+        "score": 488600,
+        "timeout": false,
+        "settlement_hp": 103,
+        "settlement_timer": 42
+      }
+    ]
+  }
+}

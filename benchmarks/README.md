@@ -4,7 +4,7 @@
 
 | 要复核什么 | 实验条件与结果 | 原始记录 |
 |---|---|---|
-| 最高难度计分与连招 | 正式总分 346,300 → 413,500 → 493,300 → 534,500 → **535,700**。另有十连、MAX 抓取和改动 10 帧摇杆的对照。 | [最新录像与复现](level8-iori-exhibition/README.md) · [534,500 分策略](level8-score-finale/README.md) · [前三套路线对照](level8-score-showcase/README.md) |
+| 最高难度计分与连招 | 正式总分 346,300 → 413,500 → 493,300 → 534,500 → 535,700 → **538,200**。另有红丸 11 连、MAX 抓取和七组取消时序对照。 | [最新录像与复现](level8-player-tactics/README.md) · [早期实战录像](level8-iori-exhibition/README.md) · [534,500 分策略](level8-score-finale/README.md) · [前三套路线对照](level8-score-showcase/README.md) |
 | 电脑选招与时钟 | 四个开机时钟各捕获两批；定位第 10 场分叉，并将两组的一次取数互换验证因果。 | [实验、机器码地址与原始观测](ai-clock-study/README.md) |
 | 难度 8 的一命通关裁判 | 1 个首战，固定 P1 按键连续击败 23 人，KO 大蛇后出现字幕 | [按键、录像与复验](ending-level8/README.md) |
 | 难度 4 的两种结局 | 同一首战分别用 KO 和超时击败大蛇，两次均确认字幕 | [搜索方法](ending-level4/README.md) · [逐场裁决](ending-level4/results.json) |

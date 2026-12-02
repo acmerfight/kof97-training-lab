@@ -5,7 +5,7 @@ MAME 0.289，街机 LEVEL 8，ADVANCED，普通八神首发。下列三份回放
 | 想看什么 | 实机录像 | 片尾总分 |
 | --- | --- | ---: |
 | 百合折逆向、轻攻击接八稚女、MAX 和大蛇终战 | [精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-iori-exhibition-v1/exhibition-highlights.mp4) · [首战到结算完整录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-iori-exhibition-v1/exhibition-full.mp4) | 526,500 |
-| 本项目目前的最高分，满血击倒大蛇 | [终战及结算](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-iori-exhibition-v1/score-boss.mp4) | 535,700 |
+| 本轮实验的最高分，满血击倒大蛇 | [终战及结算](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-iori-exhibition-v1/score-boss.mp4) | 535,700 |
 | MAX 八稚女抓住大蛇 | [完整终战](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-iori-exhibition-v1/orochi-max.mp4) | 519,400 |
 
 ## 在画面上认出这些操作
