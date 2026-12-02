@@ -6,7 +6,7 @@
 
 | 问题 | 实测结论 | 证据 |
 |---|---|---|
-| 最高难度能拿到多少正式积分？ | **549,100 分，23 场全部 KO，12 场 PERFECT。** 另一条 541,700 分路线打出 11 连，5 次 MAX 八稚女命中，满血抓住大蛇收尾。 | [原声录像、按键与独立验收](benchmarks/level8-strategy-fusion/README.md) |
+| 最值得看哪一局？ | **综合实战版，541,700 分。** 一命 23 场全胜，红丸 11 连，5 次 MAX 八稚女命中，最后一次满血击倒大蛇。549,100 分路线供计分对照。 | [原声录像、按键与独立验收](benchmarks/level8-strategy-fusion/README.md) |
 | 为什么同一套按键有时会输？ | 对原通关路线，开机时间只改一秒，第 10 场的一次取数随扫描线变化，导致对手选招分叉。在已测的加一小时和加一天条件下轨迹一致。 | [68000 局部反汇编与双向对照](benchmarks/ai-clock-study/README.md) |
 | 最高难度能否一命通关？ | **固定按键已通关。** 难度 8，从八神对不知火舞的固定首战连续赢 23 场，第 92,433 帧 KO 大蛇，第 99,849 帧确认字幕。 | [机台设置、按键、录像与复验](benchmarks/ending-level8/README.md) |
 | 视觉模型打到了哪里？ | **正式训练待启动。** 难度 4 的视觉输入短实验中，最佳单局击败 9 人，该模型在四个验证开局始终选同向重鬼烧。所有候选模型均未通关。 | [各视觉模型的逐种子结果](benchmarks/vision-input-2026-12-02/README.md) |
@@ -14,15 +14,15 @@
 
 最高难度按键是通过逐场读档试招、按胜负和双方血量筛选出来的，最后从首战连续回放验收。它给裁判提供了一局知道正确结果的对照。视觉 PPO 自行与电脑交手收集训练数据，能否靠画面应对不同开局，要看模型在独立开局上的成绩。[全部实验、条件与结果](benchmarks/README.md)
 
-## 先复现 549,100 分
+## 复现主展示路线「综合实战」
 
 准备 Python 3.10+、MAME 0.289 及自己的游戏和 Neo Geo BIOS，将两个 ZIP 放在同一目录。在项目根目录运行下列命令，或直接使用[轻量回放包](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/fusion-replay.zip)。默认无窗口，加 `--watch` 可以观看全程。
 
 ```sh
-python3 benchmarks/level8-score-finale/replay.py --route benchmarks/level8-strategy-fusion/score --roms "/path/to/roms"
+python3 benchmarks/level8-score-finale/replay.py --route benchmarks/level8-strategy-fusion/combo --roms "/path/to/roms"
 ```
 
-预期末行是 `PASS Level 8, 23 wins, TOTAL SCORE 549100`。要理解电脑怎样选招，从[距离、动作和分支取数的实验](benchmarks/ai-clock-study/README.md)读起；要自己重算积分、重新搜索按键，见[终版策略与全部复现命令](benchmarks/level8-score-finale/README.md)。只想看实战，可下载[八神实战精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/combo-highlights.mp4)。
+预期末行是 `PASS Level 8, 23 wins, TOTAL SCORE 541700`。要理解电脑怎样选招，从[距离、动作和分支取数的实验](benchmarks/ai-clock-study/README.md)读起；要自己重算积分、重新搜索按键，见[终版策略与全部复现命令](benchmarks/level8-score-finale/README.md)。只想看实战，可下载[八神实战精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/combo-highlights.mp4)。
 
 ## 八神的视觉策略
 

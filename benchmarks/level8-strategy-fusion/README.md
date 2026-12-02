@@ -1,11 +1,13 @@
 # 八神的策略融合与 LEVEL 8 一命通关
 
-如果只看一段，先看 541,700 分路线。第 17 场八神从蹲轻脚接出 11 连，最后六场连续满血，终战用 MAX 八稚女抓住大蛇收尾。549,100 分路线在后半程打得更快，整局少了多余攻击。两条路线都从 MAME 0.289 冷启动，用同一枚币、普通八神和 ADVANCED 模式连续 KO 23 名对手。
+主展示和后续挑战的基准是 541,700 分的综合实战版。第 17 场八神从蹲轻脚接出 11 连，最后六场连续满血，终战用 MAX 八稚女抓住大蛇收尾。549,100 分路线在后半程打得更快，整局少了多余攻击。两条路线都从 MAME 0.289 冷启动，用同一枚币、普通八神和 ADVANCED 模式连续 KO 23 名对手。
 
 | 路线 | 片尾总分 | PERFECT | 最长 RUSH | 普通 / MAX 八稚女命中 | 原声录像 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 综合实战 | 541,700 | 12 | 11 | 12 / 5 | [精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/combo-highlights.mp4) · [满血 MAX 击倒大蛇](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/orochi-max.mp4) · [完整回放](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/combo-full.mp4) |
 | 最高分 | 549,100 | 12 | 9 | 16 / 4 | [精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/score-highlights.mp4) · [完整回放](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/score-full.mp4) |
+
+后续挑战先验收最高难度一命通关，再对照综合版的完整录像，看连段怎样起手、对不同对手是否有不同的应对、MAX 是否真正命中，以及两次交手之间有多少重复空挥。观赏性接近时，再用片尾分数取舍。
 
 ## 同一场里怎样换打法
 
