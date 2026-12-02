@@ -4,6 +4,8 @@
 
 [实战精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-combo-541700-v1/combo-highlights.mp4) · [原声全程](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-combo-541700-v1/combo-full.mp4) · [满血 MAX 终结大蛇](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-combo-541700-v1/orochi-max.mp4)
 
+同一开局另有一条 572,200 分优化路线。从第 14 场起调整输入后，多拿三场 PERFECT，整局仍打出 11 连。[对照数据与优化版回放方法](combo-572200/README.md)
+
 ## 看点与打法
 
 第 17 场对红丸，八神从蹲轻脚起手，接蹲轻拳、梦弹、八稚女，屏显 11 连。八神赢下这一场时剩 90 血，下一场满血上场。从第 18 场到大蛇，连续六场满血获胜。[逐段战术和输入时序](combo/decisions.json) · [逐场结果](combo/results.json)
