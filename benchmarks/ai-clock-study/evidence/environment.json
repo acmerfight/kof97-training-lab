@@ -1,0 +1,11 @@
+{
+  "git": "5f50dba738f74392e6f614dbf7900b0fa65c50f8",
+  "mame": "0.289 (unknown)",
+  "rom_sha256": {
+    "kof97.zip": "fb09fdff7b120a463e214c8fbeca9c4410b4225cf9d2aae3507801940a81575b",
+    "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+  },
+  "bridge_revision": "2f4724691ede9d2f52eb45a2ac47459e65d0f28a",
+  "python": "3.12.11",
+  "platform": "macOS-15.6.1-arm64-arm-64bit"
+}

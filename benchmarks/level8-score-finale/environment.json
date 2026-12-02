@@ -1,0 +1,11 @@
+{
+  "mame": "0.289 (unknown)",
+  "rom_sha256": {
+    "kof97.zip": "fb09fdff7b120a463e214c8fbeca9c4410b4225cf9d2aae3507801940a81575b",
+    "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+  },
+  "state_recipe": "level8-v1-000",
+  "search_opening": "8866ce738854c2df1fe0f7861fc29bb3ad77040b6027bbf7a066365668231d54",
+  "verification_opening": "063586db5adaa371bda1b0c8a54bc2246ffb14a7ab7464ef06f4d1d330c30ab3",
+  "inputs_sha256": "58e936a4b904ee35095d3d5ef02b9309b03330723f5917d8ea777c27af596760"
+}

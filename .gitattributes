@@ -1,2 +1,7 @@
 # Archived input traces are checksummed byte-for-byte before emulator replay.
 benchmarks/**/reference-inputs.csv text eol=lf
+benchmarks/level8-score-*/inputs.csv text eol=lf
+benchmarks/level8-score-*/checks.csv text eol=lf
+benchmarks/ai-clock-study/evidence/*.draws text eol=lf
+benchmarks/ai-clock-study/evidence/*.video-register text eol=lf
+benchmarks/ai-clock-study/evidence/distance.csv text eol=lf

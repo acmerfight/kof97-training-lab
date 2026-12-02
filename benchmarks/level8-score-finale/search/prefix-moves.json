@@ -1,0 +1,1204 @@
+{
+  "1": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 323,
+      "controls": {
+        "seq": [
+          "flower",
+          "kot"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "2": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "jumpC",
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "flame",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 47,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "3": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 278,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "4": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "oni"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": -1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": -1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 159,
+      "controls": {
+        "seq": [
+          "low",
+          "flower"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "5": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": "lowSuper",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "low",
+          "link"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 130,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 242,
+      "controls": {
+        "seq": [
+          "jumpD",
+          "kot"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "6": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 130,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flowerA"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "lowSuper",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 151,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "7": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 136,
+      "controls": {
+        "seq": [
+          "link",
+          "flowerA"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "8": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "confirm"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": -1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 225,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "9": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 330,
+      "controls": {
+        "seq": [
+          "kot",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "10": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flowerA",
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 224,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "11": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "oni"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "fire",
+          "link"
+        ],
+        "side": 0,
+        "super": "flame",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "fire",
+          "link"
+        ],
+        "side": 0,
+        "super": "flame",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 135,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "12": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flowerA"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 1,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "lowSuper",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 26,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "13": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "jumpC",
+          "flower"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "low",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "low",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 215,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": -1,
+        "super": "super",
+        "reach": 150,
+        "period": 3,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "14": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 278,
+      "controls": {
+        "seq": [
+          "grab",
+          "oni"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "15": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 215,
+      "controls": {
+        "seq": [
+          "kot"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "16": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "jumpC",
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 150,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3,
+        "burst": 3
+      }
+    },
+    {
+      "frames": 159,
+      "controls": {
+        "seq": [
+          "oni"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "17": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "kot",
+          "flower"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 130,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "grab",
+          "confirm"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 165,
+      "controls": {
+        "seq": [
+          "grab",
+          "flower"
+        ],
+        "side": 0,
+        "super": "super",
+        "reach": 130,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ],
+  "18": [
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flower"
+        ],
+        "side": 0,
+        "super": null,
+        "reach": 120,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "link",
+          "flower"
+        ],
+        "side": 0,
+        "super": "confirm",
+        "reach": 90,
+        "period": 2,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 350,
+      "controls": {
+        "seq": [
+          "flowerA",
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    },
+    {
+      "frames": 276,
+      "controls": {
+        "seq": [
+          "flowerA",
+          "flower",
+          "oni"
+        ],
+        "side": 0,
+        "super": "superA",
+        "reach": 195,
+        "period": 1,
+        "approach": null,
+        "travel": "run",
+        "delay": 3
+      }
+    }
+  ]
+}
