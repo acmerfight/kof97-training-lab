@@ -23,6 +23,7 @@ for token in (os.getenv("KOF97_FRAME_LAGS") or ""):gmatch("%d+") do
     ring_size = math.max(ring_size, lag + 1)
 end
 
+local input_changes = {}
 local frames_left = 4
 local stop_mode = "ko"
 local frame_number = 0
@@ -63,6 +64,8 @@ frame_subscription = emu.add_machine_frame_notifier(function()
         if #lags > 0 then history[frame_number % ring_size] = pixels end
     end
     if not emit then
+        local next_mask = input_changes[frame_number]
+        if next_mask then press(next_mask) end
         frames_left = frames_left - 1
         return
     end
@@ -96,7 +99,11 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     if not line then
         machine:exit()
     else
-        local mask, count, _, mode = line:match("^(%d+) (%d+) (%d+) (%a+)$")
+        local mask, count, _, mode, schedule = line:match("^(%d+) (%d+) (%d+) (%a+)(.*)$")
+        input_changes = {}
+        for offset, keys in schedule:gmatch(" (%d+):(%d+)") do
+            input_changes[frame_number + tonumber(offset)] = tonumber(keys)
+        end
         stop_mode = mode
         press(tonumber(mask))
         frames_left = tonumber(count)

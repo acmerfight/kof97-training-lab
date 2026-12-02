@@ -87,8 +87,25 @@ def route_bridge(module, start, *, frame_lags=()):
             )
             return obs
 
-        def _advance(self, *args, **kwargs):
-            obs = super()._advance(*args, **kwargs)
+        input_changes = ""
+
+        def step_command(self, inputs, frame_limit):
+            # Keep the pinned bridge's frame limit, reward, KO and time-over semantics.
+            # The suffix schedules controller changes after the indicated native frame.
+            duration = 0
+            changes = []
+            for mask, count in inputs:
+                if duration:
+                    changes.append(f" {duration}:{mask}")
+                duration += count
+            self.input_changes = "".join(changes)
+            try:
+                return self.step_result(inputs[0][0], frames=duration, frame_limit=frame_limit)
+            finally:
+                self.input_changes = ""
+
+        def _advance(self, *args, stop_mode, **kwargs):
+            obs = super()._advance(*args, stop_mode=stop_mode + self.input_changes, **kwargs)
             self.read_identity()
             return obs
 

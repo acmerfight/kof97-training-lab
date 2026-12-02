@@ -44,3 +44,29 @@ def test_unclean_process_exit_is_read_only(tmp_path):
         log.emit("heartbeat")
         assert inspect_run(directory)["status"] == "exited_without_final_event"
         assert json.loads((directory / "status.json").read_text())["status"] == "running"
+
+
+def test_status_distinguishes_stale_process_and_validation_warnings(tmp_path):
+    from datetime import UTC, datetime, timedelta
+
+    directory = tmp_path / "run"
+    with run_log(directory, "training", {}) as log:
+        log.state.update(
+            decisions=140,
+            parent_decisions=100,
+            target_decisions=200,
+            last_validation={"mean_dominant_action_fraction": 1, "unresolved_attempts": 1},
+        )
+        log.emit("heartbeat")
+        path = directory / "status.json"
+        data = json.loads(path.read_text())
+        data["updated_at"] = (datetime.now(UTC) - timedelta(seconds=95)).isoformat()
+        path.write_text(json.dumps(data))
+        status = inspect_run(directory)
+        assert status["status"] == "running"
+        assert status["segment_progress_pct"] == 40
+        assert set(status["warnings"]) == {
+            "no_recent_progress",
+            "validation_action_concentration",
+            "unresolved_validation_routes",
+        }

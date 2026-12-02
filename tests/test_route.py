@@ -94,3 +94,15 @@ def test_staff_recognition_uses_both_scrolling_credit_lines():
     for name in ("orochi-ko.png", "epilogue.png"):
         with Image.open(directory / name) as frame:
             assert not recognized(frame)
+
+
+def test_best_route_checkpoint_matches_the_one_life_objective():
+    from koflab.train import validation_rank
+
+    summary = {"attempts": 4, "eligible_attempts": 4, "clear_rate": 0, "mean_defeated": 10}
+    assert validation_rank(dict(summary, clear_rate=0.25, mean_defeated=6)) > validation_rank(
+        summary
+    )
+    assert validation_rank(dict(summary, mean_defeated=11)) > validation_rank(summary)
+    assert validation_rank(dict(summary, clear_rate=None)) is None
+    assert validation_rank(dict(summary, eligible_attempts=3)) is None

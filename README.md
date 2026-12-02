@@ -66,19 +66,43 @@ TensorBoard 默认位于 `http://127.0.0.1:6006`。先看实际游戏帧、游�
 每次训练和独立评估都有唯一的 run ID。以下命令读取最近一次写入的状态与事件，可以在训练进行中运行。用实际运行目录替换示例路径。
 
 ```bash
-uv run --locked python -m koflab.status runs/smoke
+uv run --locked python -m koflab.status runs/smoke --watch --interval 5
 tail -f runs/smoke/events.jsonl
 ```
 
 | 想知道什么 | 看哪里 | 怎样读 |
 |---|---|---|
-| 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。每批采样写一条摘要，单批较长时每经过约 30 秒的采样进度写一次心跳。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
+| 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。可见采样、PPO 更新、写盘和验证阶段。采样和对局评估推进时约每 10 秒写心跳，验证还显示当前开局、游戏帧和已完成开局数。持续 90 秒无事件会显示 `no_recent_progress`，可用 `--stale-after` 调整。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
 | 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。动作占比按当批策略请求计算，视觉版另在每局记录耗气拦截和实际发送的指令。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
-| 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。磁盘剩余空间按输出目录所在卷统计 |
+| 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。同时记录主机可用内存、输出卷剩余空间。状态命令按本段实测速率估算剩余时间，长验证和转场会令估计波动 |
 | 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
 | 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
 
 每个 PPO 更新在 CSV 里对应一行。TensorBoard 的横轴是策略决策步，比较不同动作时长的实验可用 CSV 中的实际游戏帧对齐。检查点完整写入后才替换目标文件，事件日志保存其 SHA-256。训练遇到非有限观测、动作、奖励或关键损失会报错退出。发生中断后可从本版的完整检查点续训，命令见下节。旧运行目录仍可读取原有 CSV 和 TensorBoard 曲线。
+
+验证集的 `eval/clear_rate` 和 `eval/mean_defeated` 是选模指标。若 `status --watch` 出现 `validation_action_concentration`，表示各验证局「最常请求动作的占比」平均至少 95%。先查逐局指令、击败数与逐对手成绩，再与固定指令策略比较。最新合格成绩低于本段最佳时会显示 `validation_below_best`。开局不合格或有待裁决时，先检查 `validation-<步数>.csv` 和 `reviews/`。一次波动适合作为复查线索。验证回合逐局落盘，中途退出也能复核已完成的对局。
+
+需要干预时，在另一个终端运行下列命令。训练会完成当前 PPO 更新，保存检查点后退出。若已在验证，则保留该更新的检查点及已完成的验证行。看到 `stopped_after_checkpoint` 后，用状态中 `checkpoint` 对应的文件续训。默认继承学习率，需要调整时在续训命令上显式加 `--learning-rate 0.00015`；新目录记录参数与父检查点哈希。进程崩溃后从最近完整检查点恢复，未保存的采样需重新收集。
+
+```bash
+uv run --locked python -m koflab.status runs/formal-97 --request-stop
+```
+
+### 本机训练吞吐验收 · 2026-12-02
+
+在 18 核、64 GiB 的 M5 Max 上，固定 128 次决策、1,288 个原生帧，三次重启的中位耗时从 1.262 秒降至 1.041 秒。每条出招指令由 MAME 按原生帧切换按键，桥接请求从 398 次降至 128 次。视觉处理从 188 毫秒降至 35 毫秒。逐步画面、气量、奖励、终止标志和累计帧的摘要相同。另以相同配置运行 768 个 PPO 决策，两版各走过 9,754 个游戏帧，36 个策略参数张量逐个相等。含建模、采样、更新和最终检查点的耗时从 16.654 秒降至 14.757 秒。
+
+以下短跑以种子 97 从同一回归存档启动，每次共 2,048 个决策，四次 PPO 更新，每批固定 512 个样本。整段计时包括进程初始化与保存，使用本地 CPU。RSS 是每个 rollout 结束时采到的进程树合计最大值。每个配置测了一次，更换并行数会改变各环境走过的游戏帧数和时序长度。
+
+| MAME 进程 | Torch 线程 | 每环境每批决策 | 整段决策/秒 | 游戏帧 | 进程树 RSS（GiB） |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 2 | 128 | 76.2 | 25,551 | 3.3 |
+| 8 | 1 | 64 | 91.2 | 23,842 | 6.4 |
+| 8 | 2 | 64 | 101.5 | 23,842 | 6.4 |
+| 8 | 4 | 64 | 106.5 | 23,842 | 6.4 |
+| 16 | 2 | 32 | 132.2 | 19,943 | 12.6 |
+
+本机首次正式实验建议从 **8 个环境、每环境 64 步、4 个 Torch 线程**开始。16 个环境在这次短跑的决策吞吐最高，但每段轨迹只有 32 步，2,048 次决策内未结束一局。8 环境每段轨迹更长，实测占用约一半。选择模型与超参数时，以相同预算多种子验证通关率、击败人数、逐对手覆盖，并报告游戏帧和耗时。这里的吞吐测试只能用于选运行配置。[实测数据与复测命令](benchmarks/training-tools-2026-12-02/README.md) · [SB3 训练与独立评估建议](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) · [多种子 RL 评估研究](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)
 
 ### 连续街机挑战
 
@@ -90,7 +114,7 @@ uv run --locked python -m koflab.train --interface state --task route --smoke --
 uv run --locked python -m koflab.evaluate --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
 ```
 
-每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手编号、已核对的角色名字、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证按平均击败人数选检查点。单一回归存档只用于确定性复测和短训练。
+每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手编号、已核对的角色名字、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证先比较一命通关率，相同时比较平均击败人数。单一回归存档只用于确定性复测和短训练。
 
 回合胜利后松开按键等待游戏转场，到第一帧可操作时恢复决策；转场计入游戏帧，策略不消耗决策步，回合回血也不计奖励。八神被 KO（含双 KO）或超时判负均失去本次挑战资格。超时平局标为待核实。每次尝试最多 120,000 游戏帧，普通转场等待上限为 12,000 帧，大蛇胜利后最多等待 24,000 帧确认结局，两者均受总预算约束。超过预算、换人或无法识别转场会单独记录截断原因。
 
@@ -127,10 +151,10 @@ uv run --locked pytest -q tests/test_arcade.py::test_recorded_seven_win_route
 
 `prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。16 个难度 4 的首战分为 8 个训练、4 个验证、4 个测试开局。固定时序在另一批冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](configs/cold-boots.json)
 
-正式训练默认从 `local/openings.toml` 的训练集抽样。独立验证环境逐一运行验证开局，按平均击败人数选择本次运行的 `best.zip`。预先固定种子、输入接口、动作表、难度和预算，冻结方案后再给每个种子的检查点做一次相同测试。每个开局重放同一个确定性策略只计一次。报告每个种子的成绩、实际游戏帧、各对手对局数、胜场和截断原因。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
+正式训练默认从 `local/openings.toml` 的训练集抽样。独立验证环境逐一运行全部验证开局。只有开局全部符合一命通关评估资格且均已裁决，才参与本次运行的 `best.zip` 选择。先比确认的通关率，同率再比平均击败人数。两个指标持平时保留最早的候选。预先固定种子、输入接口、动作表、难度和预算，冻结方案后再给每个种子的检查点做一次相同测试。每个开局重放同一个确定性策略只计一次。报告每个种子的成绩、实际游戏帧、各对手对局数、胜场和截断原因。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
 
 ```bash
-uv run --locked python -m koflab.train --workers 2 --steps 32768 --seed 97 --out runs/formal-97
+uv run --locked python -m koflab.train --workers 8 --rollout 64 --torch-threads 4 --steps 32768 --seed 97 --out runs/formal-97
 uv run --locked python -m koflab.evaluate --split validation --model runs/formal-97/best.zip --out runs/validation-97
 uv run --locked python -m koflab.evaluate --split validation --constant-command right_aoihana_A --out runs/constant-validation
 # 冻结实验方案和检查点后再执行
@@ -142,7 +166,7 @@ uv run --locked python -m koflab.evaluate --split test --model runs/formal-97/be
 ### 中断恢复与对局复核
 
 ```bash
-uv run --locked python -m koflab.train --workers 2 --seed 97 --resume runs/formal-97/ppo-32768.zip --steps 8192 --out runs/formal-97-resumed
+uv run --locked python -m koflab.train --workers 8 --torch-threads 4 --seed 97 --resume runs/formal-97/ppo-32768.zip --steps 8192 --out runs/formal-97-resumed
 ```
 
 本版检查点带有训练接口、动作表、来源清单、工作进程数和种子。续训恢复 PPO 权重、优化器、更新计数和累计决策数，另开目录记录父检查点哈希和本段游戏帧。`--steps` 表示要增加的决策数。恢复时重新开局，随机种子由原种子与父检查点步数推导。每个目录的 `best.zip` 按本段验证结果选择；比较跨段候选时使用同一验证集。历史发布的视觉模型仍可用评估命令加载。

@@ -4,10 +4,11 @@ import argparse
 import csv
 import json
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from functools import partial
 from pathlib import Path
 from statistics import mean
+from time import monotonic
 
 from .env import ACTIONS, SCRIPT, KofEnv
 from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, provenance, session, sha256
@@ -43,6 +44,7 @@ def evaluate(
     *,
     stderr_path=None,
     on_episode=None,
+    on_progress=None,
     task="round",
     interface="state",
     vision_profile=None,
@@ -100,7 +102,11 @@ def evaluate(
                 if policy in ENDING_REPLAYS
                 else None
             )
+            next_report = 0.0
             while True:
+                if on_progress is not None and monotonic() >= next_report:
+                    on_progress(opening.name, len(rows), step, env.game.frames)
+                    next_report = monotonic() + 10
                 if model is not None:
                     action, _ = model.predict(obs, deterministic=True)
                     action = int(action)
@@ -157,11 +163,21 @@ def evaluate(
     return rows
 
 
-def save_rows(rows, path):
-    with path.open("x", newline="") as out:
-        writer = csv.DictWriter(out, fieldnames=rows[0])
-        writer.writeheader()
-        writer.writerows(rows)
+@contextmanager
+def episode_csv(path):
+    """Publish each completed opening even if later validation is interrupted."""
+    with path.open("x", newline="") as stream:
+        writer = None
+
+        def append(row):
+            nonlocal writer
+            if writer is None:
+                writer = csv.DictWriter(stream, fieldnames=row)
+                writer.writeheader()
+            writer.writerow(row)
+            stream.flush()
+
+        yield append
 
 
 def summarize(rows):
@@ -277,16 +293,26 @@ def run_evaluation(args, journal):
             "model_sha256": journal.state.get("model_sha256"),
         },
     )
-    with (args.out / "episodes.csv").open("x", newline="") as stream:
-        writer = None
+    with episode_csv(args.out / "episodes.csv") as append:
+
+        def progress(opening, completed, decisions, frames):
+            journal.state.update(
+                phase="evaluating",
+                opening=opening,
+                completed_openings=completed,
+                total_openings=len(pool),
+                opening_decisions=decisions,
+                opening_frames=frames,
+            )
+            journal.emit("evaluation_progress")
 
         def record(row):
-            nonlocal writer
-            if writer is None:
-                writer = csv.DictWriter(stream, fieldnames=row)
-                writer.writeheader()
-            writer.writerow(row)
-            stream.flush()
+            append(row)
+            journal.state.update(
+                completed_openings=journal.state["completed_openings"] + 1,
+                opening_decisions=row["decisions"],
+                opening_frames=row["frames"],
+            )
             journal.state["game_frames"] += row["frames"]
             journal.state["decisions"] += row["decisions"]
             journal.emit(
@@ -322,11 +348,13 @@ def run_evaluation(args, journal):
             args.out / "videos" if args.video else None,
             stderr_path=args.out / "evaluation.mame.log",
             on_episode=record,
+            on_progress=progress,
             task=args.task,
             interface=args.interface,
             vision_profile=args.vision_profile,
         )
     summary = {"split": args.split, **summarize(rows)}
+    journal.state["evaluation_summary"] = summary
     atomic_json(args.out / "summary.json", summary)
     journal.emit("evaluation_summary", **summary)
     print(json.dumps(summary))

@@ -140,3 +140,17 @@ def test_history_uses_native_frames_at_irregular_command_boundaries(profile):
                     np.testing.assert_array_equal(
                         observed["frames"][channel], np.asarray(reference)
                     )
+
+
+@pytest.mark.arcade
+def test_queued_joystick_stops_inside_motion_on_native_frame_budget():
+    pool = openings(DEFAULT_MANIFEST, "regression")
+    with closing(VisionEnv(pool, frame_limit=7)) as env, session(pool[0], route=True) as audit:
+        env.reset()
+        _, reward, done, cap, info = env.step(lookup("right_yamibarai_A"))
+        total = 0
+        for mask, duration in ((2, 3), (10, 3), (24, 1)):
+            obs, r, *_ = audit.step_result(mask, frames=duration)
+            total += r
+        assert (done, cap, info["frames"], reward) == (False, True, 7, total)
+        assert env.game.steps == 1 and env.game.obs.pixels == obs.pixels

@@ -68,8 +68,9 @@ def run_log(directory, kind, config):
         log.emit("stopped", exception=type(exc).__name__, message=str(exc))
         raise
     else:
-        log.state["status"] = "completed"
-        log.emit("completed")
+        status = "stopped_after_checkpoint" if log.state.get("stop_reason") else "completed"
+        log.state["status"] = status
+        log.emit(status)
     finally:
         signal.signal(signal.SIGTERM, old_term)
         log.events.close()
@@ -84,7 +85,9 @@ def host_metrics(directory):
             rss += process.memory_info().rss
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
+    memory = psutil.virtual_memory()
     return {
+        "system/available_memory_gib": memory.available / 2**30,
         "system/process_tree_rss_mib": rss / 2**20,
         "system/disk_free_gib": shutil.disk_usage(directory).free / 2**30,
     }

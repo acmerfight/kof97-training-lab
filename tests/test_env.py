@@ -261,3 +261,50 @@ def test_boss_result_needs_a_verified_ending_and_full_origin(
         assert row["review_frames_dir"]
     finally:
         env.close()
+
+
+def test_stop_during_validation_preserves_update_and_completed_rows(tmp_path, monkeypatch):
+    import json
+
+    import torch
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.logger import configure
+
+    import koflab.evaluate as evaluation
+    from koflab.runtime import sha256
+    from koflab.telemetry import run_log
+    from koflab.train import StopAfterCheckpoint, TrainingMonitor
+
+    directory = tmp_path / "stop"
+    resets = 0
+
+    def create(pool, **kwargs):
+        nonlocal resets
+        resets += 1
+        if resets == 2:
+            (directory / "STOP").touch()
+        return KofEnv(pool, frame_limit=8, factory=tiny_session)
+
+    monkeypatch.setattr(evaluation, "KofEnv", create)
+    torch.set_num_threads(1)
+    with run_log(directory, "training", {}) as log:
+        env = KofEnv([OPENING], frame_limit=8, factory=tiny_session)
+        model = PPO("MlpPolicy", env, n_steps=8, batch_size=8, n_epochs=1, seed=8, device="cpu")
+        logger = configure(str(directory), ["csv"])
+        model.set_logger(logger)
+        try:
+            callback = TrainingMonitor(log, [OPENING, OPENING], 8, 8)
+            with pytest.raises(StopAfterCheckpoint):
+                model.learn(17, log_interval=None, callback=callback)
+            assert log.state["target_decisions"] == 24
+        finally:
+            logger.close()
+            env.close()
+    restored = PPO.load(directory / "ppo-8.zip", device="cpu")
+    assert (restored.num_timesteps, restored._n_updates) == (8, 1)
+    assert (
+        sha256(directory / "ppo-8.zip")
+        == json.loads((directory / "status.json").read_text())["checkpoint_sha256"]
+    )
+    assert len((directory / "validation-8.csv").read_text().splitlines()) == 2
+    assert not (directory / "best.zip").exists()

@@ -107,6 +107,9 @@ def resolve_profile(interface, requested=None, model=None):
     return stored
 
 
+_DIM_BACKGROUND = (np.arange(256) * 0.35).astype(np.uint8)
+
+
 def motion_frame(buffers, width, height, age):
     # RGB at native times t-32, -24, -16, -8 and t. Earlier samples build the masks.
     crop_w, crop_h = min(256, width), min(200, height)
@@ -114,7 +117,8 @@ def motion_frame(buffers, width, height, age):
     rgb = []
     for pixels in buffers:
         bgrx = np.frombuffer(pixels, np.uint8).reshape(height, width, 4)
-        rgb.append(bgrx[y : y + crop_h, x : x + crop_w, 2::-1].copy())
+        crop = bgrx[y : y + crop_h, x : x + crop_w]
+        rgb.append(cv2.cvtColor(crop, cv2.COLOR_BGRA2RGB))
     gray = [cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY) for frame in rgb]
     channels = []
     for channel, lag in enumerate((16, 8, 0)):
@@ -127,7 +131,7 @@ def motion_frame(buffers, width, height, age):
             blur = cv2.GaussianBlur(change, (5, 5), 0)
             _, mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
             mask = cv2.dilate(mask, np.ones((3, 3), np.uint8))
-            frame = np.where(mask[:, :, None] > 0, frame, frame * 0.35).astype(np.uint8)
+            frame = cv2.copyTo(frame, mask, cv2.LUT(frame, _DIM_BACKGROUND))
         channels.append(cv2.resize(frame, (84, 84), interpolation=cv2.INTER_LINEAR)[:, :, channel])
     return np.stack(channels)
 
@@ -217,6 +221,8 @@ class VisionEnv(KofEnv):
             self.meter_blocks += 1
             command = COMMANDS[0]
         self.command_counts[command.name] += 1
+        if self.frame_lags:
+            return self.game.step_command(command.inputs, self.frame_limit)
         total = 0
         for mask, duration in command.inputs:
             # Keep temporal samples close together even during long motions.

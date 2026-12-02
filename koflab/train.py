@@ -15,10 +15,11 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.monitor import Monitor
+from stable_baselines3.common.utils import FloatSchedule
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecCheckNan
 
 from .env import ACTIONS, KofEnv
-from .evaluate import evaluate, save_rows, summarize
+from .evaluate import episode_csv, evaluate, summarize
 from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
 from .vision import COMMANDS, FRAME_SHAPES, LEGACY_PROFILE, VisionEnv, action_spec, resolve_profile
@@ -69,6 +70,18 @@ class TimedMonitor(Monitor):
         return obs, reward, terminated, truncated, info
 
 
+class StopAfterCheckpoint(Exception):
+    """A requested stop at a completed PPO update boundary."""
+
+
+def validation_rank(summary):
+    if "clear_rate" not in summary:
+        return (summary["win_rate"],)
+    if summary["clear_rate"] is None or summary["eligible_attempts"] != summary["attempts"]:
+        return None
+    return (summary["clear_rate"], summary["mean_defeated"])
+
+
 class TrainingMonitor(BaseCallback):
     def __init__(self, journal, validation, interval, seed, task="round", interface="state"):
         super().__init__()
@@ -81,7 +94,7 @@ class TrainingMonitor(BaseCallback):
         self.seed = seed
         self.frames = 0
         self.last_save = 0
-        self.best = -1
+        self.best = None
         self.started = monotonic()
         self.actions = Counter()
         self.window = deque(maxlen=100)
@@ -93,15 +106,28 @@ class TrainingMonitor(BaseCallback):
 
     def _on_training_start(self):
         self.start_step = self.last_save = self.num_timesteps
+        requested = self.locals["total_timesteps"] - self.start_step
+        per_update = self.model.n_steps * self.model.n_envs
+        updates = (requested + per_update - 1) // per_update
+        self.journal.state.update(
+            target_decisions=self.start_step + updates * per_update, phase="sampling"
+        )
 
     def _on_step(self):
         self.actions.update(int(a) for a in self.locals["actions"].flat)
-        for info in self.locals["infos"]:
+        infos = self.locals["infos"]
+        self.frames += sum(info["delta_frames"] for info in infos)
+        self.episodes += sum("episode" in info for info in infos)
+        self.journal.state.update(
+            decisions=self.num_timesteps,
+            segment_decisions=self.num_timesteps - self.start_step,
+            game_frames=self.frames,
+            episodes=self.episodes,
+        )
+        for info in infos:
             if "reset_seconds" in info:
                 self.logger.record_mean("perf/reset_seconds", info["reset_seconds"])
-            self.frames += info["delta_frames"]
             if "episode" in info:
-                self.episodes += 1
                 self.window.append((info["winner"], info["reason"]))
                 if self.task == "route":
                     self.route_counts.append(info["defeated"])
@@ -134,13 +160,7 @@ class TrainingMonitor(BaseCallback):
         self.logger.record(
             "arcade/game_frames_per_second", self.frames / (monotonic() - self.started)
         )
-        self.journal.state.update(
-            decisions=self.num_timesteps,
-            segment_decisions=self.num_timesteps - self.start_step,
-            game_frames=self.frames,
-            episodes=self.episodes,
-        )
-        if monotonic() - self.last_heartbeat >= 30:
+        if monotonic() - self.last_heartbeat >= 10:
             self.journal.emit("heartbeat")
             self.last_heartbeat = monotonic()
         return True
@@ -148,6 +168,8 @@ class TrainingMonitor(BaseCallback):
     def _on_rollout_start(self):
         self.finish_update()
 
+        self.journal.state["phase"] = "sampling"
+        self.journal.emit("sampling_started")
         self.rollout_started = monotonic()
         self.first_frame = self.frames
         self.actions.clear()
@@ -158,6 +180,7 @@ class TrainingMonitor(BaseCallback):
         metrics.update(
             {
                 "perf/rollout_seconds": seconds,
+                "perf/sampling_decisions_per_second": self.actions.total() / seconds,
                 "perf/sampling_frames_per_second": (self.frames - self.first_frame) / seconds,
                 "arcade/completed_episodes": self.episodes,
             }
@@ -183,6 +206,13 @@ class TrainingMonitor(BaseCallback):
                 ) / len(self.window)
         for key, value in metrics.items():
             self.logger.record(key, value)
+        self.journal.state.update(
+            available_memory_gib=metrics["system/available_memory_gib"],
+            disk_free_gib=metrics["system/disk_free_gib"],
+            phase="updating",
+            sampling_decisions_per_second=metrics["perf/sampling_decisions_per_second"],
+            sampling_frames_per_second=metrics["perf/sampling_frames_per_second"],
+        )
         self.journal.emit("rollout", metrics=metrics)
         self.last_heartbeat = monotonic()
         self.rollouts += 1
@@ -191,7 +221,9 @@ class TrainingMonitor(BaseCallback):
     def finish_update(self, final=False):
         if self.update_started is None:
             return
-        self.logger.record("perf/policy_update_seconds", monotonic() - self.update_started)
+        update_seconds = monotonic() - self.update_started
+        self.journal.state["update_seconds"] = update_seconds
+        self.logger.record("perf/policy_update_seconds", update_seconds)
         for key in ("train/loss", "train/value_loss", "train/approx_kl"):
             value = self.logger.name_to_value.get(key)
             if value is not None and not math.isfinite(float(value)):
@@ -199,36 +231,66 @@ class TrainingMonitor(BaseCallback):
                     f"{key} is non-finite at decision {self.num_timesteps}: {value}"
                 )
 
-        if final or self.num_timesteps - self.last_save >= self.interval:
-            self.checkpoint()
+        stop_file = self.directory / "STOP"
+        requested = stop_file.exists()
+        if requested or final or self.num_timesteps - self.last_save >= self.interval:
+            try:
+                self.checkpoint(validate=not requested)
+            except StopAfterCheckpoint:
+                requested = True
+        # A stop can also arrive during validation, after this checkpoint was saved.
+        requested = requested or (self.last_save == self.num_timesteps and stop_file.exists())
         # SB3 normally dumps before the PPO update. Align all metrics with the
         # actual trained checkpoint and write one CSV row per completed rollout.
         self.model.dump_logs(iteration=self.rollouts)
         self.update_started = None
+        if requested:
+            raise StopAfterCheckpoint
 
     def _on_training_end(self):
         self.finish_update(final=True)
 
-    def checkpoint(self):
+    def checkpoint(self, *, validate=True):
         step = self.num_timesteps
+        self.journal.state["phase"] = "checkpoint"
+        self.journal.emit("checkpoint_started")
         path = save_checkpoint(self.model, self.directory, f"ppo-{step}.zip")
         digest = sha256(path)
         self.journal.state.update(checkpoint=path.name, checkpoint_sha256=digest)
         self.journal.emit("checkpoint_saved")
         self.last_save = step
-        if self.validation:
+        if validate and self.validation:
+            started = monotonic()
+            self.journal.state.update(phase="validating", validation_openings=len(self.validation))
             self.journal.emit("validation_started")
-            rows = evaluate(
-                self.validation,
-                "ppo",
-                self.model,
-                self.seed,
-                stderr_path=self.directory / "validation.mame.log",
-                task=self.task,
-                interface=self.interface,
-            )
-            save_rows(rows, self.directory / f"validation-{step}.csv")
+            with episode_csv(self.directory / f"validation-{step}.csv") as append:
+                rows = evaluate(
+                    self.validation,
+                    "ppo",
+                    self.model,
+                    self.seed,
+                    stderr_path=self.directory / "validation.mame.log",
+                    task=self.task,
+                    interface=self.interface,
+                    on_episode=append,
+                    on_progress=self.validation_progress,
+                )
             summary = summarize(rows)
+            self.logger.record("perf/validation_seconds", monotonic() - started)
+            self.journal.state["last_validation"] = {
+                key: summary[key]
+                for key in (
+                    "attempts",
+                    "eligible_attempts",
+                    "clear_rate",
+                    "mean_defeated",
+                    "win_rate",
+                    "mean_dominant_action_fraction",
+                    "unresolved_attempts",
+                )
+                if key in summary
+            }
+            self.journal.state["validation_completed_openings"] = len(rows)
             self.journal.emit("validation_completed", summary=summary)
             if self.task == "route":
                 metric = "mean_defeated"
@@ -243,13 +305,27 @@ class TrainingMonitor(BaseCallback):
                     self.logger.record(f"eval/opponent_{opponent}_win_rate", result["win_rate"])
             score = summary[metric]
             self.logger.record(f"eval/{metric}", score)
-            if score > self.best:
+            rank = validation_rank(summary)
+            if rank is not None and (self.best is None or rank > self.best):
                 # Publish the exact bytes of the already validated checkpoint.
                 tmp = self.directory / ".best.tmp"
                 shutil.copyfile(path, tmp)
                 tmp.replace(self.directory / "best.zip")
-                self.journal.emit("best_selected", **{metric: score})
-                self.best = score
+                self.journal.state["best_checkpoint"] = path.name
+                self.journal.state["best_validation"] = self.journal.state["last_validation"].copy()
+                self.journal.emit("best_selected", rank=rank, **{metric: score})
+                self.best = rank
+
+    def validation_progress(self, opening, completed, decisions, frames):
+        if (self.directory / "STOP").exists():
+            raise StopAfterCheckpoint
+        self.journal.state.update(
+            validation_opening=opening,
+            validation_completed_openings=completed,
+            validation_decisions=decisions,
+            validation_game_frames=frames,
+        )
+        self.journal.emit("validation_progress")
 
 
 def main():
@@ -269,9 +345,20 @@ def main():
     )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument(
+        "--torch-threads",
+        type=int,
+        default=1,
+        help="CPU threads for policy inference and PPO updates",
+    )
+    parser.add_argument(
         "--rollout",
         type=int,
         help="Decisions per worker per rollout (default 256, or inherited on resume)",
+    )
+    parser.add_argument(
+        "--learning-rate",
+        type=float,
+        help="Constant PPO learning rate; resume inherits it by default",
     )
     parser.add_argument("--checkpoint-every", type=int, default=8192)
     parser.add_argument("--seed", type=int, default=97)
@@ -282,13 +369,16 @@ def main():
         parser.error(
             f"Missing {args.manifest}. Prepare the formal splits with python -m koflab.prepare_openings"
         )
-    if min(args.steps, args.workers, args.checkpoint_every) < 1 or (
+    if min(args.steps, args.workers, args.torch_threads, args.checkpoint_every) < 1 or (
         args.rollout is not None and args.rollout < 2
     ):
-        parser.error("Positive steps/workers/interval and rollout >= 2 required")
-    rollout = args.rollout or 256
-    batch = min(64, args.workers * rollout)
-    if args.workers * rollout % batch:
+        parser.error("Positive steps/workers/threads/interval and rollout >= 2 required")
+    if args.learning_rate is not None and not (
+        math.isfinite(args.learning_rate) and args.learning_rate > 0
+    ):
+        parser.error("Learning rate must be finite and positive")
+    batch = min(64, args.workers * (args.rollout or 256))
+    if not args.resume and args.workers * (args.rollout or 256) % batch:
         parser.error("Choose a rollout whose total samples are divisible by the minibatch size")
     with run_log(args.out, "training", vars(args)) as journal:
         train_ppo(args, batch, journal)
@@ -298,7 +388,7 @@ def train_ppo(args, batch, journal):
     train = openings(args.manifest, "regression" if args.smoke else "train")
     validation = [] if args.smoke else openings(args.manifest, "validation")
 
-    torch.set_num_threads(1)
+    torch.set_num_threads(args.torch_threads)
     model = PPO.load(args.resume, device="cpu") if args.resume else None
     args.vision_profile = resolve_profile(args.interface, args.vision_profile, model)
     meta = {
@@ -374,6 +464,9 @@ def train_ppo(args, batch, journal):
                     "Resume requires the original checkpoint training contract (task, actions, split, workers and seed)"
                 )
             model.set_env(env, force_reset=True)
+            if args.learning_rate is not None:
+                model.learning_rate = args.learning_rate
+                model.lr_schedule = FloatSchedule(args.learning_rate)
             if args.rollout is not None and model.n_steps != args.rollout:
                 raise ValueError("Resume requires the original rollout size")
             # Start fresh MAME episodes at a reproducible segment-specific RNG seed.
@@ -395,7 +488,7 @@ def train_ppo(args, batch, journal):
                 seed=args.seed,
                 n_steps=args.rollout or 256,
                 batch_size=batch,
-                learning_rate=3e-4,
+                learning_rate=args.learning_rate or 3e-4,
                 verbose=0,
             )
         model.koflab_contract = contract
@@ -429,6 +522,9 @@ def train_ppo(args, batch, journal):
                     journal, validation, args.checkpoint_every, args.seed, args.task, args.interface
                 ),
             )
+        except StopAfterCheckpoint:
+            journal.state["stop_reason"] = "requested_after_update"
+            journal.emit("stop_acknowledged")
         finally:
             model.logger.close()
     finally:
