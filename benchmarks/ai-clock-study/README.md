@@ -49,4 +49,4 @@ uv run --no-project --with capstone==5.0.7 python benchmarks/ai-clock-study/tool
 uv run --no-project --with capstone==5.0.7 python benchmarks/ai-clock-study/tools/m68k_read.py 15dac:34 24abc:38 24c4c:b0 6e732:84
 ```
 
-这里验证的是在指定战局实际经过的分支。所有角色、招式脚本和难度参数的完整决策表仍待还原。终版的计分、选招和连续回放见 [534,500 分策略](../level8-score-finale/README.md)。
+这里验证的是在指定战局实际经过的分支。所有角色、招式脚本和难度参数的完整决策表仍待还原。终版的计分、选招和连续回放见 [541,700 分综合实战](../level8-strategy-fusion/README.md)。

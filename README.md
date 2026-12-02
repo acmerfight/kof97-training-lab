@@ -6,10 +6,8 @@
 
 | 问题 | 实测结论 | 证据 |
 |---|---|---|
-| 最值得看哪一局？ | **综合实战版，541,700 分。** 一命 23 场全胜，红丸 11 连，5 次 MAX 八稚女命中，最后一次满血击倒大蛇。549,100 分路线供计分对照。 | [原声录像、按键与独立验收](benchmarks/level8-strategy-fusion/README.md) |
-| 限制反应和重复招式后能否通关？ | **390,500 分，23 场全 KO。** 每次新判断至少延迟 14 帧，各场同类招式最多连续 3 段，大蛇战以 MAX 八稚女收尾。 | [实战精选、双路线验证与复现](benchmarks/level8-reaction/README.md) |
+| 最值得看哪一局？ | **综合实战版，541,700 分。** 一命 23 场全胜，红丸 11 连，5 次 MAX 八稚女命中，最后一次满血击倒大蛇。 | [原声录像、按键与独立验收](benchmarks/level8-strategy-fusion/README.md) |
 | 为什么同一套按键有时会输？ | 对原通关路线，开机时间只改一秒，第 10 场的一次取数随扫描线变化，导致对手选招分叉。在已测的加一小时和加一天条件下轨迹一致。 | [68000 局部反汇编与双向对照](benchmarks/ai-clock-study/README.md) |
-| 最高难度能否一命通关？ | **固定按键已通关。** 难度 8，从八神对不知火舞的固定首战连续赢 23 场，第 92,433 帧 KO 大蛇，第 99,849 帧确认字幕。 | [机台设置、按键、录像与复验](benchmarks/ending-level8/README.md) |
 | 视觉模型打到了哪里？ | **正式训练待启动。** 难度 4 的视觉输入短实验中，最佳单局击败 9 人，该模型在四个验证开局始终选同向重鬼烧。所有候选模型均未通关。 | [各视觉模型的逐种子结果](benchmarks/vision-input-2026-12-02/README.md) |
 | 训练前能检查什么？ | 实机可复验 16 个开局、自然晋级、大蛇 KO 和超时两种胜法、字幕判定。短训练已验证检查点恢复、动作集中告警和主动停机。 | [难度 4 结局](benchmarks/ending-level4/README.md) · [训练工具验收](benchmarks/training-tools-2026-12-02/README.md) |
 
@@ -17,13 +15,13 @@
 
 ## 复现主展示路线「综合实战」
 
-准备 Python 3.10+、MAME 0.289 及自己的游戏和 Neo Geo BIOS，将两个 ZIP 放在同一目录。在项目根目录运行下列命令，或直接使用[轻量回放包](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/fusion-replay.zip)。默认无窗口，加 `--watch` 可以观看全程。
+准备 Python 3.10+、MAME 0.289 及自己的游戏和 Neo Geo BIOS，将两个 ZIP 放在同一目录。在项目根目录运行下列命令，或直接使用[轻量回放包](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-combo-541700-v1/combo-replay.zip)。默认无窗口，加 `--watch` 可以观看全程。
 
 ```sh
 python3 benchmarks/level8-score-finale/replay.py --route benchmarks/level8-strategy-fusion/combo --roms "/path/to/roms"
 ```
 
-预期末行是 `PASS Level 8, 23 wins, TOTAL SCORE 541700`。要理解电脑怎样选招，从[距离、动作和分支取数的实验](benchmarks/ai-clock-study/README.md)读起；要自己重算积分、重新搜索按键，见[终版策略与全部复现命令](benchmarks/level8-score-finale/README.md)。只想看实战，可下载[八神实战精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-strategy-fusion-v1/combo-highlights.mp4)。
+预期末行是 `PASS Level 8, 23 wins, TOTAL SCORE 541700`。要理解电脑怎样选招，从[距离、动作和分支取数的实验](benchmarks/ai-clock-study/README.md)读起。要复核招式分、体力分和满血奖励，见[综合实战复现说明](benchmarks/level8-strategy-fusion/README.md)。只想看实战，可下载[八神实战精选](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-combo-541700-v1/combo-highlights.mp4)。
 
 ## 八神的视觉策略
 
@@ -49,15 +47,6 @@ uv run --locked python -m koflab.doctor
 ```
 
 自检应在第 **1,734 帧**击倒不知火舞，血量为 **56 / 0**，第 **2,777 帧**进入 King 战，第 **2,802 帧**将 King 体力降至 **97**。随后核验三个集合的开局轨迹。自定义路径可设置 `KOF97_MAME`、`KOF97_ROMS`、`KOF97_STATES` 和 `KOF97_UPSTREAM`。
-
-### 复现最高难度通关
-
-```bash
-uv run --locked python -m koflab.prepare_level8
-uv run --locked python -m koflab.evaluate --policy ending-level8-replay --out runs/level8-clear
-```
-
-使用新的输出目录。在 `episodes.csv` 中核对 `difficulty=8`、`defeated=23`、`reason=one_life_clear`，在 `summary.json` 中核对这一个合格开局的 `clear_rate=1.0`。难度 8 专用开局保存在 `local/level8.toml`。[逐场预期值与画面](benchmarks/ending-level8/results.json)
 
 ## 评估、训练与监控
 

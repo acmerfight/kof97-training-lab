@@ -76,7 +76,10 @@ def cold_opening(mame, roms, work, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--route", type=Path, default=HERE, help="Directory containing inputs.csv and checks.csv"
+        "--route",
+        type=Path,
+        default=HERE.parent / "level8-strategy-fusion" / "combo",
+        help="Directory containing inputs.csv and checks.csv",
     )
     parser.add_argument("--state", type=Path, help="Use an existing level8-v1-000 state")
     parser.add_argument(
