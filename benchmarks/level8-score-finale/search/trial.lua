@@ -81,7 +81,7 @@ sub=emu.add_machine_frame_notifier(function()
  oldrush=rush
  local in_super=(a>=0xa0 and a<=0xb2) or (a>=0xc0 and a<=0xce)
  if in_super and not superlive then supers=supers+1;superhit=false end
- if in_super and not superhit and q~=oldq and (q<oldq or q>=128) and rush>0 then
+ if in_super and not superhit and q~=oldq and (q<oldq or q>=128) and (rush>0 or (os.getenv("KOF_CAPTURE_COUNTS")=="1" and a>=0xaa and a<=0xb1)) then
    landed=landed+1;superhit=true;if a>=0xa7 and a<=0xb2 or a>=0xca then sdm=sdm+1 end
  end
  superlive=in_super;oldq=q

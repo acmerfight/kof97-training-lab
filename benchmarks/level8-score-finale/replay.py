@@ -1,6 +1,7 @@
-"""Cold-boot and verify the 534,500-point route with Python and MAME 0.289."""
+"""Cold-boot and verify a verified Level 8 route with Python and MAME 0.289."""
 
 import argparse
+import csv
 import hashlib
 import os
 import shutil
@@ -50,8 +51,33 @@ def run_mame(
     subprocess.run(cmd, cwd=directory, env=env, check=True)
 
 
+def cold_opening(mame, roms, work, env):
+    state = work / "opening.sta"
+    run_mame(
+        mame,
+        roms,
+        ROOT / "benchmarks/ending-level8/settings.lua",
+        work,
+        env,
+        40,
+        "20261202095903",
+        save=True,
+    )
+    nvram = work / "nvram/kof97/saveram"
+    if not nvram.is_file() or hashlib.sha256(nvram.read_bytes()).hexdigest() != CABINET_SHA256:
+        raise SystemExit("Level 8 cabinet setup differs from the reference")
+    opening_env = dict(env, KOF97_BOOT_DELAY="0", KOF97_OPENING_OUTPUT=str(state))
+    run_mame(mame, roms, ROOT / "koflab/opening.lua", work, opening_env, 110, "20261202095905")
+    if not state.is_file():
+        raise SystemExit("Cold boot did not reach Iori vs Mai")
+    return state
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--route", type=Path, default=HERE, help="Directory containing inputs.csv and checks.csv"
+    )
     parser.add_argument("--state", type=Path, help="Use an existing level8-v1-000 state")
     parser.add_argument(
         "--roms", type=Path, default=Path(os.getenv("KOF97_ROMS", Path.home() / "Downloads"))
@@ -67,6 +93,12 @@ def main():
         help="Save native events to a new directory and verify combat statistics",
     )
     args = parser.parse_args()
+    route = args.route.resolve()
+    with (route / "checks.csv").open() as stream:
+        total_rows = [row for row in csv.reader(stream) if row and row[0] == "TOTAL"]
+    if len(total_rows) != 1:
+        parser.error("Expected one TOTAL row in checks.csv")
+    final_score = int(total_rows[0][2])
     if args.state and not args.state.is_file():
         parser.error(f"Opening state missing: {args.state}")
     mame = shutil.which(args.mame)
@@ -83,7 +115,13 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         receipt = work / "result.txt"
-        env = dict(os.environ, TZ="Asia/Shanghai", KOF_REPLAY=str(HERE), KOF_RESULT=str(receipt))
+        env = dict(
+            os.environ,
+            TZ="Asia/Shanghai",
+            KOF_REPLAY=str(route),
+            KOF_REPLAY_TOOLS=str(HERE),
+            KOF_RESULT=str(receipt),
+        )
         if args.audit:
             args.audit = args.audit.resolve()
             args.audit.mkdir(parents=True)
@@ -91,29 +129,7 @@ def main():
         if args.state:
             state = args.state.resolve()
         else:
-            state = work / "opening.sta"
-            run_mame(
-                mame,
-                roms,
-                ROOT / "benchmarks/ending-level8/settings.lua",
-                work,
-                env,
-                40,
-                "20261202095903",
-                save=True,
-            )
-            nvram = work / "nvram/kof97/saveram"
-            if (
-                not nvram.is_file()
-                or hashlib.sha256(nvram.read_bytes()).hexdigest() != CABINET_SHA256
-            ):
-                raise SystemExit("Level 8 cabinet setup differs from the reference")
-            opening_env = dict(env, KOF97_BOOT_DELAY="0", KOF97_OPENING_OUTPUT=str(state))
-            run_mame(
-                mame, roms, ROOT / "koflab/opening.lua", work, opening_env, 110, "20261202095905"
-            )
-            if not state.is_file():
-                raise SystemExit("Cold boot did not reach Iori vs Mai")
+            state = cold_opening(mame, roms, work, env)
         run_mame(
             mame,
             roms,
@@ -129,12 +145,12 @@ def main():
             receipt.read_text().strip() if receipt.is_file() else "Replay ended before validation."
         )
     print(result)
-    if result != "PASS Level 8, 23 wins, TOTAL SCORE 534500":
+    if result != f"PASS Level 8, 23 wins, TOTAL SCORE {final_score}":
         raise SystemExit(1)
     if args.audit:
         from audit import audit
 
-        audit(args.audit, HERE)
+        audit(args.audit, route)
 
 
 if __name__ == "__main__":

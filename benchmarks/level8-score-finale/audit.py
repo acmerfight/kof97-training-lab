@@ -54,6 +54,7 @@ def audit(measured, reference):
         hits = Counter()
         for f in seq:
             rush, action, hp = (int(f[k]) for k in ("rush", "p1_action", "p2_hp"))
+            rush = 10 * (rush >> 4) + (rush & 15)
             if rush < previous_rush or rush == 0:
                 if peak:
                     chains.append(peak)
@@ -65,7 +66,9 @@ def audit(measured, reference):
                 landed = False
                 if current:
                     casts[current] += 1
-            if current and not landed and old_hp < 128 and (hp < old_hp or hp >= 128) and rush:
+            damage = old_hp < 128 and (hp < old_hp or hp >= 128)
+            capture = 0xAA <= action <= 0xB1
+            if current and not landed and damage and (rush or capture):
                 hits[current] += 1
                 landed = True
             old_hp, previous_family, previous_rush = hp, current, rush

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -14,6 +15,7 @@ def main():
     folder = parser.parse_args().search_dir.resolve()
     if not (folder / "w22.sta").is_file() or not (folder / "moves.lua").is_file():
         parser.error("Run optimize.py first; the stage 22 exit and moves.lua are required")
+    os.environ["KOF_CAPTURE_COUNTS"] = "1"
     optimize.OUT = folder
     reference = json.loads((optimize.HERE.parent / "boss-meter-trials.json").read_text())
     with ThreadPoolExecutor(4) as ex:

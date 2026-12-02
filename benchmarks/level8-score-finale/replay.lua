@@ -34,7 +34,7 @@ subscription = emu.add_machine_frame_notifier(function()
     if finished then return end
     frame = frame + 1
     if frame == 1 and os.getenv("KOF_SCORE_AUDIT") then
-        audit = dofile(folder .. "audit.lua")(os.getenv("KOF_SCORE_AUDIT"), function() return frame end)
+        audit = dofile((os.getenv("KOF_REPLAY_TOOLS") or os.getenv("KOF_REPLAY")) .. "/audit.lua")(os.getenv("KOF_SCORE_AUDIT"), function() return frame end)
     end
     if audit then audit.frame() end
     if checkpoint and frame == checkpoint then

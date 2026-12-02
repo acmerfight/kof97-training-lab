@@ -1,0 +1,50 @@
+{
+  "previous_534500": {
+    "attempts": 296,
+    "unconfirmed": 115,
+    "repeated": 76,
+    "damaging_families": 11,
+    "damaging_episodes": 177,
+    "contacts": {
+      "葵花": 66,
+      "八稚女": 28,
+      "蹲A": 2,
+      "普通投": 3,
+      "鬼烧": 22,
+      "琴月阴": 17,
+      "暗勾手": 25,
+      "蹲C": 1,
+      "梦弹": 3,
+      "站C": 9,
+      "跳C": 1
+    },
+    "max_captures": 0
+  },
+  "exhibition": {
+    "attempts": 363,
+    "unconfirmed": 165,
+    "repeated": 75,
+    "damaging_families": 17,
+    "damaging_episodes": 193,
+    "contacts": {
+      "葵花": 77,
+      "站C": 13,
+      "蹲B": 5,
+      "蹲A": 4,
+      "MAX八稚女": 4,
+      "暗勾手": 22,
+      "站A": 4,
+      "八稚女": 14,
+      "梦弹": 8,
+      "蹲C": 6,
+      "琴月阴": 9,
+      "站D": 7,
+      "站B": 3,
+      "鬼烧": 9,
+      "百合折": 1,
+      "普通投": 4,
+      "跳D": 3
+    },
+    "max_captures": 4
+  }
+}

@@ -5,7 +5,7 @@ return function(directory, get_frame)
     local awards = assert(io.open(directory .. "/awards.csv", "w"))
     local frames = assert(io.open(directory .. "/combat.csv", "w"))
     awards:write("frame,event,amount,pc,hp,time,phase,op\n")
-    frames:write("frame,rush,p1_action,p2_hp\n")
+    frames:write("frame,rush,p1_action,p2_hp,score\n")
     local function record(kind, amount, hp)
         awards:write(table.concat({get_frame(), kind, amount, cpu.state.PC.value, hp,
             memory:read_u8(0x10a83a), memory:read_u8(0x10a83e), memory:read_u8(0x108371)}, ","), "\n")
@@ -27,7 +27,8 @@ return function(directory, get_frame)
     return {
         frame = function()
             frames:write(table.concat({get_frame(), memory:read_u8(0x1084b0),
-                memory:read_u16(0x108172), memory:read_u8(0x108439)}, ","), "\n")
+                memory:read_u16(0x108172), memory:read_u8(0x108439),
+                tonumber(string.format("%08x", memory:read_u32(0x1081fc)))}, ","), "\n")
         end,
         close = function()
             for _, tap in ipairs(taps) do tap:remove() end
