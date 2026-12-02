@@ -190,7 +190,7 @@ uv run --locked python -m koflab.evaluate --policy ending-replay --out runs/veri
 uv run --locked python -m koflab.evaluate --policy ending-clock-replay --out runs/verify-ending-clock
 ```
 
-两组固定 P1 输入用于验收裁判。准备输入时曾从中间存档试招，正式复验每次只加载一次原始难度 4 的 `iori-mai` 首战存档，之后自然推进。两条回放在最后一战分别用 KO 和超时获胜。模型表现须用自己的检查点另外评估。[固定指令](benchmarks/ending-level4/inputs.json) · [逐场裁决](benchmarks/ending-level4/results.json) · [大蛇战裁决帧](benchmarks/ending-level4/orochi-ko.png) · [结局文字](benchmarks/ending-level4/epilogue.png) · [片尾字幕](benchmarks/ending-level4/credits.png)
+两组固定 P1 输入用于验收裁判。搜索程序从每场的起始存档反复试招，用双方精确血量和胜负筛选候选打法。[读取的内存字段、评分公式与搜索日志](benchmarks/ending-level4/README.md) 记录了完整方法。正式复验每次只加载一次原始难度 4 的 `iori-mai` 首战存档，之后自然推进。两条回放在最后一战分别用 KO 和超时获胜。模型表现须用自己的检查点另外评估。[固定指令](benchmarks/ending-level4/inputs.json) · [逐场裁决](benchmarks/ending-level4/results.json) · [大蛇战裁决帧](benchmarks/ending-level4/orochi-ko.png) · [结局文字](benchmarks/ending-level4/epilogue.png) · [片尾字幕](benchmarks/ending-level4/credits.png)
 
 | 难度 4 验收回放 | 连续击败 | 大蛇战裁决帧 | 八神 / 大蛇体力 | 确认字幕帧 |
 |---|---:|---:|---:|---:|
