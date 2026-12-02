@@ -21,7 +21,7 @@ from .env import ACTIONS, KofEnv
 from .evaluate import evaluate, save_rows, summarize
 from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
-from .vision import COMMANDS, VisionEnv, action_spec
+from .vision import COMMANDS, FRAME_SHAPES, LEGACY_PROFILE, VisionEnv, action_spec, resolve_profile
 
 EPISODE_FIELDS = (
     "opening",
@@ -262,6 +262,7 @@ def main():
         "--steps", type=int, default=32768, help="Target policy decisions across workers"
     )
     parser.add_argument("--interface", choices=("vision", "state"), default="vision")
+    parser.add_argument("--vision-profile", choices=tuple(FRAME_SHAPES))
     parser.add_argument("--task", choices=("round", "route"), default="route")
     parser.add_argument(
         "--resume", type=Path, help="Continue an audited checkpoint in a new run directory"
@@ -297,6 +298,9 @@ def train_ppo(args, batch, journal):
     train = openings(args.manifest, "regression" if args.smoke else "train")
     validation = [] if args.smoke else openings(args.manifest, "validation")
 
+    torch.set_num_threads(1)
+    model = PPO.load(args.resume, device="cpu") if args.resume else None
+    args.vision_profile = resolve_profile(args.interface, args.vision_profile, model)
     meta = {
         **provenance(args.manifest),
         "config": vars(args),
@@ -306,10 +310,9 @@ def train_ppo(args, batch, journal):
     }
     meta["run_id"] = journal.state["run_id"]
     atomic_json(args.out / "run.json", meta)
-    torch.set_num_threads(1)
 
     visual = args.interface == "vision"
-    env_class = VisionEnv if visual else KofEnv
+    env_class = partial(VisionEnv, profile=args.vision_profile) if visual else KofEnv
 
     def worker(i):
         def create():
@@ -360,12 +363,17 @@ def train_ppo(args, batch, journal):
             "workers": args.workers,
             "seed": args.seed,
         }
+        if visual:
+            contract["vision_profile"] = args.vision_profile
         if args.resume:
-            model = PPO.load(args.resume, env=env, device="cpu", force_reset=True)
-            if getattr(model, "koflab_contract", None) != contract:
+            previous = dict(getattr(model, "koflab_contract", {}))
+            if visual:
+                previous.setdefault("vision_profile", LEGACY_PROFILE)
+            if previous != contract:
                 raise ValueError(
                     "Resume requires the original checkpoint training contract (task, actions, split, workers and seed)"
                 )
+            model.set_env(env, force_reset=True)
             if args.rollout is not None and model.n_steps != args.rollout:
                 raise ValueError("Resume requires the original rollout size")
             # Start fresh MAME episodes at a reproducible segment-specific RNG seed.
@@ -390,7 +398,7 @@ def train_ppo(args, batch, journal):
                 learning_rate=3e-4,
                 verbose=0,
             )
-            model.koflab_contract = contract
+        model.koflab_contract = contract
         meta["ppo"] = {
             name: getattr(model, name)
             for name in (

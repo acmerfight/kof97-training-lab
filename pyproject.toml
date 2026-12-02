@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=1.26,<3",
     "psutil>=6,<8",
     "pillow>=11,<14",
+    "opencv-python-headless>=5.1,<5.2",
 ]
 
 [dependency-groups]

@@ -77,7 +77,14 @@ def provenance(manifest):
         "python": platform.python_version(),
         "versions": {
             p: version(p)
-            for p in ("torch", "stable-baselines3", "gymnasium", "numpy", "tensorboard")
+            for p in (
+                "torch",
+                "stable-baselines3",
+                "gymnasium",
+                "numpy",
+                "opencv-python-headless",
+                "tensorboard",
+            )
         },
         "runtime_sha256": {
             "mame_launcher": sha256(Path(emulator())),
@@ -147,7 +154,7 @@ def mame_command(opening, script):
 
 
 @contextmanager
-def session(opening, *, stderr_path=None, route=False, visual=False):
+def session(opening, *, stderr_path=None, route=False, visual=False, frame_lags=()):
     module = bridge()
     # Cold-boot single-player starts use the referee that covers both battle phases.
     route = route or opening.split in {"train", "validation", "test"}
@@ -175,13 +182,14 @@ def session(opening, *, stderr_path=None, route=False, visual=False):
                     "SDL_VIDEO_DRIVER": "dummy",
                     "SDL_MAC_BACKGROUND_APP": "1",
                     "KOF97_VISUAL_ONLY": str(int(visual)),
+                    "KOF97_FRAME_LAGS": ",".join(map(str, frame_lags)),
                 },
             )
 
         if route:
             from .route import route_bridge
 
-            game = route_bridge(module, start)
+            game = route_bridge(module, start, frame_lags=frame_lags)
         else:
             game = module.Round(start)
         try:

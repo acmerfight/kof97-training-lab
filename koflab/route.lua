@@ -15,6 +15,14 @@ local function press(mask)
     for i, field in ipairs(fields) do field:set_value((mask >> (i-1)) & 1) end
 end
 
+-- Only exact-time visual profiles request native framebuffer history.
+local lags, history, ring_size = {}, {}, 1
+for token in (os.getenv("KOF97_FRAME_LAGS") or ""):gmatch("%d+") do
+    local lag = tonumber(token)
+    table.insert(lags, lag)
+    ring_size = math.max(ring_size, lag + 1)
+end
+
 local frames_left = 4
 local stop_mode = "ko"
 local frame_number = 0
@@ -48,11 +56,16 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     else
         stop = not both_alive or time_over
     end
-    if frames_left > 1 and not stop then
+    local pixels, width, height
+    local emit = frames_left <= 1 or stop
+    if emit or (#lags > 0 and stop_mode ~= "arrival") then
+        pixels, width, height = screen:pixels()
+        if #lags > 0 then history[frame_number % ring_size] = pixels end
+    end
+    if not emit then
         frames_left = frames_left - 1
         return
     end
-    local pixels, width, height = screen:pixels()
     local gauge = memory:read_u8(0x1081e8)
     local max_active = (memory:read_u8(0x1081e0) & 0x10) ~= 0
     -- Preserve the pinned wire format. Visual sessions never fetch these fields.
@@ -74,6 +87,9 @@ frame_subscription = emu.add_machine_frame_notifier(function()
     io.stdout:write(string.format("PLAYER %d %d %d %d %d %d %d %d\n", memory:read_u8(0x108171),
         memory:read_u8(0x10fdb6), memory:read_u8(0x10fdb7), memory:read_u8(0x10fd8e) + 1, in_match,
         memory:read_u8(0x10a7ea), memory:read_u8(0x10a799), memory:read_u8(0x10a7f1)))
+    for _, lag in ipairs(lags) do
+        io.stdout:write(history[(frame_number-lag) % ring_size] or pixels)
+    end
     io.stdout:flush()
     trace = {}
     local line = io.stdin:read("*l")

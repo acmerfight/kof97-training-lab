@@ -50,7 +50,7 @@ def shows_end_credits(obs):
     return False
 
 
-def route_bridge(module, start):
+def route_bridge(module, start, *, frame_lags=()):
     class ArcadeGame(module.Round):
         def read_identity(self):
             fields = self.process.stdout.readline().split()
@@ -66,6 +66,10 @@ def route_bridge(module, start):
                 self.beaten_teams,
                 self.round_index,
             ) = map(int, fields[1:])
+            size = len(self.obs.pixels)
+            self.lagged_pixels = tuple(self.process.stdout.read(size) for _ in frame_lags)
+            if any(len(pixels) != size for pixels in self.lagged_pixels):
+                raise RuntimeError("Incomplete native framebuffer history")
 
         def reset(self):
             obs = super().reset()

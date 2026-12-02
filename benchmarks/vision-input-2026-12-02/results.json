@@ -1,0 +1,951 @@
+{
+  "protocol": {
+    "game": "KOF97 MAME 0.289 level 4, ordinary Iori vs CPU",
+    "pilot": "2048 PPO decisions per seed. 8 rotating train openings with 720 native frame cap per practice bout, deterministic full-route evaluation on the same 4 independent validation openings. Macros and live P1 meter fixed across arms. No human-delay, test split or formal training.",
+    "paired_control": "For each trained model, freeze the entire image stack at its own first observation; play exactly the same four first bouts with live own meter, same game dynamics and unlimited policy decisions until bout ends (normal round limit).",
+    "labels": "Offline supervised probes only; ordered targets: opponent airborne, opponent active attack box, auxiliary object active attack box, horizontal distance <=55. RAM annotation is excluded from the policy.",
+    "seeds": [
+      17,
+      41,
+      73
+    ]
+  },
+  "configs": {
+    "street84": {
+      "first_wins": 7,
+      "frozen_wins": 6,
+      "live_only": 1,
+      "frozen_only": 0,
+      "one_command": 5,
+      "clears": 0,
+      "total": 23,
+      "best": 9,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            1,
+            2,
+            0,
+            1
+          ],
+          "clears": 0,
+          "first_wins": 3,
+          "frozen_wins": 2,
+          "live_only": 1,
+          "frozen_only": 0,
+          "one_command": 0,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p1",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 1,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            3,
+            2,
+            9,
+            5
+          ],
+          "clears": 0,
+          "first_wins": 4,
+          "frozen_wins": 4,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        }
+      ]
+    },
+    "no_mask": {
+      "first_wins": 3,
+      "frozen_wins": 3,
+      "live_only": 0,
+      "frozen_only": 0,
+      "one_command": 12,
+      "clears": 0,
+      "total": 12,
+      "best": 6,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            2,
+            6,
+            0,
+            4
+          ],
+          "clears": 0,
+          "first_wins": 3,
+          "frozen_wins": 3,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    "full_screen": {
+      "first_wins": 0,
+      "frozen_wins": 1,
+      "live_only": 0,
+      "frozen_only": 1,
+      "one_command": 9,
+      "clears": 0,
+      "total": 0,
+      "best": 0,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 1,
+          "live_only": 0,
+          "frozen_only": 1,
+          "one_command": 2,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 3,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    "gray_history": {
+      "first_wins": 2,
+      "frozen_wins": 1,
+      "live_only": 1,
+      "frozen_only": 0,
+      "one_command": 6,
+      "clears": 0,
+      "total": 2,
+      "best": 1,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 2,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clears": 0,
+          "first_wins": 2,
+          "frozen_wins": 1,
+          "live_only": 1,
+          "frozen_only": 0,
+          "one_command": 0,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p1",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    "kof_full120": {
+      "first_wins": 1,
+      "frozen_wins": 0,
+      "live_only": 1,
+      "frozen_only": 0,
+      "one_command": 8,
+      "clears": 0,
+      "total": 1,
+      "best": 1,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "clears": 0,
+          "first_wins": 1,
+          "frozen_wins": 0,
+          "live_only": 1,
+          "frozen_only": 0,
+          "one_command": 0,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    "gray160": {
+      "first_wins": 6,
+      "frozen_wins": 5,
+      "live_only": 1,
+      "frozen_only": 0,
+      "one_command": 8,
+      "clears": 0,
+      "total": 16,
+      "best": 6,
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": 0,
+          "first_wins": 0,
+          "frozen_wins": 0,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p2",
+              "frozen": "p2"
+            }
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            1,
+            0,
+            1,
+            2
+          ],
+          "clears": 0,
+          "first_wins": 3,
+          "frozen_wins": 2,
+          "live_only": 1,
+          "frozen_only": 0,
+          "one_command": 0,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p1",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            2,
+            6,
+            0,
+            4
+          ],
+          "clears": 0,
+          "first_wins": 3,
+          "frozen_wins": 3,
+          "live_only": 0,
+          "frozen_only": 0,
+          "one_command": 4,
+          "pairs": [
+            {
+              "opening": "boot-v1-003",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-015",
+              "live": "p1",
+              "frozen": "p1"
+            },
+            {
+              "opening": "boot-v1-027",
+              "live": "p2",
+              "frozen": "p2"
+            },
+            {
+              "opening": "boot-v1-039",
+              "live": "p1",
+              "frozen": "p1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "perception": {
+    "street84": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.2912112439634221,
+        0.008516055251348976,
+        0.451977526592021,
+        0.21665716219095174
+      ]
+    },
+    "full_screen": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.29575139558953445,
+        0.006211672557296118,
+        0.43696087437971665,
+        0.1864533384423013
+      ]
+    },
+    "no_mask": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.1969307134174851,
+        0.01134060043885672,
+        0.3468533509885366,
+        0.21774441436738873
+      ]
+    },
+    "gray_history": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.3424182613536359,
+        0.006968120969330601,
+        0.33249480449065866,
+        0.17574955958138508
+      ]
+    },
+    "kof_full120": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.3197369124413728,
+        0.00632983657497533,
+        0.43410125438035174,
+        0.1837841854366399
+      ]
+    },
+    "latest_only": {
+      "train_n": 3088,
+      "val_n": 1544,
+      "counts": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "AP": [
+        0.2578725909475286,
+        0.00668985195938537,
+        0.46513319019333227,
+        0.22903259922206612
+      ]
+    }
+  },
+  "motion_labels": "Opponent world horizontal movement right, left, height increase, height decrease, each >=4 native pixels over the most recent four native frames.",
+  "motion": {
+    "street84": {
+      "AP": [
+        0.2735053646845801,
+        0.15888281687829633,
+        0.12530975780384543,
+        0.2991755352933931
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    },
+    "full_screen": {
+      "AP": [
+        0.2802118769548691,
+        0.17830468437642183,
+        0.12401398893455912,
+        0.22311643400874778
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    },
+    "no_mask": {
+      "AP": [
+        0.24280548643948904,
+        0.1398003615320678,
+        0.09712752283582818,
+        0.20410137053662375
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    },
+    "gray_history": {
+      "AP": [
+        0.32611712823482697,
+        0.1501665672673708,
+        0.13485223471676192,
+        0.3337334516759456
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    },
+    "kof_full120": {
+      "AP": [
+        0.2986077112427331,
+        0.1670982854838777,
+        0.15427011252428996,
+        0.23548466640743287
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    },
+    "latest_only": {
+      "AP": [
+        0.2911595496845063,
+        0.16431020346818956,
+        0.08930608912221243,
+        0.18040411294981068
+      ],
+      "positive": [
+        217,
+        225,
+        74,
+        74
+      ],
+      "samples": 1544
+    }
+  },
+  "complete": true,
+  "git_revision": "6e6f287df88b35a1e97957bd0ec7ea0265a1e9ed",
+  "reference_all_seeds_reproduced": true,
+  "sources": [
+    "https://proceedings.mlr.press/v235/li24q.html",
+    "https://github.com/LYiHub/pub-street-fighter-ai/blob/64bbf617640d5e55e1aee37d0d6ae1b411a51663/main/custom_wrappers.py#L70-L88"
+  ]
+}

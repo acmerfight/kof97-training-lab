@@ -12,7 +12,7 @@ from statistics import mean
 from .env import ACTIONS, SCRIPT, KofEnv
 from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, provenance, session, sha256
 from .telemetry import atomic_json, run_log
-from .vision import COMMANDS, VisionEnv, action_spec
+from .vision import COMMANDS, FRAME_SHAPES, VisionEnv, action_spec, resolve_profile
 
 ENDING_REPLAYS = ("ending-replay", "ending-clock-replay")
 
@@ -45,7 +45,9 @@ def evaluate(
     on_episode=None,
     task="round",
     interface="state",
+    vision_profile=None,
 ):
+    vision_profile = resolve_profile(interface, vision_profile, model)
     names = tuple(c.name for c in COMMANDS) if interface == "vision" else tuple(ACTIONS)
     constant = None
     if policy.startswith("constant:"):
@@ -62,7 +64,7 @@ def evaluate(
         options = {"factory": partial(session, stderr_path=stderr_path)} if stderr_path else {}
         if stderr_path is not None:
             options["review_dir"] = stderr_path.parent / "reviews" / "evaluation"
-        env_class = VisionEnv if interface == "vision" else KofEnv
+        env_class = partial(VisionEnv, profile=vision_profile) if interface == "vision" else KofEnv
         env = env_class([opening], render_mode="rgb_array", task=task, **options)
         if model is not None and (
             model.observation_space != env.observation_space
@@ -228,6 +230,7 @@ def main():
         choices=("vision", "state"),
         help="Defaults to checkpoint interface, or vision",
     )
+    parser.add_argument("--vision-profile", choices=tuple(FRAME_SHAPES))
     parser.add_argument("--task", choices=("round", "route"), default="route")
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -263,6 +266,7 @@ def run_evaluation(args, journal):
         args.interface = (
             "vision" if model is None or isinstance(model.observation_space, Dict) else "state"
         )
+    args.vision_profile = resolve_profile(args.interface, args.vision_profile, model)
     pool = openings(args.manifest, args.split)
     atomic_json(
         args.out / "run.json",
@@ -320,6 +324,7 @@ def run_evaluation(args, journal):
             on_episode=record,
             task=args.task,
             interface=args.interface,
+            vision_profile=args.vision_profile,
         )
     summary = {"split": args.split, **summarize(rows)}
     atomic_json(args.out / "summary.json", summary)

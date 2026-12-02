@@ -8,14 +8,20 @@
 
 ## 八神的视觉策略
 
-训练入口默认使用 `--interface vision --task route`。策略每次接收最近四次采样的完整街机灰度画面（每张 112×84，保留双方血条和 HUD），以及八神的气珠数、气槽和 MAX 灯。气槽每 8 个原始单位分一档。画面在每段输入的末帧采样，相邻样本最多隔 4 个游戏帧；转场后重新填充历史。PPO 的 CNN 提取画面特征，与三项气量拼接后预测动作和价值。旧数值检查点可用 `--interface state` 复现。评估会从检查点自动识别接口。
+训练和评估默认使用 `--interface vision --task route --vision-profile motion84-v1`。策略从中央 256×200 区域取样，用帧差突出运动，缩到 84×84，再用第 `t−16` 帧的红色、第 `t−8` 帧的绿色和当前帧的蓝色组成三通道输入。取样按 MAME 原生帧计数，包含当前帧。每场战斗开始时用首张画面补足历史。八神另有自己的气珠数、每 8 个单位分档的气槽和 MAX 灯。PPO 使用 NatureCNN 提取画面特征，再与三项气量拼接，预测动作和价值。
+
+**选择依据**　在难度 4 的 KOF 实机短训练中，运动增强方案首战赢了 7/12，累计击败 23 人。全屏 160×112 四帧灰度对照首战赢了 6/12，累计击败 16 人。冻结画面、保留实时气量后，两组首战分别仍赢了 6/12 和 5/12。该结果支持把运动增强作为训练起点。一命通关率仍需由正式训练后的独立评估确定。[训练方案、对照设计和结果](benchmarks/vision-input-2026-12-02/README.md)
+
+使用 `--vision-profile gray160-v1` 可切换到全屏灰度对照，固定采样 `t−12、t−8、t−4、t`。检查点记录视觉配置。评估和带训练契约检查点的续训自动沿用其配置，早期 112×84 视觉模型沿用 `legacy112-v1` 的指令片段末帧采样。旧数值接口可用 `--interface state` 复现。
 
 街机裁判读取双方体力、时钟及阶段进行奖励、KO 和超时判定，读取角色、P1/P2 参赛状态与难度核对开局、连续转场及首败对手。这些字段只进入裁判和日志。视觉模式关闭了对双方坐标、朝向、动作编号、动作持续时间和 MAX 精确倒计时的内存读取。
 
 策略有 66 个选择，包含摇杆方向、普通攻击、蹲攻击、投技、爆气，以及按左右方向展开的暗拂、鬼烧、葵花、屑风、琴月阴、八稚女和八酒杯等按键序列。方向由策略选择。序列按真实帧数输入，命中、距离和收招都交给游戏处理；回合裁决或预算耗尽立即停止当前指令。ADVANCED 下，爆气需要至少一颗气且未爆气，八稚女和八酒杯需要至少一颗气，游戏根据 MAX 状态决定版本。气量不足的请求执行 4 帧待机，并计入 `meter_blocks`。日志里的 `commands_executed` 是实际发送的指令次数，招式能否成立取决于游戏当前状态。[指令定义与视觉观测](koflab/vision.py)
 
+复现下方历史灰度实验可运行
+
 ```bash
-uv run --locked python -m koflab.train --interface vision --task route --smoke --steps 4096 --seed 97 --out runs/vision-route-4096
+uv run --locked python -m koflab.train --interface vision --vision-profile legacy112-v1 --task route --smoke --steps 4096 --seed 97 --out runs/vision-route-4096
 uv run --locked python -m koflab.evaluate --model runs/vision-route-4096/ppo-4096.zip --task route --video --out runs/vision-route-4096-eval
 ```
 

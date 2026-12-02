@@ -1,0 +1,1107 @@
+{
+  "protocol": {
+    "capture": "MAME, train(8) / validation(4) openings, two seeded input scripts each, 801 frames per trace, native 320x224; no test openings",
+    "probe": "fixed current frames 32,36,...,800, offline pixel-only four-output CNN; 10 epochs, equally weighted tasks, class-balanced BCE, 96 minibatch, fixed learning rate 0.001, three seeds; AP over validation pooled within seed; correlated samples",
+    "probe_targets": [
+      "opponent_height_nonzero",
+      "opponent_non_ghost_attack_box_active",
+      "auxiliary_object_non_ghost_attack_box_active",
+      "horizontal_separation_at_most_55"
+    ],
+    "pilot": "PPO MultiInputPolicy, NatureCNN+own meter, same actions/rewards, no human delay. Each arm and seed has 2048 decision steps, first-bout rollouts capped at 720 native frames, cyclic eight train openings. Deterministic full-route validation from each opening, route cap 120000. Different image dimensions change the number of encoder parameters.",
+    "street84": "KOF port of crop, motion mask and cross-time RGB-channel packing. Existing KOF moves and CPU game rules.",
+    "rgb192": "192x112 RGB at lags 6,3,0 only; inspired by FightLadder resolution and step, not full benchmark reproduction.",
+    "baseline": "existing default macro-segment sample timing; gray112fixed uses exact lags 12,8,4,0. All other experimental stacks also use exact lags.",
+    "cost": "isolated CPU time of NatureCNN only, Apple M5 Max, one thread, single input, 10 randomized timed blocks of 128 calls after 2 warm-up blocks; excludes decoding, emulator, policy head and PPO updates."
+  },
+  "seeds": [
+    17,
+    41,
+    73
+  ],
+  "pilot": {
+    "baseline": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            2,
+            0,
+            0,
+            2
+          ],
+          "first_wins": 2,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            71,
+            -14,
+            -84,
+            56
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -53,
+            -103,
+            -103
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            2,
+            8,
+            0,
+            5
+          ],
+          "first_wins": 3,
+          "cleared": 0,
+          "single_action": 2,
+          "dominant_fraction": [
+            1.0,
+            0.9323420074349442,
+            1.0,
+            0.9335748792270532
+          ],
+          "first_hp_margins": [
+            65,
+            96,
+            -10,
+            94
+          ]
+        }
+      ],
+      "first_wins": 5,
+      "total_defeated": 19,
+      "cleared": 0,
+      "single_action": 10,
+      "num_routes": 12
+    },
+    "gray112fixed": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -53,
+            -103,
+            -103
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -1,
+            -86,
+            -56
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -6,
+            -51,
+            -80
+          ]
+        }
+      ],
+      "first_wins": 0,
+      "total_defeated": 0,
+      "cleared": 0,
+      "single_action": 12,
+      "num_routes": 12
+    },
+    "gray160": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -18,
+            -103,
+            -85
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            1,
+            0,
+            1,
+            2
+          ],
+          "first_wins": 3,
+          "cleared": 0,
+          "single_action": 0,
+          "dominant_fraction": [
+            0.6203208556149733,
+            0.8879159369527145,
+            0.6100917431192661,
+            0.5547945205479452
+          ],
+          "first_hp_margins": [
+            35,
+            -7,
+            40,
+            45
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            2,
+            6,
+            0,
+            4
+          ],
+          "first_wins": 3,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            65,
+            34,
+            -10,
+            94
+          ]
+        }
+      ],
+      "first_wins": 6,
+      "total_defeated": 16,
+      "cleared": 0,
+      "single_action": 8,
+      "num_routes": 12
+    },
+    "rgb160": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -6,
+            -51,
+            -80
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "first_wins": 1,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -27,
+            -25,
+            -102,
+            60
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            2,
+            2,
+            2,
+            7
+          ],
+          "first_wins": 4,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            53,
+            48,
+            88,
+            77
+          ]
+        }
+      ],
+      "first_wins": 5,
+      "total_defeated": 15,
+      "cleared": 0,
+      "single_action": 12,
+      "num_routes": 12
+    },
+    "rgb160s3": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 0,
+          "dominant_fraction": [
+            0.5677290836653387,
+            0.5358974358974359,
+            0.5915178571428571,
+            0.5209059233449478
+          ],
+          "first_hp_margins": [
+            -103,
+            -53,
+            -103,
+            -103
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            4,
+            0,
+            2
+          ],
+          "first_wins": 2,
+          "cleared": 0,
+          "single_action": 0,
+          "dominant_fraction": [
+            0.6176470588235294,
+            0.8773234200743495,
+            0.5596330275229358,
+            0.7488479262672811
+          ],
+          "first_hp_margins": [
+            -30,
+            40,
+            -68,
+            56
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 0,
+          "dominant_fraction": [
+            0.5121951219512195,
+            0.6048387096774194,
+            0.5221238938053098,
+            0.9193548387096774
+          ],
+          "first_hp_margins": [
+            -77,
+            -36,
+            -11,
+            -79
+          ]
+        }
+      ],
+      "first_wins": 2,
+      "total_defeated": 6,
+      "cleared": 0,
+      "single_action": 0,
+      "num_routes": 12
+    },
+    "rgb192": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -103,
+            -18,
+            -103,
+            -103
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            -97,
+            -28,
+            -103,
+            -60
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "first_wins": 2,
+          "cleared": 0,
+          "single_action": 3,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            0.7477954144620811
+          ],
+          "first_hp_margins": [
+            33,
+            -20,
+            -95,
+            33
+          ]
+        }
+      ],
+      "first_wins": 2,
+      "total_defeated": 2,
+      "cleared": 0,
+      "single_action": 11,
+      "num_routes": 12
+    },
+    "street84": {
+      "by_seed": [
+        {
+          "seed": 17,
+          "defeated": [
+            1,
+            2,
+            0,
+            1
+          ],
+          "first_wins": 3,
+          "cleared": 0,
+          "single_action": 0,
+          "dominant_fraction": [
+            0.7594202898550725,
+            0.5365418894830659,
+            0.9022988505747126,
+            0.6354166666666666
+          ],
+          "first_hp_margins": [
+            20,
+            54,
+            -78,
+            62
+          ]
+        },
+        {
+          "seed": 41,
+          "defeated": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_wins": 0,
+          "cleared": 0,
+          "single_action": 1,
+          "dominant_fraction": [
+            0.6940874035989717,
+            0.9974874371859297,
+            0.7040302267002518,
+            1.0
+          ],
+          "first_hp_margins": [
+            -49,
+            -18,
+            -27,
+            -25
+          ]
+        },
+        {
+          "seed": 73,
+          "defeated": [
+            3,
+            2,
+            9,
+            5
+          ],
+          "first_wins": 4,
+          "cleared": 0,
+          "single_action": 4,
+          "dominant_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "first_hp_margins": [
+            32,
+            78,
+            77,
+            85
+          ]
+        }
+      ],
+      "first_wins": 7,
+      "total_defeated": 23,
+      "cleared": 0,
+      "single_action": 5,
+      "num_routes": 12
+    }
+  },
+  "probe": {
+    "112gray4": {
+      "config": [
+        112,
+        84,
+        "L",
+        [
+          12,
+          8,
+          4,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.3524122612904914,
+        0.006404086887841373,
+        0.2921966484408933,
+        0.21077628084031985
+      ],
+      "mean_auc": [
+        0.569652578201319,
+        0.4537809647979139,
+        0.7066828975688931,
+        0.5803565535235036
+      ]
+    },
+    "160gray4": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          12,
+          8,
+          4,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.2695884597185609,
+        0.008660596588097586,
+        0.3493021502972555,
+        0.21311375788739192
+      ],
+      "mean_auc": [
+        0.5673569703921989,
+        0.5179052585832248,
+        0.7301065594015738,
+        0.5782007933097956
+      ]
+    },
+    "160rgb4": {
+      "config": [
+        160,
+        112,
+        "RGB",
+        [
+          12,
+          8,
+          4,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.23029812335655528,
+        0.011392030231329271,
+        0.4613622944180458,
+        0.24717029159917545
+      ],
+      "mean_auc": [
+        0.5956379398169729,
+        0.6419817470664929,
+        0.7585176952118838,
+        0.5775768557782718
+      ]
+    },
+    "160gray1": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.28791749282039536,
+        0.005884527789341659,
+        0.2340582653765703,
+        0.24641179068467248
+      ],
+      "mean_auc": [
+        0.5836288979055788,
+        0.4301607996523251,
+        0.6662132599414275,
+        0.5621552620599902
+      ]
+    },
+    "160gray4s2": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          6,
+          4,
+          2,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.27314206797112484,
+        0.00891268821460929,
+        0.2790751794287555,
+        0.24152576108264193
+      ],
+      "mean_auc": [
+        0.6245384125851733,
+        0.5525206431986093,
+        0.7131893722874986,
+        0.5773053620020797
+      ]
+    },
+    "160gray4s3": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          9,
+          6,
+          3,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.24486089446855885,
+        0.009622901976601034,
+        0.24968372994910926,
+        0.23834698760084472
+      ],
+      "mean_auc": [
+        0.5862758053205677,
+        0.5380704041720991,
+        0.7168642602589888,
+        0.5903955963211348
+      ]
+    },
+    "160gray8": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          21,
+          18,
+          15,
+          12,
+          9,
+          6,
+          3,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.28233205010070683,
+        0.007052596117075679,
+        0.2595750990855716,
+        0.21787302723619525
+      ],
+      "mean_auc": [
+        0.570801057682044,
+        0.5093003042155585,
+        0.7079072721498889,
+        0.5191870131325773
+      ]
+    },
+    "192rgb3": {
+      "config": [
+        192,
+        112,
+        "RGB",
+        [
+          6,
+          3,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.2880424464742049,
+        0.014951950554994991,
+        0.4375490687682813,
+        0.2485957604793599
+      ],
+      "mean_auc": [
+        0.6178576398881787,
+        0.6668839634941329,
+        0.769727603119156,
+        0.5601751010318009
+      ]
+    },
+    "sf84": {
+      "config": [
+        84,
+        84,
+        "SF",
+        [
+          16,
+          8,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.2912112439634221,
+        0.008516055251348976,
+        0.45197752659202095,
+        0.21665716219095174
+      ],
+      "mean_auc": [
+        0.6062120579536258,
+        0.5320078226857887,
+        0.7428601672488622,
+        0.5317392414364263
+      ]
+    },
+    "160rgb3s3": {
+      "config": [
+        160,
+        112,
+        "RGB",
+        [
+          6,
+          3,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.271349934417854,
+        0.011091909685234852,
+        0.4662622461826931,
+        0.22893053828509244
+      ],
+      "mean_auc": [
+        0.5899576954205394,
+        0.6172750977835724,
+        0.7529109770297447,
+        0.5409189690708811
+      ]
+    },
+    "160gray3s3": {
+      "config": [
+        160,
+        112,
+        "L",
+        [
+          6,
+          3,
+          0
+        ]
+      ],
+      "train_n": 3088,
+      "val_n": 1544,
+      "positive": [
+        181,
+        10,
+        134,
+        199
+      ],
+      "mean_ap": [
+        0.2997468125155432,
+        0.006384495891992405,
+        0.2826911454577577,
+        0.25823756962741545
+      ],
+      "mean_auc": [
+        0.6053040835876877,
+        0.4745328118209475,
+        0.7031191559930843,
+        0.5552745138331061
+      ]
+    }
+  },
+  "cost": {
+    "baseline": {
+      "encoder_cpu_ms": 0.235379234375,
+      "bytes": 37632,
+      "parameters": 1225120
+    },
+    "gray160": {
+      "encoder_cpu_ms": 0.481919921875,
+      "bytes": 71680,
+      "parameters": 2699680
+    },
+    "rgb160": {
+      "encoder_cpu_ms": 0.95427962109375,
+      "bytes": 215040,
+      "parameters": 2716064
+    },
+    "rgb192": {
+      "encoder_cpu_ms": 0.96470947265625,
+      "bytes": 193536,
+      "parameters": 3365280
+    },
+    "rgb160s3": {
+      "encoder_cpu_ms": 0.7743090781249999,
+      "bytes": 161280,
+      "parameters": 2709920
+    },
+    "street84": {
+      "encoder_cpu_ms": 0.16561116796875,
+      "bytes": 21168,
+      "parameters": 879008
+    }
+  },
+  "posthoc_modal_action_control": {
+    "pilot-baseline-17": {
+      "global_modal_command": "left_kuzukaze_C",
+      "blind_first_wins": 2,
+      "policy_first_wins": 2
+    },
+    "pilot-baseline-41": {
+      "global_modal_command": "right_yaotome_C",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-baseline-73": {
+      "global_modal_command": "right_aoihana_C",
+      "blind_first_wins": 3,
+      "policy_first_wins": 3
+    },
+    "pilot-gray112fixed-17": {
+      "global_modal_command": "right_yaotome_C",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-gray112fixed-41": {
+      "global_modal_command": "left_goufu",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-gray112fixed-73": {
+      "global_modal_command": "jump_right",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-gray160-17": {
+      "global_modal_command": "down_A",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-gray160-41": {
+      "global_modal_command": "activate_max",
+      "blind_first_wins": 0,
+      "policy_first_wins": 3
+    },
+    "pilot-gray160-73": {
+      "global_modal_command": "left_yamibarai_C",
+      "blind_first_wins": 3,
+      "policy_first_wins": 3
+    },
+    "pilot-rgb160-17": {
+      "global_modal_command": "jump_right",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-rgb160-41": {
+      "global_modal_command": "right_kuzukaze_A",
+      "blind_first_wins": 1,
+      "policy_first_wins": 1
+    },
+    "pilot-rgb160-73": {
+      "global_modal_command": "right_kototsuki_D",
+      "blind_first_wins": 4,
+      "policy_first_wins": 4
+    },
+    "pilot-rgb160s3-17": {
+      "global_modal_command": "activate_max",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-rgb160s3-41": {
+      "global_modal_command": "right_aoihana_C",
+      "blind_first_wins": 3,
+      "policy_first_wins": 2
+    },
+    "pilot-rgb160s3-73": {
+      "global_modal_command": "right_run",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-rgb192-17": {
+      "global_modal_command": "down_C",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-rgb192-41": {
+      "global_modal_command": "down_right",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-rgb192-73": {
+      "global_modal_command": "right_yumebiki",
+      "blind_first_wins": 2,
+      "policy_first_wins": 2
+    },
+    "pilot-street84-17": {
+      "global_modal_command": "left_aoihana_C",
+      "blind_first_wins": 2,
+      "policy_first_wins": 3
+    },
+    "pilot-street84-41": {
+      "global_modal_command": "jump_left",
+      "blind_first_wins": 0,
+      "policy_first_wins": 0
+    },
+    "pilot-street84-73": {
+      "global_modal_command": "right_oniyaki_C",
+      "blind_first_wins": 4,
+      "policy_first_wins": 4
+    }
+  },
+  "yamibarai_trial": {
+    "openings": 12,
+    "included_openings": 11,
+    "eligible_paired_frames": 101,
+    "protocol": "Same directional joystick sequence at reset, A vs no A. Active auxiliary object moving right only in treatment, matched camera, distance >=34 from both fighters in both branches, preselected native RMS pixel difference >10. Patch x +/-14, y [174,207).",
+    "median_patch_rms": {
+      "native_rgb": 93.78741793624947,
+      "L112": 67.15944315282626,
+      "L160": 68.25718161640764,
+      "L192": 68.17340665633937,
+      "RGB112": 79.48255681178674,
+      "RGB160": 81.72637443719472,
+      "RGB192": 81.66454905236517
+    }
+  }
+}
