@@ -1,6 +1,6 @@
 # 用模拟器搜索《拳皇 97》最高难度一命通关路线
 
-我们用模拟器搜索找到了一条《拳皇 97》最高难度一命通关路线，并通过固定按键回放复现了 **23 连胜**。在 MAME 0.289 的指定开局，普通八神从首战不知火舞打到大蛇，一枚币，片尾 **573,100 分**。[28 秒大蛇战原声录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [23 场逐场记录](../../benchmarks/level8-strategy-fusion/orochi-eleven/results.json)
+我们用模拟器搜索找到了一条《拳皇 97》最高难度一命通关路线，并通过固定按键回放复现了 **23 连胜**。在 MAME 0.289 的指定开局，普通八神从首战不知火舞打到大蛇，一枚币，片尾 **573,100 分**。下文和历史回放按每击败一人计一胜；在游戏里，这 23 胜分属六支普通队、暴走莉安娜、觉醒三人队和大蛇，共 9 场队战或单挑。[28 秒大蛇战原声录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [23 次交手记录](../../benchmarks/level8-strategy-fusion/orochi-eleven/results.json)
 
 ## 背景与问题
 

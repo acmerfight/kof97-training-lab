@@ -6,12 +6,12 @@
 
 | 研究问题 | 当前进展 | 入口 |
 |---|---|---|
-| 模拟器搜索能否找出一条最高难度一命通关路线？ | **已在固定开局复现。** 普通八神用一枚币连胜 23 场，片尾 573,100 分。大蛇战无耗气 11 连，满血 KO。 | [研究报告、逐场证据与复现步骤](research/emulator-search/README.md) |
+| 模拟器搜索能否找出一条最高难度一命通关路线？ | **已在固定开局复现。** 普通八神用一枚币打完 9 场队战或单挑，连续击败 23 人，片尾 573,100 分。大蛇战无耗气 11 连，满血 KO。 | [研究报告、逐场证据与复现步骤](research/emulator-search/README.md) |
 | 八神能否通过强化学习，看画面应对不同开局？ | **难度 8 已完成混合采样短训练，长程训练待启动。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [视觉强化学习研究方案](research/visual-rl/README.md) · [训练与评估手册](docs/training.md) |
 
 ## 复现最高难度的 23 胜路线
 
-只想看成果，可从原声录像第 5 秒看大蛇战浮空连。要自己验证，可用 MAME 0.289 和本机 ROM 从冷启动连续回放 23 场，再用逐帧记录核对满血 KO。[28 秒决赛录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [从头复现与预期输出](research/emulator-search/README.md#从头复现)
+只想看成果，可从原声录像第 5 秒看大蛇战浮空连。要自己验证，可用 MAME 0.289 和本机 ROM 从冷启动连续回放这 23 次交手，再用逐帧记录核对满血 KO。[28 秒决赛录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [从头复现与预期输出](research/emulator-search/README.md#从头复现)
 
 ## 八神的视觉策略
 
