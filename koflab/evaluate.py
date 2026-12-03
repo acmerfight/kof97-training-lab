@@ -13,6 +13,7 @@ from time import monotonic
 
 from .env import ACTIONS, SCRIPT, KofEnv
 from .runtime import (
+    BOUT_MANIFEST,
     DEFAULT_MANIFEST,
     FORMAL_MANIFEST,
     ROOT,
@@ -270,7 +271,7 @@ def main():
     parser.add_argument("--manifest", type=Path)
     parser.add_argument(
         "--split",
-        choices=("regression", "validation", "test", "train"),
+        choices=("regression", "validation", "test", "train", "practice"),
         help="Defaults to validation, or regression for ending replays or regression-only manifests",
     )
     parser.add_argument(
@@ -279,7 +280,7 @@ def main():
         help="Defaults to checkpoint interface, or vision",
     )
     parser.add_argument("--vision-profile", choices=tuple(FRAME_SHAPES))
-    parser.add_argument("--task", choices=("round", "route"), default="route")
+    parser.add_argument("--task", choices=("round", "route"))
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--policy", choices=("script", "random", "idle", *ENDING_REPLAYS), default="script"
@@ -297,6 +298,12 @@ def main():
             or (args.manifest and "validation" not in manifest_splits(args.manifest))
             else "validation"
         )
+    if args.split == "practice":
+        args.manifest = args.manifest or BOUT_MANIFEST
+        if args.task == "route" or args.policy in ENDING_REPLAYS:
+            parser.error("Practice evaluates single bouts only")
+        args.task = "round"
+    args.task = args.task or "route"
     if args.policy == MAX_REPLAY:
         from .prepare_level8 import MANIFEST
 

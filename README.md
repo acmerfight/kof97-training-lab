@@ -7,7 +7,7 @@
 | 研究问题 | 当前进展 | 入口 |
 |---|---|---|
 | 模拟器搜索能否找出一条最高难度一命通关路线？ | **已在固定开局复现。** 普通八神用一枚币连胜 23 场，片尾 573,100 分。大蛇战无耗气 11 连，满血 KO。 | [研究报告、逐场证据与复现步骤](research/emulator-search/README.md) |
-| 八神能否通过强化学习，看画面应对不同开局？ | **下一阶段为正式训练。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [视觉强化学习研究方案](research/visual-rl/README.md) · [训练与评估手册](docs/training.md) |
+| 八神能否通过强化学习，看画面应对不同开局？ | **难度 8 已完成混合采样短训练，长程训练待启动。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [视觉强化学习研究方案](research/visual-rl/README.md) · [训练与评估手册](docs/training.md) |
 
 ## 复现最高难度的 23 胜路线
 
@@ -15,7 +15,7 @@
 
 ## 八神的视觉策略
 
-默认策略读取运动增强的 84×84 游戏画面和八神自己的气量，通过 PPO 从 66 个方向与出招指令中选择动作。双方血量用于奖励和裁判。正式训练使用最高难度 LEVEL 8，目前待启动。[模型、对照实验与评估方案](research/visual-rl/README.md)
+默认策略读取运动增强的 84×84 游戏画面和八神自己的气量，通过 PPO 从 66 个方向与出招指令中选择动作。双方血量用于奖励和裁判。难度 8 训练中，同一个模型既从首战打整局，也可以从指定对手开场练习。[模型、对照实验与评估方案](research/visual-rl/README.md)
 
 ## 在 Apple Silicon Mac 上开始
 
@@ -26,6 +26,7 @@ git clone https://github.com/acmerfight/kof97-training-lab.git
 cd kof97-training-lab
 ./scripts/prepare.sh
 uv run --locked python -m koflab.prepare_openings
+uv run --locked python -m koflab.prepare_bouts
 uv run --locked python -m koflab.doctor
 ```
 
@@ -33,7 +34,7 @@ uv run --locked python -m koflab.doctor
 
 ## 评估、训练与监控
 
-正式方案在最高难度 **LEVEL 8** 使用 8 个训练、4 个验证、4 个保留测试开局。每次加载正式开局时读取机台实际难度，难度不符即报错。[难度 8 开局验收](benchmarks/rl-openings-level8/results.json)
+正式方案在最高难度 **LEVEL 8** 使用 8 个训练、4 个验证、4 个保留测试开局。另从一条已验证路线生成 23 个单对手练习开场。每支新队伍及大蛇都从满血、空槽开始，同一队内的后两人可能遇到残血或已有气量的八神。通关评估一律从首战连续打到结局。[首战验收](benchmarks/rl-openings-level8/results.json) · [单场读数与混合训练对照](benchmarks/mixed-level8/README.md)
 
 先在验证集选模型，冻结方案后再评估保留集。历史难度 4 的 M5 Max 短跑中，8 个环境、每环境每批 64 步、4 个 Torch 线程测得 106.5 决策/秒，进程树 RSS 约 6.4 GiB。[正式实验命令](docs/training.md#开局划分与正式实验) · [吞吐实测与比较条件](benchmarks/README.md#本机吞吐怎么测)
 
@@ -62,6 +63,6 @@ uv run --locked pytest -q -m 'not arcade'
 uv run --locked pytest -q -m arcade
 ```
 
-套件共 51 项测试，其中 18 项使用真实 ROM 启动 MAME。难度 8 回归覆盖开局画面、实际难度读数及误载难度 4 存档的报错。高分路线另有整局验收，校验 23 场统计、573,100 总分和大蛇战 11 连。
+套件共 54 项测试，其中 19 项使用真实 ROM 启动 MAME。难度 8 回归覆盖开局画面、实际难度读数及误载难度 4 存档的报错。高分路线另有整局验收，校验 23 场统计、573,100 总分和大蛇战 11 连。
 
 GitHub Actions 在 Linux 上运行上面前三项。本机实机测试还覆盖自然晋级、大蛇 KO 与超时胜利、片尾字幕。[CI 定义](.github/workflows/ci.yml) · [实机验收断言](tests/test_arcade.py)

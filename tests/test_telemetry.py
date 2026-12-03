@@ -70,3 +70,16 @@ def test_status_distinguishes_stale_process_and_validation_warnings(tmp_path):
             "validation_action_concentration",
             "unresolved_validation_routes",
         }
+
+
+def test_native_frame_budget_reports_progress_and_normal_completion(tmp_path):
+    directory = tmp_path / "frames"
+    with run_log(directory, "training", {}) as log:
+        log.state.update(
+            decisions=64, target_decisions=1024, game_frames=512, target_game_frames=640
+        )
+        log.emit("heartbeat")
+        assert inspect_run(directory)["segment_progress_pct"] == 80
+        log.state.update(decisions=128, game_frames=752, stop_reason="game_frame_budget")
+    status = inspect_run(directory)
+    assert (status["status"], status["segment_progress_pct"]) == ("completed", 100)

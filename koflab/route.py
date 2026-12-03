@@ -50,7 +50,7 @@ def shows_end_credits(obs):
     return False
 
 
-def route_bridge(module, start, *, frame_lags=()):
+def route_bridge(module, start, *, frame_lags=(), practice=False):
     class ArcadeGame(module.Round):
         def read_identity(self):
             fields = self.process.stdout.readline().split()
@@ -72,14 +72,28 @@ def route_bridge(module, start, *, frame_lags=()):
                 raise RuntimeError("Incomplete native framebuffer history")
 
         def reset(self):
-            obs = super().reset()
+            if practice:
+                # The pinned round bridge requires both fighters at full health.
+                # Within a team, Iori can start the next fight below full health.
+                self.close()
+                self.process = self._start_process()
+                obs = self.obs = module.read_frame(self.process.stdout)
+                if not (obs.p1_raw <= 103 and obs.p2_raw == 103 and obs.timer_raw == 0x60):
+                    raise ValueError(
+                        "Practice state must start at the opening bell with a live Iori"
+                    )
+                self.steps = self.frames = 0
+                self.done = False
+            else:
+                obs = super().reset()
             self.read_identity()
             if self.player_id != IORI or obs.phase_raw not in FIGHT_PHASES or not self.in_match:
                 raise ValueError("Route opening must start with ordinary Iori in active combat")
             if (self.p1_mode, self.p2_mode) != (1, 0):
                 raise ValueError("Route opening must be a single-player arcade game")
             self.route_from_start = (
-                self.beaten_teams == 0
+                not practice
+                and self.beaten_teams == 0
                 and self.round_index == 0
                 and self.backdrop < 6
                 and obs.timer_raw == 0x60

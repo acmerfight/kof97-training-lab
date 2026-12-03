@@ -68,7 +68,11 @@ def run_log(directory, kind, config):
         log.emit("stopped", exception=type(exc).__name__, message=str(exc))
         raise
     else:
-        status = "stopped_after_checkpoint" if log.state.get("stop_reason") else "completed"
+        status = (
+            "stopped_after_checkpoint"
+            if log.state.get("stop_reason") == "requested_after_update"
+            else "completed"
+        )
         log.state["status"] = status
         log.emit(status)
     finally:

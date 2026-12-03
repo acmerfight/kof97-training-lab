@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "2f4724691ede9d2f52eb45a2ac47459e65d0f28a"
 DEFAULT_MANIFEST = ROOT / "configs/openings.toml"
+BOUT_MANIFEST = ROOT / "local/bouts-level8.toml"
 FORMAL_LEVEL = 8
 FORMAL_MANIFEST = ROOT / "local/openings-level8.toml"
 LEGACY_FORMAL_MANIFEST = ROOT / "local/openings.toml"
@@ -52,14 +53,14 @@ def openings(manifest, split):
     with Path(manifest).open("rb") as stream:
         data = tomllib.load(stream)
     difficulty = data.get("difficulty")
-    if Path(manifest).resolve() == FORMAL_MANIFEST and difficulty != FORMAL_LEVEL:
+    if Path(manifest).resolve() in {FORMAL_MANIFEST, BOUT_MANIFEST} and difficulty != FORMAL_LEVEL:
         raise ValueError(f"Formal RL requires a Level {FORMAL_LEVEL} manifest: {manifest}")
     entries = [Opening(**item, difficulty=difficulty) for item in data["opening"]]
     if len({o.name for o in entries}) != len(entries):
         raise ValueError("Duplicate opening names")
     seen = {}
     for o in entries:
-        if o.split not in {"train", "validation", "test", "regression"}:
+        if o.split not in {"train", "validation", "test", "regression", "practice"}:
             raise ValueError(f"Unknown split: {o.split}")
         if not o.source.strip() or Path(o.file).name != o.file:
             raise ValueError(f"Expected source game ID and local save filename: {o.name}")
@@ -203,7 +204,12 @@ def session(opening, *, stderr_path=None, route=False, visual=False, frame_lags=
         if route:
             from .route import route_bridge
 
-            game = route_bridge(module, start, frame_lags=frame_lags)
+            game = route_bridge(
+                module,
+                start,
+                frame_lags=frame_lags,
+                practice=opening.split == "practice" and opening.difficulty == FORMAL_LEVEL,
+            )
         else:
             game = module.Round(start)
         try:

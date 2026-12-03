@@ -318,3 +318,32 @@ def test_stop_during_validation_preserves_update_and_completed_rows(tmp_path, mo
     )
     assert len((directory / "validation-8.csv").read_text().splitlines()) == 2
     assert not (directory / "best.zip").exists()
+
+
+def test_practice_cycles_starts_and_excludes_route_credit():
+    from dataclasses import replace
+
+    pool = [replace(OPENING, split="practice", name=f"bout-{i:02d}") for i in range(1, 5)]
+
+    @contextmanager
+    def factory(_):
+        game = TinyRound()
+        game.difficulty = 8
+        yield game
+
+    with pytest.raises(ValueError, match="single-round"):
+        KofEnv(pool, task="route")
+    with pytest.raises(ValueError, match="single-round"):
+        KofEnv([OPENING, pool[0]])
+    env = KofEnv(pool, factory=factory)
+    try:
+        seen = []
+        for i in range(8):
+            _, start = env.reset(seed=17 if i == 0 else None)
+            seen.append(start["opening"])
+            _, _, ended, cut, info = env.step(tuple(ACTIONS).index("C"))
+            assert ended and not cut and info["practice"] and info["difficulty"] == 8
+            assert "route_clear" not in info and info["winner"] == "p1"
+        assert set(seen[:4]) == set(seen[4:]) == {o.name for o in pool}
+    finally:
+        env.close()

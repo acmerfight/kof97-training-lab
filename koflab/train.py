@@ -3,6 +3,7 @@
 import argparse
 import math
 import shutil
+import tomllib
 import traceback
 from collections import Counter, deque
 from dataclasses import asdict
@@ -20,7 +21,15 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecChec
 
 from .env import ACTIONS, KofEnv
 from .evaluate import episode_csv, evaluate, summarize
-from .runtime import FORMAL_MANIFEST, manifest_splits, openings, provenance, session, sha256
+from .runtime import (
+    BOUT_MANIFEST,
+    FORMAL_MANIFEST,
+    manifest_splits,
+    openings,
+    provenance,
+    session,
+    sha256,
+)
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
 from .vision import COMMANDS, FRAME_SHAPES, LEGACY_PROFILE, VisionEnv, action_spec, resolve_profile
 
@@ -83,8 +92,13 @@ def validation_rank(summary):
 
 
 class TrainingMonitor(BaseCallback):
-    def __init__(self, journal, validation, interval, seed, task="round", interface="state"):
+    def __init__(
+        self, journal, validation, interval, seed, task="round", interface="state", game_frames=None
+    ):
         super().__init__()
+        self.game_frames = game_frames
+        self.practice_frames = 0
+        self.practice_decisions = 0
         self.journal = journal
         self.directory = journal.directory
         self.interface = interface
@@ -100,6 +114,7 @@ class TrainingMonitor(BaseCallback):
         self.window = deque(maxlen=100)
         self.route_counts = deque(maxlen=100)
         self.episodes = 0
+        self.practice_episodes = 0
         self.last_heartbeat = self.started
         self.update_started = None
         self.rollouts = 0
@@ -110,24 +125,44 @@ class TrainingMonitor(BaseCallback):
         per_update = self.model.n_steps * self.model.n_envs
         updates = (requested + per_update - 1) // per_update
         self.journal.state.update(
-            target_decisions=self.start_step + updates * per_update, phase="sampling"
+            target_decisions=self.start_step + updates * per_update,
+            target_game_frames=self.game_frames,
+            phase="sampling",
         )
 
     def _on_step(self):
         self.actions.update(int(a) for a in self.locals["actions"].flat)
         infos = self.locals["infos"]
         self.frames += sum(info["delta_frames"] for info in infos)
+        self.practice_frames += sum(i["delta_frames"] for i in infos if i.get("practice"))
+        self.practice_decisions += sum(bool(i.get("practice")) for i in infos)
         self.episodes += sum("episode" in info for info in infos)
         self.journal.state.update(
             decisions=self.num_timesteps,
             segment_decisions=self.num_timesteps - self.start_step,
             game_frames=self.frames,
+            practice_game_frames=self.practice_frames,
+            practice_decisions=self.practice_decisions,
             episodes=self.episodes,
         )
         for info in infos:
             if "reset_seconds" in info:
                 self.logger.record_mean("perf/reset_seconds", info["reset_seconds"])
             if "episode" in info:
+                if info.get("practice"):
+                    self.practice_episodes += 1
+                    win = int(info["winner"] == "p1")
+                    self.logger.record_mean("practice/win_rate", win)
+                    self.logger.record_mean(f"practice/{info['opening']}_win_rate", win)
+                    self.journal.emit(
+                        "practice_finished",
+                        opening=info["opening"],
+                        opponent=info["opponent"],
+                        winner=info["winner"],
+                        reason=info["reason"],
+                        frames=info["frames"],
+                    )
+                    continue
                 self.window.append((info["winner"], info["reason"]))
                 if self.task == "route":
                     self.route_counts.append(info["defeated"])
@@ -183,6 +218,9 @@ class TrainingMonitor(BaseCallback):
                 "perf/sampling_decisions_per_second": self.actions.total() / seconds,
                 "perf/sampling_frames_per_second": (self.frames - self.first_frame) / seconds,
                 "arcade/completed_episodes": self.episodes,
+                "practice/completed_episodes": self.practice_episodes,
+                "practice/decisions": self.practice_decisions,
+                "practice/game_frames": self.practice_frames,
             }
         )
         names = (c.name for c in COMMANDS) if self.interface == "vision" else ACTIONS
@@ -233,7 +271,13 @@ class TrainingMonitor(BaseCallback):
 
         stop_file = self.directory / "STOP"
         requested = stop_file.exists()
-        if requested or final or self.num_timesteps - self.last_save >= self.interval:
+        budget_reached = self.game_frames is not None and self.frames >= self.game_frames
+        if (
+            requested
+            or final
+            or budget_reached
+            or self.num_timesteps - self.last_save >= self.interval
+        ):
             try:
                 self.checkpoint(validate=not requested)
             except StopAfterCheckpoint:
@@ -244,7 +288,10 @@ class TrainingMonitor(BaseCallback):
         # actual trained checkpoint and write one CSV row per completed rollout.
         self.model.dump_logs(iteration=self.rollouts)
         self.update_started = None
-        if requested:
+        if requested or budget_reached:
+            self.journal.state["stop_reason"] = (
+                "requested_after_update" if requested else "game_frame_budget"
+            )
             raise StopAfterCheckpoint
 
     def _on_training_end(self):
@@ -345,7 +392,17 @@ def main():
     parser.add_argument(
         "--resume", type=Path, help="Continue an audited checkpoint in a new run directory"
     )
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--workers", type=int, help="Total emulator workers; default 2 for mixed training"
+    )
+    parser.add_argument(
+        "--practice-workers", type=int, help="Single-bout workers; 0 runs the route-only baseline"
+    )
+    parser.add_argument(
+        "--game-frames",
+        type=int,
+        help="Stop after the PPO update reaching this segment frame budget",
+    )
     parser.add_argument(
         "--torch-threads",
         type=int,
@@ -371,6 +428,24 @@ def main():
         parser.error(
             f"Missing {args.manifest}. Prepare the formal splits with python -m koflab.prepare_openings"
         )
+    model = PPO.load(args.resume, device="cpu") if args.resume else None
+    previous = getattr(model, "koflab_contract", {})
+    mixed = (
+        args.manifest.resolve() == FORMAL_MANIFEST
+        and args.task == "route"
+        and args.interface == "vision"
+    )
+    if args.workers is None:
+        args.workers = previous.get("workers", 2 if mixed and not args.smoke else 1)
+    if args.practice_workers is None:
+        default_practice = args.workers // 2 if mixed and not args.smoke and not args.resume else 0
+        args.practice_workers = previous.get("practice_workers", default_practice)
+    if not 0 <= args.practice_workers < args.workers or (args.practice_workers and not mixed):
+        parser.error("Use Level 8 visual route training, with at least one route worker")
+    if args.practice_workers and not BOUT_MANIFEST.is_file():
+        parser.error("Prepare single-bout starts with python -m koflab.prepare_bouts")
+    if args.game_frames is not None and args.game_frames < 1:
+        parser.error("--game-frames must be positive")
     if min(args.steps, args.workers, args.torch_threads, args.checkpoint_every) < 1 or (
         args.rollout is not None and args.rollout < 2
     ):
@@ -383,10 +458,10 @@ def main():
     if not args.resume and args.workers * (args.rollout or 256) % batch:
         parser.error("Choose a rollout whose total samples are divisible by the minibatch size")
     with run_log(args.out, "training", vars(args)) as journal:
-        train_ppo(args, batch, journal)
+        train_ppo(args, batch, journal, model)
 
 
-def train_ppo(args, batch, journal):
+def train_ppo(args, batch, journal, model):
     split = (
         "regression" if args.smoke and "train" not in manifest_splits(args.manifest) else "train"
     )
@@ -396,7 +471,6 @@ def train_ppo(args, batch, journal):
     validation = [] if args.smoke else openings(args.manifest, "validation")
 
     torch.set_num_threads(args.torch_threads)
-    model = PPO.load(args.resume, device="cpu") if args.resume else None
     args.vision_profile = resolve_profile(args.interface, args.vision_profile, model)
     meta = {
         **provenance(args.manifest),
@@ -405,6 +479,16 @@ def train_ppo(args, batch, journal):
         "training": [asdict(o) for o in train],
         "validation": [asdict(o) for o in validation],
     }
+    practice = openings(BOUT_MANIFEST, "practice") if args.practice_workers else []
+    if practice:
+        with args.manifest.open("rb") as stream:
+            formal = tomllib.load(stream)["opening"]
+        if {o.source for o in practice} & {o["source"] for o in formal} or {
+            o.sha256 for o in practice
+        } & {o["sha256"] for o in formal}:
+            raise ValueError("Practice source or save overlaps the formal split")
+        meta["practice"] = [asdict(o) for o in practice]
+        meta["practice_manifest_sha256"] = sha256(BOUT_MANIFEST)
     meta["run_id"] = journal.state["run_id"]
     atomic_json(args.out / "run.json", meta)
 
@@ -413,15 +497,24 @@ def train_ppo(args, batch, journal):
 
     def worker(i):
         def create():
+            is_practice = i < args.practice_workers
+            # Deal stages across practice workers; each shuffles its share without replacement.
+            pool = (
+                (practice[i :: args.practice_workers] or [practice[i % len(practice)]])
+                if is_practice
+                else train
+            )
+            task = "round" if is_practice else args.task
             return TimedMonitor(
                 env_class(
-                    train,
-                    task=args.task,
+                    pool,
+                    task=task,
                     review_dir=args.out / "reviews" / f"worker-{i}",
                     factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log"),
                 ),
                 str(args.out / f"worker-{i}"),
                 info_keywords=EPISODE_FIELDS
+                + ("practice",)
                 + (
                     (
                         "difficulty",
@@ -434,7 +527,9 @@ def train_ppo(args, batch, journal):
                         "ending_frame",
                         "boss_victory_frame",
                     )
-                    if args.task == "route"
+                    if task == "route"
+                    else ("difficulty",)
+                    if is_practice
                     else ()
                 )
                 + (("meter_blocks", "commands_executed") if visual else ()),
@@ -460,6 +555,11 @@ def train_ppo(args, batch, journal):
             "workers": args.workers,
             "seed": args.seed,
         }
+        if practice:
+            contract.update(
+                practice_workers=args.practice_workers,
+                practice_manifest=meta["practice_manifest_sha256"],
+            )
         if visual:
             contract["vision_profile"] = args.vision_profile
         if args.resume:
@@ -526,12 +626,21 @@ def train_ppo(args, batch, journal):
                 reset_num_timesteps=not args.resume,
                 log_interval=None,
                 callback=TrainingMonitor(
-                    journal, validation, args.checkpoint_every, args.seed, args.task, args.interface
+                    journal,
+                    validation,
+                    args.checkpoint_every,
+                    args.seed,
+                    args.task,
+                    args.interface,
+                    args.game_frames,
                 ),
             )
         except StopAfterCheckpoint:
-            journal.state["stop_reason"] = "requested_after_update"
-            journal.emit("stop_acknowledged")
+            journal.emit(
+                "training_budget_reached"
+                if journal.state.get("stop_reason") == "game_frame_budget"
+                else "stop_acknowledged"
+            )
         finally:
             model.logger.close()
     finally:

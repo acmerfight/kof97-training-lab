@@ -83,6 +83,12 @@ class KofEnv(gym.Env):
         if not pool or frame_limit < 1:
             raise ValueError("Expected at least one opening and a positive frame limit")
         self.pool = tuple(pool)
+        self.practice = all(getattr(o, "split", None) == "practice" for o in pool)
+        if any(getattr(o, "split", None) == "practice" for o in pool) and (
+            task != "round" or not self.practice
+        ):
+            raise ValueError("Practice states require a separate single-round environment")
+        self.remaining_bouts = []
         self.frame_limit = frame_limit
         self.factory = factory
         self.render_mode = render_mode
@@ -95,7 +101,12 @@ class KofEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.close()
-        self.opening = self.pool[self.np_random.integers(len(self.pool))]
+        if self.practice:
+            if seed is not None or not self.remaining_bouts:
+                self.remaining_bouts = self.np_random.permutation(len(self.pool)).tolist()
+            self.opening = self.pool[self.remaining_bouts.pop()]
+        else:
+            self.opening = self.pool[self.np_random.integers(len(self.pool))]
         options = {"route": True} if self.task == "route" else {}
         if self.visual:
             options.update(route=True, visual=True)
@@ -196,6 +207,8 @@ class KofEnv(gym.Env):
         score_obs = victory[1] if ending_frame is not None else obs
         info = {
             "opening": self.opening.name,
+            "practice": self.practice,
+            **({"difficulty": self.game.difficulty} if self.practice else {}),
             "opponent": self.route.opponent if self.route else obs.opponent_id,
             "frames": self.game.frames,
             "delta_frames": self.game.frames - before,

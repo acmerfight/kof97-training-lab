@@ -1,0 +1,611 @@
+{
+  "date": "2026-12-03",
+  "difficulty": 8,
+  "mame": "0.289 (mame0289)",
+  "rom_sha256": {
+    "kof97.zip": "804f892924d4650545d3ea2d19fb85670094dc46db882fecaf3e03009e2c4b9f",
+    "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+  },
+  "ppo": {
+    "n_steps": 32,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "normalize_advantage": true,
+    "target_kl": null,
+    "clip_range": 0.2,
+    "policy": "MultiInputActorCriticPolicy",
+    "net_arch": {
+      "pi": [
+        64,
+        64
+      ],
+      "vf": [
+        64,
+        64
+      ]
+    }
+  },
+  "vision_profile": "motion84-v1",
+  "train_first_bouts": 8,
+  "validation_first_bouts": 4,
+  "held_out_test_evaluations": 0,
+  "practice_bouts": 23,
+  "game_frame_target_per_run": 24000,
+  "workers": 4,
+  "torch_threads": 2,
+  "runs": [
+    {
+      "seed": 97,
+      "practice_workers": 0,
+      "decisions": 2304,
+      "game_frames": 24073,
+      "practice_decisions": 0,
+      "practice_game_frames": 0,
+      "checkpoint_sha256": "15cb679b4e83a04da513ac3b213b59d6c52b203395ef2bf377e7826539b68ad1",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0,
+        "mean_dominant_action_fraction": 1.0,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 1265,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 1159,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 1149,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 1283,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    },
+    {
+      "seed": 197,
+      "practice_workers": 0,
+      "decisions": 2560,
+      "game_frames": 24996,
+      "practice_decisions": 0,
+      "practice_game_frames": 0,
+      "checkpoint_sha256": "af923a222cf71e570173da4004fc0c0cf33396c26fe04aa3c5524ddbd607d80f",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0,
+        "mean_dominant_action_fraction": 0.9995274102079394,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 3133,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "time_over",
+          "dominant_action": "left",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 3220,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "time_over",
+          "dominant_action": "left",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 2121,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left",
+          "dominant_action_fraction": 0.998109640831758
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 1224,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    },
+    {
+      "seed": 297,
+      "practice_workers": 0,
+      "decisions": 2432,
+      "game_frames": 24258,
+      "practice_decisions": 0,
+      "practice_game_frames": 0,
+      "checkpoint_sha256": "825bcc0a6ff7a803d4b625eac631cd6b010b4d1f15c004f9c898cf420ee2a0f9",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0.75,
+        "mean_dominant_action_fraction": 1.0,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 1444,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "right_oniyaki_C",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 6082,
+          "defeated": 1,
+          "winner": "p2",
+          "reason": "time_over",
+          "dominant_action": "right_oniyaki_C",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 11388,
+          "defeated": 2,
+          "winner": "p2",
+          "reason": "time_over",
+          "dominant_action": "right_oniyaki_C",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 1252,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "right_oniyaki_C",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    },
+    {
+      "seed": 97,
+      "practice_workers": 2,
+      "decisions": 2432,
+      "game_frames": 25097,
+      "practice_decisions": 1216,
+      "practice_game_frames": 11235,
+      "checkpoint_sha256": "0b4936fc74d9de8cd8aa6dfe0afa4ef8a04ebd947e3871ce1c10c7481b0aed5b",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0,
+        "mean_dominant_action_fraction": 1.0,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [
+        "bout-02",
+        "bout-05",
+        "bout-16",
+        "bout-17",
+        "bout-23"
+      ],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 1576,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down_B",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 1027,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down_B",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 1326,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down_B",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 997,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "down_B",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    },
+    {
+      "seed": 197,
+      "practice_workers": 2,
+      "decisions": 2432,
+      "game_frames": 24997,
+      "practice_decisions": 1216,
+      "practice_game_frames": 12108,
+      "checkpoint_sha256": "8bd93b79c3d13ba606f95c48db3edf2fe3e238a88427c29c6ab782e6f3d80b77",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0.5,
+        "mean_dominant_action_fraction": 1.0,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [
+        "bout-06",
+        "bout-10",
+        "bout-15",
+        "bout-19"
+      ],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 1300,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_aoihana_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 3660,
+          "defeated": 1,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_aoihana_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 2207,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_aoihana_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 3760,
+          "defeated": 1,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_aoihana_A",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    },
+    {
+      "seed": 297,
+      "practice_workers": 2,
+      "decisions": 2560,
+      "game_frames": 24885,
+      "practice_decisions": 1280,
+      "practice_game_frames": 12152,
+      "checkpoint_sha256": "91a3b4b9133d31e2af678b29c9774d7d67c0867aa4a29723322b2f55578fd065",
+      "last_validation": {
+        "attempts": 4,
+        "eligible_attempts": 4,
+        "clear_rate": 0.0,
+        "mean_defeated": 0,
+        "mean_dominant_action_fraction": 1.0,
+        "unresolved_attempts": 0
+      },
+      "finished_practice_bouts": [
+        "bout-10",
+        "bout-12",
+        "bout-13",
+        "bout-16",
+        "bout-19",
+        "bout-21"
+      ],
+      "validation": [
+        {
+          "opening": "level8-v1-003",
+          "frames": 3171,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "time_over",
+          "dominant_action": "left_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-015",
+          "frames": 2934,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-027",
+          "frames": 2737,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_A",
+          "dominant_action_fraction": 1.0
+        },
+        {
+          "opening": "level8-v1-039",
+          "frames": 1607,
+          "defeated": 0,
+          "winner": "p2",
+          "reason": "ko",
+          "dominant_action": "left_A",
+          "dominant_action_fraction": 1.0
+        }
+      ]
+    }
+  ],
+  "practice_control": {
+    "command": "right_aoihana_A",
+    "outcomes": {
+      "p2": 14,
+      "p1": 8,
+      "double_ko": 1
+    },
+    "bouts": [
+      {
+        "opening": "bout-01",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1972
+      },
+      {
+        "opening": "bout-02",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 1450
+      },
+      {
+        "opening": "bout-03",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1407
+      },
+      {
+        "opening": "bout-04",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 2536
+      },
+      {
+        "opening": "bout-05",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 1745
+      },
+      {
+        "opening": "bout-06",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 2044
+      },
+      {
+        "opening": "bout-07",
+        "difficulty": 8,
+        "winner": "",
+        "reason": "double_ko",
+        "frames": 1657
+      },
+      {
+        "opening": "bout-08",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1203
+      },
+      {
+        "opening": "bout-09",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 1747
+      },
+      {
+        "opening": "bout-10",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1415
+      },
+      {
+        "opening": "bout-11",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1822
+      },
+      {
+        "opening": "bout-12",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 1109
+      },
+      {
+        "opening": "bout-13",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1457
+      },
+      {
+        "opening": "bout-14",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1467
+      },
+      {
+        "opening": "bout-15",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 1524
+      },
+      {
+        "opening": "bout-16",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1981
+      },
+      {
+        "opening": "bout-17",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1552
+      },
+      {
+        "opening": "bout-18",
+        "difficulty": 8,
+        "winner": "p1",
+        "reason": "ko",
+        "frames": 2076
+      },
+      {
+        "opening": "bout-19",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1250
+      },
+      {
+        "opening": "bout-20",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1906
+      },
+      {
+        "opening": "bout-21",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 1888
+      },
+      {
+        "opening": "bout-22",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 2077
+      },
+      {
+        "opening": "bout-23",
+        "difficulty": 8,
+        "winner": "p2",
+        "reason": "ko",
+        "frames": 501
+      }
+    ]
+  },
+  "mixed_197_control": {
+    "policy": "left_aoihana_A",
+    "matched_fields": [
+      "opening",
+      "frames",
+      "decisions",
+      "defeated",
+      "winner",
+      "reason",
+      "p1_hp",
+      "p2_hp",
+      "bouts_json",
+      "route_from_start",
+      "route_clear"
+    ],
+    "matched_openings": [
+      {
+        "opening": "level8-v1-003",
+        "frames": 1300,
+        "decisions": 109,
+        "defeated": 0
+      },
+      {
+        "opening": "level8-v1-015",
+        "frames": 3660,
+        "decisions": 215,
+        "defeated": 1
+      },
+      {
+        "opening": "level8-v1-027",
+        "frames": 2207,
+        "decisions": 184,
+        "defeated": 0
+      },
+      {
+        "opening": "level8-v1-039",
+        "frames": 3760,
+        "decisions": 223,
+        "defeated": 1
+      }
+    ]
+  }
+}

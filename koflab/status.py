@@ -57,6 +57,15 @@ def inspect_run(directory, *, stale_after=90):
             status["segment_decisions_per_second"] = round(rate, 2)
             if status["status"] == "running":
                 status["eta_seconds"] = round(max(0, target - status["decisions"]) / rate)
+    frame_target = status.get("target_game_frames")
+    if frame_target and status.get("game_frames"):
+        frames = status["game_frames"]
+        status["segment_progress_pct"] = max(
+            status.get("segment_progress_pct", 0), round(100 * min(1, frames / frame_target), 1)
+        )
+        if status["status"] == "running" and status["elapsed_s"] > 0:
+            frame_eta = round(max(0, frame_target - frames) * status["elapsed_s"] / frames)
+            status["eta_seconds"] = min(frame_eta, status.get("eta_seconds", frame_eta))
     return status
 
 

@@ -6,17 +6,32 @@
 
 `prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。服务菜单设为 LEVEL 8，保存机台设置并重新开机后才投币。16 个难度 8 的首战分为 8 个训练、4 个验证、4 个测试开局。训练集挑选了 8 个不同的首战对手，验证和保留测试沿用预先指定的时序。16 个开局的参考画面摘要在独立冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](../configs/cold-boots-level8.json)
 
-正式训练默认从 `local/openings-level8.toml` 的训练集抽样。独立验证环境逐一运行全部验证开局。只有开局全部符合一命通关评估资格且均已裁决，才参与本次运行的 `best.zip` 选择。先比确认的通关率，同率再比平均击败人数。两个指标持平时保留最早的候选。预先固定种子、输入接口、动作表、难度和预算。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
+整局训练环境从 `local/openings-level8.toml` 的训练集抽样。独立验证环境逐一运行全部验证开局。只有开局全部符合一命通关评估资格且均已裁决，才参与本次运行的 `best.zip` 选择。先比确认的通关率，同率再比平均击败人数。两个指标持平时保留最早的候选。预先固定种子、输入接口、动作表、难度和预算。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
 
 ```bash
-uv run --locked python -m koflab.train --workers 8 --rollout 64 --torch-threads 4 --steps 32768 --seed 97 --out runs/formal-97
+uv run --locked python -m koflab.train --workers 8 --practice-workers 4 --rollout 64 --torch-threads 4 --steps 32768 --seed 97 --out runs/formal-97
 uv run --locked python -m koflab.evaluate --split validation --model runs/formal-97/best.zip --out runs/validation-97
 uv run --locked python -m koflab.evaluate --split validation --constant-command right_aoihana_A --out runs/constant-validation
 ```
 
-示例每批采集 8 × 64 = 512 个决策，minibatch 为 64，初始学习率为 0.0003。未传并行参数时，命令使用 1 个环境、每批 256 个决策、1 个 Torch 线程。正式运行默认每隔 8,192 个决策在更新边界保存并验证，结束时也保存。实际超参数随检查点来源而变，可查该次运行的 `run.json`。[训练入口与参数](../koflab/train.py)
+示例每批采集 8 × 64 = 512 个决策，minibatch 为 64，初始学习率为 0.0003。新启动难度 8 正式视觉训练默认 2 个环境（整局和单对手各 1 个），每环境每批 256 个决策，使用 1 个 Torch 线程。短训练默认 1 个整局环境。正式运行默认每隔 8,192 个决策在更新边界保存并验证，结束时也保存。实际超参数随检查点来源而变，可查该次运行的 `run.json`。[训练入口与参数](../koflab/train.py)
 
 比较同一方案时可预先使用 97、197、297 等独立训练种子，给每个种子相同预算，保留全部结果。验证和测试报告记录每局最常请求的动作、占比及实际用过的动作数。对手的 `bouts` 和 `wins` 按实际交手统计，分母随策略能走多远而变化。
+
+### 同一个模型如何练整局和指定对手
+
+运行 `uv run --locked python -m koflab.prepare_bouts`，从一份独立首战冷启动，连续重放已验证的 23 胜路线。本机生成 23 份开场存档，逐份校验对手、难度、体力、气珠、气槽、MAX 与中立输入画面。练习来源和存档与正式训练、验证、测试三组首战分开。PPO 每次从选中的存档自己出招。
+
+`--workers 8 --practice-workers 4` 把四个环境用于整局，另四个用于单个对手。练习存档分给各练习环境，每个环境打乱顺序、用完自己的一轮再重排。两类环境更新同一个模型，单对手对局在分出胜负时结束。这个比例分配的是决策样本，实际游戏帧占比单独记录。用 `--practice-workers 0` 跑只练整局的对照。预先固定 `--game-frames` 可以比较相同的原生帧目标，在首次达到目标的一批 PPO 更新并验证后结束。`--steps` 仍是决策预算，两者先到先生效，均按整批结算。
+
+每支三人队算一场。换整支队伍时八神恢复满血并清空气量；同一队内换对手会出现不同读数。大蛇是独立的一场，练习起点实测为 103 满血、0 气珠、气槽 0、MAX 关闭。单对手练习让新模型及早碰到后期对手；整局训练提供模型自己打出的队内局面，并训练从第一队到结局连续获胜。[实机转场示例和三种子对照](../benchmarks/mixed-level8/README.md)
+
+练习诊断、验证选模分别执行。TensorBoard 的 `practice/*` 记录单对手胜率、完成局数和采样量，`route/last100_mean_defeated` 只统计整局训练，`eval/*` 来自独立验证。续训自动继承检查点的环境总数与练习环境数。
+
+```bash
+uv run --locked python -m koflab.evaluate --split practice --model runs/formal-97/best.zip --out runs/practice-97
+uv run --locked python -m koflab.evaluate --split validation --model runs/formal-97/best.zip --out runs/validate-route-97
+```
 
 ### 验证集与保留测试集
 
@@ -56,7 +71,7 @@ tail -f runs/smoke/events.jsonl
 | 想知道什么 | 看哪里 | 怎样读 |
 |---|---|---|
 | 任务还在推进吗 | `status.json` 和 `events.jsonl` | 查看 UTC 更新时间、决策数、真实游戏帧、已完成局数、最近检查点。可见采样、PPO 更新、写盘和验证阶段。采样和对局评估推进时约每 10 秒写心跳，验证还显示当前开局、游戏帧和已完成开局数。持续 90 秒无事件会显示 `no_recent_progress`，可用 `--stale-after` 调整。机器强杀、断电会留下最后一次快照，状态命令在同机核对 PID 和进程启动时间 |
-| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 窗口是最近最多 100 个已结束 episode，分母见 `last100_episodes`。截断和待裁决也计入分母。动作占比按当批策略请求计算，视觉版另在每局记录耗气拦截和实际发送的指令。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
+| 策略是否在进步 | TensorBoard 的 `arcade/last100_*`、`actions/*` 和 `eval/*` | 混合模式下，整局窗口取最近最多 100 次已结束的整局挑战，分母见 `last100_episodes`。截断和待裁决也计入分母。动作占比按当批策略请求计算，视觉版另在每局记录耗气拦截和实际发送的指令。路线训练看 `route/last100_mean_defeated`，独立验证看 `eval/mean_defeated`；单回合对照看 `eval/win_rate` |
 | 训练慢在哪里 | `perf/*`、`system/*` | 每批采样耗时、采样游戏帧/秒、PPO 更新耗时和当批观测到的平均重置耗时。进程树 RSS 是父进程、工作进程和 MAME 的 RSS 合计，共享页可能重复计数。同时记录主机可用内存、输出卷剩余空间。状态命令按本段实测速率估算剩余时间，长验证和转场会令估计波动 |
 | 哪个模型打了这局 | `run.json`、`episodes.csv`、`summary.json` | 配置、代码版本、依赖锁、开局清单、ROM 哈希；训练另存 PPO 实参，加载模型评估时记录检查点 SHA-256。每完成一个评估开局就写一行 CSV，结束后按对手汇总胜负、结束原因和平均回报 |
 | 为什么退出 | `error.log`、`worker-N.mame.log`、`validation.mame.log`、`evaluation.mame.log` | 先看主进程异常栈，再看出错进程的 `worker-N.error.log` 和对应 MAME 的诊断输出。正常结束、捕获到的中断和失败分别记录为 `completed`、`interrupted`、`failed` |
@@ -83,7 +98,7 @@ uv run --locked python -m koflab.train --workers 8 --torch-threads 4 --seed 97 -
 
 ## 连续街机挑战
 
-街霸参考项目可以从 12 个关卡存档并行采样。本项目的正式开局均在首战，八神必须在同一进程连续获胜才能见到后期对手。比较后期表现时同时看交手次数、胜场和从首战的通关率。[街霸项目固定版本](https://github.com/LYiHub/pub-street-fighter-ai/tree/64bbf617640d5e55e1aee37d0d6ae1b411a51663)
+街霸参考项目可以从 12 个关卡存档并行采样。本项目的 23 个单对手练习开场也支持并行采样。验证一命通关时，从独立首战启动同一个模拟器进程，一路自然晋级。比较后期表现时同时看交手次数、胜场和从首战的通关率。[街霸项目固定版本](https://github.com/LYiHub/pub-street-fighter-ai/tree/64bbf617640d5e55e1aee37d0d6ae1b411a51663)
 
 固定回归开局从普通八神对电脑不知火舞的第一场战斗开始，队伍、难度和开局状态由存档 SHA-256 固定。这份存档的游戏难度为 LEVEL 4。路线模式启动时核对八神的角色编号以及 BIOS 的 P1/P2 参赛状态，只向 P1 发送战斗方向和按钮。每次挑战只在开始加载一次存档。
 

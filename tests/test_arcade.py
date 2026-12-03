@@ -279,3 +279,48 @@ def test_continuous_iori_clear_replays(policy, tmp_path, monkeypatch):
                 Image.open(directory / name) as reference,
             ):
                 assert image.tobytes() == reference.tobytes()
+
+
+@pytest.mark.arcade
+def test_level8_practice_from_cold_boot(tmp_path, monkeypatch):
+    import json
+    from contextlib import closing
+
+    from koflab.prepare_bouts import REFERENCE, prepare
+    from koflab.runtime import openings
+    from koflab.vision import VisionEnv
+
+    monkeypatch.setenv("KOF97_STATES", str(tmp_path))
+    manifest = tmp_path / "practice.toml"
+    prepare(manifest)
+    pool = openings(manifest, "practice")
+    reference = json.loads(REFERENCE.read_text())["bouts"]
+    assert len(pool) == len(reference) == 23
+    # Six normal teams, a berserk solo fight, the awakened team, then Orochi.
+    sizes = (3, 3, 3, 3, 3, 3, 1, 3, 1)
+    assert [(r["match"], r["member"]) for r in reference] == [
+        (match, member) for match, size in enumerate(sizes, 1) for member in range(1, size + 1)
+    ]
+    for r in reference:
+        if r["member"] == 1:
+            assert (r["p1_hp"], r["stocks"], r["power_gauge"], r["max_active"]) == (
+                103,
+                0,
+                0,
+                False,
+            )
+    assert (reference[5]["p1_hp"], reference[5]["power_gauge"]) == (69, 9)
+    assert (reference[21]["power_gauge"], reference[22]["power_gauge"]) == (88, 0)
+    for i in (5, 22):
+        with closing(VisionEnv([pool[i]], task="round")) as env:
+            _, start = env.reset(seed=97)
+            assert start["opening"] == pool[i].name
+            assert env.game.difficulty == 8 and not env.game.route_from_start
+            assert env.game.obs.p1 == reference[i]["p1_hp"]
+            assert env.game.obs.opponent_id == reference[i]["opponent"]
+            while True:
+                _, _, ended, cut, row = env.step(0)
+                if ended or cut:
+                    break
+            assert ended and not cut and row["winner"] == "p2"
+            assert row["practice"] and "route_clear" not in row

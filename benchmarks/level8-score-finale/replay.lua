@@ -2,6 +2,9 @@ local machine = manager.machine
 local memory = machine.devices[":maincpu"].spaces.program
 local folder = os.getenv("KOF_REPLAY") .. "/"
 local masks, rounds, stop, score = {}, {}, nil, nil
+local opponents = {}
+local bout_directory = os.getenv("KOF_BOUT_DIRECTORY")
+local saved_bout = 1
 for line in io.lines(folder .. "inputs.csv") do
     local frame, mask = line:match("^(%d+),(%d+)$")
     if frame then masks[tonumber(frame)] = tonumber(mask) end
@@ -9,6 +12,7 @@ end
 for line in io.lines(folder .. "checks.csv") do
     local f, op, hp, enemy, points = line:match("^(%d+),(%d+),(%d+),(%d+),(%d+)$")
     if f then
+        opponents[#opponents + 1] = tonumber(op)
         rounds[tonumber(f)] = {tonumber(op), tonumber(hp), tonumber(enemy), tonumber(points)}
     end
     local last, total = line:match("^TOTAL,(%d+),(%d+)$")
@@ -46,6 +50,15 @@ subscription = emu.add_machine_frame_notifier(function()
     elseif checkpoint and frame == checkpoint + 8 then
         close("PASS stage 19 opening")
         return
+    end
+    if bout_directory and won + 1 > saved_bout and opponents[won+1] then
+        local phase = memory:read_u8(0x10a83e)
+        if (phase == 0 or phase == 0x20) and memory:read_u8(0x10b092) > 0
+            and memory:read_u8(0x108371) == opponents[won+1]
+            and memory:read_u8(0x10a83a) == 0x60 and memory:read_u8(0x108439) == 103 then
+            saved_bout = won + 1
+            machine:save(string.format("%s/bout-%02d.sta", bout_directory, saved_bout))
+        end
     end
     local expected = rounds[frame]
     if expected then
