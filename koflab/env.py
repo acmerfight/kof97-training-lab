@@ -1,5 +1,6 @@
 from collections import deque
 from contextlib import ExitStack
+from copy import deepcopy
 from typing import ClassVar
 from uuid import uuid4
 
@@ -8,6 +9,7 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image
 
+from .prefetch import OpeningPrefetch
 from .route import OROCHI, ROUTE_FRAME_LIMIT, RouteProgress
 from .runtime import session
 
@@ -72,6 +74,7 @@ class KofEnv(gym.Env):
         render_mode=None,
         task="round",
         review_dir=None,
+        prefetch_openings=False,
     ):
         super().__init__()
         if task not in {"round", "route"}:
@@ -95,22 +98,38 @@ class KofEnv(gym.Env):
         self.action_space = spaces.Discrete(len(MASKS))
         self.observation_space = spaces.Box(-1.0, 1.0, shape=(54 * HISTORY,), dtype=np.float32)
         self.history = deque(maxlen=HISTORY)
+        self.prefetch_openings = prefetch_openings
+        self.prefetch = None
         self.stack = ExitStack()
         self.game = None
 
+    def _select_opening(self, rng, remaining):
+        if self.practice:
+            if not remaining:
+                remaining.extend(rng.permutation(len(self.pool)).tolist())
+            return self.pool[remaining.pop()]
+        return self.pool[rng.integers(len(self.pool))]
+
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        self.close()
-        if self.practice:
-            if seed is not None or not self.remaining_bouts:
-                self.remaining_bouts = self.np_random.permutation(len(self.pool)).tolist()
-            self.opening = self.pool[self.remaining_bouts.pop()]
-        else:
-            self.opening = self.pool[self.np_random.integers(len(self.pool))]
+        self._close_current()
+        if seed is not None:
+            self.remaining_bouts.clear()
+        self.opening = self._select_opening(self.np_random, self.remaining_bouts)
         options = {"route": True} if self.task == "route" else {}
         if self.visual:
             options.update(route=True, visual=True)
-        self.game = self.stack.enter_context(self.factory(self.opening, **options))
+        if self.prefetch_openings:
+            if self.prefetch is None:
+                self.prefetch = OpeningPrefetch()
+            self.stack, self.game = self.prefetch.take(
+                self.opening, lambda: self.factory(self.opening, **options)
+            )
+            # Predict a start without consuming a draw from the live episode RNG.
+            next_start = self._select_opening(deepcopy(self.np_random), self.remaining_bouts.copy())
+            self.prefetch.stage(next_start, self.factory(next_start, **options))
+        else:
+            self.game = self.stack.enter_context(self.factory(self.opening, **options))
         self.game.capture_transition = self.review_dir is not None
         self.decisions = 0
         self.route = RouteProgress(self.game.obs) if self.task == "route" else None
@@ -247,6 +266,14 @@ class KofEnv(gym.Env):
         return bgrx[:, :, 2::-1].copy()
 
     def close(self):
+        try:
+            self._close_current()
+        finally:
+            if self.prefetch is not None:
+                prefetch, self.prefetch = self.prefetch, None
+                prefetch.close()
+
+    def _close_current(self):
         self.stack.close()
         self.history.clear()
         self.game = None

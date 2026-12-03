@@ -404,6 +404,11 @@ def main():
         action="store_true",
         help="Use scaled damage and a bout win/loss bonus in visual training",
     )
+    parser.add_argument(
+        "--prefetch-openings",
+        action="store_true",
+        help="Stage the next fresh emulator during training",
+    )
     parser.add_argument("--vision-profile", choices=tuple(FRAME_SHAPES))
     parser.add_argument("--task", choices=("round", "route"), default="route")
     parser.add_argument(
@@ -539,6 +544,7 @@ def train_ppo(args, batch, journal, model):
             return TimedMonitor(
                 env_class(
                     pool,
+                    prefetch_openings=args.prefetch_openings,
                     task=task,
                     review_dir=args.out / "reviews" / f"worker-{i}",
                     factory=partial(session, stderr_path=args.out / f"worker-{i}.mame.log"),

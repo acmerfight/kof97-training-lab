@@ -347,3 +347,67 @@ def test_practice_cycles_starts_and_excludes_route_credit():
         assert set(seen[:4]) == set(seen[4:]) == {o.name for o in pool}
     finally:
         env.close()
+
+
+@pytest.mark.parametrize("split", ["train", "practice"])
+def test_prefetch_preserves_seed_order_rewards_and_closes_games(split):
+    from dataclasses import replace
+
+    pool = [replace(OPENING, name=f"start-{i}", split=split) for i in range(4)]
+    live = set()
+
+    @contextmanager
+    def tracked(opening):
+        game = TinyRound()
+        game.difficulty = 8
+        live.add(game)
+        try:
+            yield game
+        finally:
+            live.remove(game)
+
+    def play(prefetch):
+        env = KofEnv(pool, factory=tracked, prefetch_openings=prefetch)
+        trace = []
+        try:
+            for seed in (197, None, None, 23, None, None, None, None):
+                obs, start = env.reset(seed=seed)
+                trace.append((start["opening"], obs.tobytes()))
+                obs, reward, terminated, truncated, info = env.step(tuple(ACTIONS).index("C"))
+                trace.append((obs.tobytes(), reward, terminated, truncated, info["winner"]))
+        finally:
+            env.close()
+        assert not live
+        return trace
+
+    assert play(True) == play(False)
+
+
+def test_prefetch_failure_closes_sessions_and_can_reset_again():
+    from threading import Event
+
+    failed = Event()
+    active = set()
+
+    @contextmanager
+    def factory(opening):
+        game = TinyRound()
+        active.add(game)
+        try:
+            if len(active) == 2 and not failed.is_set():
+                failed.set()
+                raise RuntimeError("emulator did not load")
+            yield game
+        finally:
+            active.remove(game)
+
+    env = KofEnv([OPENING], factory=factory, prefetch_openings=True)
+    try:
+        env.reset(seed=2)
+        assert failed.wait(timeout=5)
+        with pytest.raises(RuntimeError, match="emulator did not load"):
+            env.reset()
+        env.reset(seed=2)
+    finally:
+        env.close()
+    assert not active

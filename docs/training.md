@@ -33,15 +33,15 @@ PYTHONPATH=. uv run --locked python benchmarks/vision-head-1024/probe.py runs/io
 
 ### 在 64 GiB M5 Max 上使用 GPU
 
-本机实测最快的一组是 **64 个模拟器、23 个单对手练习环境、4 个 Torch 线程、每环境每批 12 步**。其余 41 个环境从首战打整局。MAME 使用 CPU，训练器用 `--device mps` 在 Apple GPU 上选招及更新权重。每批 768 个训练决策，下面的预算正好是 65 批，每 13 批保存和验证一次。[并行度对照、内存与逐次计时](../benchmarks/m5max-mps/README.md)
+本机推荐 **48 个活跃模拟器（31 个整局、17 个单对手练习）、8 个 Torch CPU 线程、每环境每批 16 步**。MAME 在 CPU 执行，MPS 使用 Apple GPU 选招和更新权重。开启开局预加载后，每个活跃环境最多另有一个待用 MAME。三个训练种子复测的持续吞吐中位数为 328.6 决策/秒。每批 768 个决策，下列预算为 65 批，每 13 批保存并验证。[持续测速、开局等价验证与内存边界](../benchmarks/m5max-limit/README.md)
 
 ```bash
-uv run --locked python -m koflab.train --device mps --bout-outcome-reward \
-  --workers 64 --practice-workers 23 --rollout 12 --torch-threads 4 \
-  --steps 49920 --checkpoint-every 9984 --seed 197 --out runs/iori-m5max-gpu-197
+uv run --locked python -m koflab.train --device mps --prefetch-openings --bout-outcome-reward \
+  --workers 48 --practice-workers 17 --rollout 16 --torch-threads 8 \
+  --steps 49920 --checkpoint-every 9984 --seed 197 --out runs/iori-m5max-prefetch-197
 ```
 
-续训时同样传 `--device mps`，并行数和采样长度由检查点继承。运行目录的 `run.json` 记录实际 PPO 设备。TensorBoard 和 `progress.csv` 的 `system/mps_driver_mib`、`system/mps_tensor_mib` 分别记录 Metal 驱动与活跃张量的内存读数。
+续训时同样传 `--device mps --prefetch-openings --torch-threads 8`，并行数和采样长度由检查点继承。`run.json` 记录实际 PPO 设备。`progress.csv` 及 TensorBoard 的 `system/mps_driver_mib`、`system/mps_tensor_mib` 分别记录 Metal 驱动与活跃张量内存。[此前按需重开的 CPU / GPU 对照](../benchmarks/m5max-mps/README.md)
 
 ## 开局划分与正式实验
 

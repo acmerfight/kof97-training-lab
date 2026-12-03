@@ -36,7 +36,7 @@ uv run --locked python -m koflab.doctor
 
 正式方案在最高难度 **LEVEL 8** 使用 8 个训练、4 个验证、4 个保留测试开局。另从一条已验证路线生成 23 个单对手练习开场。每支新队伍及大蛇都从满血、空槽开始，同一队内的后两人可能遇到残血或已有气量的八神。通关评估一律从首战连续打到结局。[首战验收](benchmarks/rl-openings-level8/results.json) · [单场读数与混合训练对照](benchmarks/mixed-level8/README.md)
 
-先在验证集选模型，冻结方案后再评估保留集。历史难度 4 的 M5 Max 短跑中，8 个环境、每环境每批 64 步、4 个 Torch 线程测得 106.5 决策/秒，进程树 RSS 约 6.4 GiB。[正式实验命令](docs/training.md#开局划分与正式实验) · [吞吐实测与比较条件](benchmarks/README.md#本机吞吐怎么测)
+先在验证集选模型，冻结方案后再评估保留集。M5 Max 的难度 8 训练支持 Metal GPU 和后台预加载开局。选并行数时同时查看预热后持续吞吐、含独立验证的总耗时和系统内存压力。[正式实验命令](docs/training.md#开局划分与正式实验) · [M5 Max 持续吞吐实测](benchmarks/m5max-limit/README.md)
 
 ### 查看训练进度和诊断失败
 
@@ -63,6 +63,6 @@ uv run --locked pytest -q -m 'not arcade'
 uv run --locked pytest -q -m arcade
 ```
 
-套件共 54 项测试，其中 19 项使用真实 ROM 启动 MAME。难度 8 回归覆盖开局画面、实际难度读数及误载难度 4 存档的报错。高分路线另有整局验收，校验 23 场统计、573,100 总分和大蛇战 11 连。
+套件共 63 项测试，其中 19 项使用真实 ROM 启动 MAME。难度 8 回归覆盖开局画面、实际难度读数及误载难度 4 存档的报错。高分路线另有整局验收，校验 23 场统计、573,100 总分和大蛇战 11 连。
 
 GitHub Actions 在 Linux 上运行上面前三项。本机实机测试还覆盖自然晋级、大蛇 KO 与超时胜利、片尾字幕。[CI 定义](.github/workflows/ci.yml) · [实机验收断言](tests/test_arcade.py)
