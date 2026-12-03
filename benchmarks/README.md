@@ -15,6 +15,7 @@
 
 | 要复核什么 | 实验条件与结果 | 原始记录 |
 |---|---|---|
+| M5 Max 的 CPU 与 Apple GPU | 难度 8 混合采样，比较 24 至 64 个环境。64 环境使用 MPS 时训练吞吐为 217.2 决策/秒。 | [配置、独立验证与内存实测](m5max-mps/README.md) |
 | 视觉选招网络 | 197 号旧模型的出招集中现象，以及 1,024 特征新版短跑存档的 252 对换图结果。 | [逐层验证、数据与复现命令](vision-head-1024/README.md) |
 | 难度 8 混合训练 | 实测 9 场队战或单挑的起点及队内变化。23 个对手练习开场，整局与混合组各 3 个种子、各 12 局验证，均未通关。 | [转场读数、方法和逐局结果](mixed-level8/README.md) |
 | 最高难度 RL 开局验收 | LEVEL 8，8 个训练、4 个验证、4 个保留测试开局。16 份中立输入轨迹经独立冷启动复现。64 步 PPO 接口短跑后，默认评估入口实际加载 4 个难度 8 验证开局。 | [实机记录](rl-openings-level8/results.json) · [冷启动配方](../configs/cold-boots-level8.json) |
@@ -38,7 +39,7 @@
 | 8 | 4 | 64 | 106.5 | 23,842 | 6.4 |
 | 16 | 2 | 32 | 132.2 | 19,943 | 12.6 |
 
-本机首次正式实验建议从 **8 个环境、每环境 64 步、4 个 Torch 线程**开始。16 个环境在这次短跑的决策吞吐最高，但每段轨迹只有 32 步，2,048 次决策内未结束一局。8 环境每段轨迹更长，实测占用约一半。选择模型与超参数时，以相同预算多种子验证通关率、击败人数、逐对手覆盖，并报告游戏帧和耗时。这里的吞吐测试只能用于选运行配置。[实测数据与复测命令](training-tools-2026-12-02/README.md) · [SB3 训练与独立评估建议](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) · [多种子 RL 评估研究](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)
+这项难度 4 的 CPU 实验当时推荐 **8 个环境、每环境 64 步、4 个 Torch 线程**。难度 8 视觉模型的本机 GPU 配置见上表。16 个环境在这次短跑的决策吞吐最高，但每段轨迹只有 32 步，2,048 次决策内未结束一局。8 环境每段轨迹更长，实测占用约一半。选择模型与超参数时，以相同预算多种子验证通关率、击败人数、逐对手覆盖，并报告游戏帧和耗时。这里的吞吐测试只能用于选运行配置。[实测数据与复测命令](training-tools-2026-12-02/README.md) · [SB3 训练与独立评估建议](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) · [多种子 RL 评估研究](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)
 
 ## 早期视觉模型与复现
 

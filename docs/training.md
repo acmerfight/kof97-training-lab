@@ -31,6 +31,18 @@ uv run --locked python -m koflab.evaluate --split practice --seed 197 --model ru
 PYTHONPATH=. uv run --locked python benchmarks/vision-head-1024/probe.py runs/iori-fresh/best.zip
 ```
 
+### 在 64 GiB M5 Max 上使用 GPU
+
+本机实测最快的一组是 **64 个模拟器、23 个单对手练习环境、4 个 Torch 线程、每环境每批 12 步**。其余 41 个环境从首战打整局。MAME 使用 CPU，训练器用 `--device mps` 在 Apple GPU 上选招及更新权重。每批 768 个训练决策，下面的预算正好是 65 批，每 13 批保存和验证一次。[并行度对照、内存与逐次计时](../benchmarks/m5max-mps/README.md)
+
+```bash
+uv run --locked python -m koflab.train --device mps --bout-outcome-reward \
+  --workers 64 --practice-workers 23 --rollout 12 --torch-threads 4 \
+  --steps 49920 --checkpoint-every 9984 --seed 197 --out runs/iori-m5max-gpu-197
+```
+
+续训时同样传 `--device mps`，并行数和采样长度由检查点继承。运行目录的 `run.json` 记录实际 PPO 设备。TensorBoard 和 `progress.csv` 的 `system/mps_driver_mib`、`system/mps_tensor_mib` 分别记录 Metal 驱动与活跃张量的内存读数。
+
 ## 开局划分与正式实验
 
 `prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。服务菜单设为 LEVEL 8，保存机台设置并重新开机后才投币。16 个难度 8 的首战分为 8 个训练、4 个验证、4 个测试开局。训练集挑选了 8 个不同的首战对手，验证和保留测试沿用预先指定的时序。16 个开局的参考画面摘要在独立冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](../configs/cold-boots-level8.json)

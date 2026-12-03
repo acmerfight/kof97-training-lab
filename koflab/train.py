@@ -221,6 +221,9 @@ class TrainingMonitor(BaseCallback):
     def _on_rollout_end(self):
         seconds = monotonic() - self.rollout_started
         metrics = host_metrics(self.directory)
+        if self.model.device.type == "mps":
+            metrics["system/mps_tensor_mib"] = torch.mps.current_allocated_memory() / 2**20
+            metrics["system/mps_driver_mib"] = torch.mps.driver_allocated_memory() / 2**20
         metrics.update(
             {
                 "perf/rollout_seconds": seconds,
@@ -435,6 +438,12 @@ def main():
     )
     parser.add_argument("--checkpoint-every", type=int, default=8192)
     parser.add_argument("--seed", type=int, default=97)
+    parser.add_argument(
+        "--device",
+        choices=("cpu", "mps"),
+        default="cpu",
+        help="Device for PPO inference and updates",
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.manifest = args.manifest or FORMAL_MANIFEST
@@ -442,7 +451,9 @@ def main():
         parser.error(
             f"Missing {args.manifest}. Prepare the formal splits with python -m koflab.prepare_openings"
         )
-    model = PPO.load(args.resume, device="cpu") if args.resume else None
+    if args.device == "mps" and not torch.backends.mps.is_available():
+        parser.error("--device mps requires an available Apple Metal backend")
+    model = PPO.load(args.resume, device=args.device) if args.resume else None
     previous = getattr(model, "koflab_contract", {})
     args.bout_outcome_reward = args.bout_outcome_reward or previous.get(
         "bout_outcome_reward", False
@@ -613,7 +624,7 @@ def train_ppo(args, batch, journal, model):
             model = PPO(
                 "MultiInputPolicy" if visual else "MlpPolicy",
                 env,
-                device="cpu",
+                device=args.device,
                 seed=args.seed,
                 n_steps=args.rollout or 256,
                 batch_size=batch,
@@ -646,6 +657,7 @@ def train_ppo(args, batch, journal, model):
         }
         meta["ppo"]["clip_range"] = float(model.clip_range(1.0))
         meta["ppo"]["policy"] = type(model.policy).__name__
+        meta["ppo"]["device"] = str(model.device)
         meta["ppo"]["net_arch"] = model.policy.net_arch
         if visual:
             image_encoder = model.policy.features_extractor.extractors["frames"]
