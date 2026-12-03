@@ -244,3 +244,17 @@ class VisionEnv(KofEnv):
             info["meter_blocks"] = self.meter_blocks
             info["commands_executed"] = dict(self.command_counts)
         return obs, reward, terminated, truncated, info
+
+
+class BoutOutcomeVisionEnv(VisionEnv):
+    """Training reward with scaled damage and a signed bonus per decided bout."""
+
+    def _fight_action(self, action):
+        obs, hp_delta, verdict, truncated = super()._fight_action(action)
+        reward = hp_delta / 103.0
+        if verdict is not None:
+            if verdict.winner == "p1":
+                reward += 1.0
+            elif verdict.winner == "p2" or verdict.reason == "double_ko":
+                reward -= 1.0
+        return obs, reward, verdict, truncated

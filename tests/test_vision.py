@@ -11,6 +11,7 @@ from koflab.vision import (
     DEFAULT_PROFILE,
     GRAY_PROFILE,
     LEGACY_PROFILE,
+    BoutOutcomeVisionEnv,
     VisionEnv,
     available,
     resolve_profile,
@@ -157,3 +158,21 @@ def test_queued_joystick_stops_inside_motion_on_native_frame_budget():
             total += r
         assert (done, cap, info["frames"], reward) == (False, True, 7, total)
         assert env.game.steps == 1 and env.game.obs.pixels == obs.pixels
+
+
+@pytest.mark.parametrize(
+    ("verdict", "bonus"),
+    [
+        (None, 0),
+        (SimpleNamespace(winner="p1", reason="ko"), 1),
+        (SimpleNamespace(winner="p2", reason="time_over"), -1),
+        (SimpleNamespace(winner=None, reason="double_ko"), -1),
+        (SimpleNamespace(winner=None, reason="time_draw"), 0),
+    ],
+)
+def test_bout_reward_scales_damage_and_scores_verdict(monkeypatch, verdict, bonus):
+    env = BoutOutcomeVisionEnv(["fixture"])
+    monkeypatch.setattr(
+        VisionEnv, "_fight_action", lambda self, action: ("obs", -12, verdict, False)
+    )
+    assert env._fight_action(0) == ("obs", -12 / 103 + bonus, verdict, False)

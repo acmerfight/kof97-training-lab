@@ -2,6 +2,35 @@
 
 所有命令在项目根目录运行。新机器先完成[环境准备与实机自检](../README.md#在-apple-silicon-mac-上开始)。下文的训练命令供启动实验时使用，每次选用新的运行目录。输入选择、已有模型表现和正式验收目标见[视觉强化学习研究方案](../research/visual-rl/README.md)。
 
+## 从零训练八神
+
+新机器先按[安装与实机自检](../README.md#在-apple-silicon-mac-上开始)准备 ROM、模拟器和本机开局。确认生成了 `local/openings-level8.toml` 与 `local/bouts-level8.toml` 后，在仓库根目录运行以下命令。使用新的输出目录，PPO 会随机初始化权重；197 是随机种子。示例给 5 万决策步的初次预算，可按需要调整 `--steps`。
+
+```bash
+uv run --locked python -m koflab.train --bout-outcome-reward \
+  --seed 197 --workers 4 --practice-workers 2 --rollout 32 --torch-threads 2 \
+  --steps 50000 --checkpoint-every 10000 --out runs/iori-fresh
+```
+
+- **目标和对手。** LEVEL 8，ADVANCED 普通八神。两个后台模拟器各从 8 个训练首战中随机抽取开局，胜利后自然晋级；另外两个模拟器打乱顺序，轮练 23 个单场开局。四个模拟器共同更新一个模型，让八神既能遇见后期对手，也练习连续作战。
+- **观察和探索。** 每次选招，把三个时刻的画面信息合成一张 84×84 图，提取 1,024 个特征，拼上自己的 3 个气量数值，再给 66 个操作打分。PPO 熵系数 0.01 鼓励训练时尝试不同操作。
+- **奖励。** 上述命令每次操作给 `(对手掉血 − 自己掉血) / 103`，分出单场胜负时，赢额外加 1，输或双 KO 额外减 1。转场回血跳过伤害结算。`--bout-outcome-reward` 只用于训练环境，续训会从新版检查点继承这个设置；省略该选项从零启动时沿用默认的原始伤害差奖励。
+- **考试和选模。** 每约 1 万步及训练结束时，在同样 4 个独立首战确定性评估。先看通关次数，再看各局击败人数和中位数。程序以通关率、平均击败人数依次选出 `best.zip`。训练按每批 128 步结算。
+
+训练开始后，在第二个终端每 5 分钟查看状态；`validation-*.csv` 里有每局实际击败人数（`defeated`）。TensorBoard 的 `practice/*` 显示各场训练胜率，`eval/*` 显示独立考试成绩。
+
+```bash
+uv run --locked python -m koflab.status runs/iori-fresh --watch --interval 300
+```
+
+需要实时曲线时另开终端运行 `uv run --locked tensorboard --logdir runs/iori-fresh --host 127.0.0.1`。已生成 `best.zip` 后，可分别复查从头打的成绩、固定对手胜负和换画面时出招是否变化。每次评估使用新的输出目录。
+
+```bash
+uv run --locked python -m koflab.evaluate --split validation --seed 197 --model runs/iori-fresh/best.zip --out runs/iori-eval-route
+uv run --locked python -m koflab.evaluate --split practice --seed 197 --model runs/iori-fresh/best.zip --out runs/iori-eval-practice
+PYTHONPATH=. uv run --locked python benchmarks/vision-head-1024/probe.py runs/iori-fresh/best.zip
+```
+
 ## 开局划分与正式实验
 
 `prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。服务菜单设为 LEVEL 8，保存机台设置并重新开机后才投币。16 个难度 8 的首战分为 8 个训练、4 个验证、4 个测试开局。训练集挑选了 8 个不同的首战对手，验证和保留测试沿用预先指定的时序。16 个开局的参考画面摘要在独立冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](../configs/cold-boots-level8.json)

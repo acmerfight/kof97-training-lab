@@ -32,7 +32,15 @@ from .runtime import (
     sha256,
 )
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
-from .vision import COMMANDS, FRAME_SHAPES, LEGACY_PROFILE, VisionEnv, action_spec, resolve_profile
+from .vision import (
+    COMMANDS,
+    FRAME_SHAPES,
+    LEGACY_PROFILE,
+    BoutOutcomeVisionEnv,
+    VisionEnv,
+    action_spec,
+    resolve_profile,
+)
 
 EPISODE_FIELDS = (
     "opening",
@@ -388,6 +396,11 @@ def main():
         "--steps", type=int, default=32768, help="Target policy decisions across workers"
     )
     parser.add_argument("--interface", choices=("vision", "state"), default="vision")
+    parser.add_argument(
+        "--bout-outcome-reward",
+        action="store_true",
+        help="Use scaled damage and a bout win/loss bonus in visual training",
+    )
     parser.add_argument("--vision-profile", choices=tuple(FRAME_SHAPES))
     parser.add_argument("--task", choices=("round", "route"), default="route")
     parser.add_argument(
@@ -431,6 +444,11 @@ def main():
         )
     model = PPO.load(args.resume, device="cpu") if args.resume else None
     previous = getattr(model, "koflab_contract", {})
+    args.bout_outcome_reward = args.bout_outcome_reward or previous.get(
+        "bout_outcome_reward", False
+    )
+    if args.bout_outcome_reward and args.interface != "vision":
+        parser.error("--bout-outcome-reward requires the vision interface")
     mixed = (
         args.manifest.resolve() == FORMAL_MANIFEST
         and args.task == "route"
@@ -494,7 +512,8 @@ def train_ppo(args, batch, journal, model):
     atomic_json(args.out / "run.json", meta)
 
     visual = args.interface == "vision"
-    env_class = partial(VisionEnv, profile=args.vision_profile) if visual else KofEnv
+    visual_env = BoutOutcomeVisionEnv if args.bout_outcome_reward else VisionEnv
+    env_class = partial(visual_env, profile=args.vision_profile) if visual else KofEnv
 
     def worker(i):
         def create():
@@ -561,6 +580,8 @@ def train_ppo(args, batch, journal, model):
                 practice_workers=args.practice_workers,
                 practice_manifest=meta["practice_manifest_sha256"],
             )
+        if args.bout_outcome_reward:
+            contract["bout_outcome_reward"] = True
         if visual:
             contract["vision_profile"] = args.vision_profile
         if args.resume:
@@ -569,7 +590,7 @@ def train_ppo(args, batch, journal, model):
                 previous.setdefault("vision_profile", LEGACY_PROFILE)
             if previous != contract:
                 raise ValueError(
-                    "Resume requires the original checkpoint training contract (task, actions, split, workers and seed)"
+                    "Resume requires the original checkpoint training contract (task, actions, split, workers, reward and seed)"
                 )
             model.set_env(env, force_reset=True)
             if args.learning_rate is not None:
