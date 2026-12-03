@@ -18,7 +18,7 @@
 
 ## 复现短跑和画面测试
 
-在仓库根目录完成[模拟器与难度 8 开局准备](../../docs/training.md)，使用两个新的输出目录运行：
+本页的历史短跑使用提交 `8b1b81e`，当时 PPO 熵系数为 0。复核历史结果时请使用该提交。要验证当前版本，请在仓库根目录完成[模拟器与难度 8 开局准备](../../docs/training.md)，使用两个新的输出目录运行：
 
 ```bash
 uv run --locked python -m koflab.train --smoke --rollout 8 --steps 8 --seed 197 --out runs/head-1024-check

@@ -597,6 +597,7 @@ def train_ppo(args, batch, journal, model):
                 n_steps=args.rollout or 256,
                 batch_size=batch,
                 learning_rate=args.learning_rate or 3e-4,
+                ent_coef=0.01 if visual else 0.0,
                 policy_kwargs={
                     "features_extractor_kwargs": {"cnn_output_dim": 1024},
                     "activation_fn": RmsBoundedTanh,
