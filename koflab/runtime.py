@@ -19,7 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "2f4724691ede9d2f52eb45a2ac47459e65d0f28a"
 DEFAULT_MANIFEST = ROOT / "configs/openings.toml"
-FORMAL_MANIFEST = ROOT / "local/openings.toml"
+FORMAL_LEVEL = 8
+FORMAL_MANIFEST = ROOT / "local/openings-level8.toml"
+LEGACY_FORMAL_MANIFEST = ROOT / "local/openings.toml"
 STATE_DIR = Path.home() / "Library/Application Support/KOF97-MAME/sta/kof97"
 
 
@@ -35,14 +37,24 @@ class Opening:
     split: str
     file: str
     sha256: str
+    difficulty: int | None = None
 
     def path(self):
         return Path(os.getenv("KOF97_STATES", STATE_DIR)) / self.file
 
 
+def manifest_splits(manifest):
+    with Path(manifest).open("rb") as stream:
+        return {entry["split"] for entry in tomllib.load(stream)["opening"]}
+
+
 def openings(manifest, split):
     with Path(manifest).open("rb") as stream:
-        entries = [Opening(**item) for item in tomllib.load(stream)["opening"]]
+        data = tomllib.load(stream)
+    difficulty = data.get("difficulty")
+    if Path(manifest).resolve() == FORMAL_MANIFEST and difficulty != FORMAL_LEVEL:
+        raise ValueError(f"Formal RL requires a Level {FORMAL_LEVEL} manifest: {manifest}")
+    entries = [Opening(**item, difficulty=difficulty) for item in data["opening"]]
     if len({o.name for o in entries}) != len(entries):
         raise ValueError("Duplicate opening names")
     seen = {}
@@ -157,7 +169,9 @@ def mame_command(opening, script, *, save_nvram=False):
 def session(opening, *, stderr_path=None, route=False, visual=False, frame_lags=()):
     module = bridge()
     # Cold-boot single-player starts use the referee that covers both battle phases.
-    route = route or opening.split in {"train", "validation", "test"}
+    route = (
+        route or opening.difficulty is not None or opening.split in {"train", "validation", "test"}
+    )
     with ExitStack() as stack:
         working = stack.enter_context(tempfile.TemporaryDirectory(prefix="koflab-"))
         stderr = None
@@ -194,6 +208,10 @@ def session(opening, *, stderr_path=None, route=False, visual=False, frame_lags=
             game = module.Round(start)
         try:
             game.reset()
+            if opening.difficulty is not None and game.difficulty != opening.difficulty:
+                raise ValueError(
+                    f"{opening.name}: expected Level {opening.difficulty}, got {game.difficulty}"
+                )
             yield game
         except Exception:
             if stderr is not None:

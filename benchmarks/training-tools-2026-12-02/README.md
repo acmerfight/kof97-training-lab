@@ -1,6 +1,6 @@
 # 训练工具验收
 
-本次使用难度 4、普通八神单人连续街机模式。吞吐试验均用固定回归存档与种子 97。独立评估只读取验证集。机器配置、锁文件摘要、各次计时、模型自检和四个验证开局的结果均在[实测记录](results.json)。
+本次使用难度 4、普通八神单人连续街机模式。吞吐试验均用固定回归存档与种子 97。独立评估只读取难度 4 验证集。新工作目录先用 `uv run --locked python -m koflab.prepare_openings --level 4` 生成历史划分。机器配置、锁文件摘要、各次计时、模型自检和四个验证开局的结果均在[实测记录](results.json)。
 
 ## 复测
 
@@ -8,7 +8,7 @@
 
 ```bash
 PYTHONPATH=. uv run --locked python benchmarks/training-tools-2026-12-02/trace.py
-uv run --locked python -m koflab.train --smoke --workers 2 --rollout 128 --steps 768 --seed 97 --out runs/audit-equivalence
+uv run --locked python -m koflab.train --manifest configs/openings.toml --smoke --workers 2 --rollout 128 --steps 768 --seed 97 --out runs/audit-equivalence
 ```
 
 从两个 PPO 检查点加载策略，按参数名称比较所有张量。记录中的权重摘要用排好序的参数名称和对应张量的连续原始字节计算。两个版本固定用一个 Torch 线程。768 步短跑各测一次，计时采用 `status.json` 的 `elapsed_s`，起点为运行目录建立，包含环境建立、首次重置、PPO 和最终保存。单进程固定回放则只计预热后的决策循环。
@@ -16,8 +16,8 @@ uv run --locked python -m koflab.train --smoke --workers 2 --rollout 128 --steps
 并行度比较每次共 2,048 步，固定每批 512 个决策、minibatch 64、每批更新 10 轮。每个配置运行一次。把下例的进程数、每进程步数、Torch 线程数替换为实测记录中的对应行，并使用新的输出目录。
 
 ```bash
-uv run --locked python -m koflab.train --smoke --workers 8 --rollout 64 --torch-threads 4 --steps 2048 --seed 97 --out runs/audit-8x64
-uv run --locked python -m koflab.evaluate --split validation --model runs/audit-8x64/ppo-2048.zip --out runs/audit-validation
+uv run --locked python -m koflab.train --manifest configs/openings.toml --smoke --workers 8 --rollout 64 --torch-threads 4 --steps 2048 --seed 97 --out runs/audit-8x64
+uv run --locked python -m koflab.evaluate --manifest local/openings.toml --split validation --model runs/audit-8x64/ppo-2048.zip --out runs/audit-validation
 uv run --locked python -m koflab.status runs/audit-validation
 ```
 

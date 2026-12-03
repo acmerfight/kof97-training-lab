@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from koflab.runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, session
+from koflab.runtime import DEFAULT_MANIFEST, ROOT, openings, session
 from koflab.vision import (
     COMMANDS,
     DEFAULT_PROFILE,
@@ -99,8 +99,11 @@ def test_pre_profile_checkpoint_inherits_legacy_observation():
 
 
 @pytest.mark.arcade
-def test_production_input_matches_independent_dark_flame_capture():
-    opening = next(o for o in openings(FORMAL_MANIFEST, "validation") if o.name == "boot-v1-003")
+def test_production_input_matches_independent_dark_flame_capture(tmp_path, monkeypatch):
+    from koflab.prepare_openings import capture
+
+    monkeypatch.setenv("KOF97_STATES", str(tmp_path))
+    opening, _, _ = capture(("validation", 3), level=4)
     with closing(VisionEnv([opening], frame_limit=40)) as env:
         env.reset()
         env.step(lookup("right_yamibarai_A"))

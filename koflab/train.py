@@ -20,7 +20,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecChec
 
 from .env import ACTIONS, KofEnv
 from .evaluate import episode_csv, evaluate, summarize
-from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, openings, provenance, session, sha256
+from .runtime import FORMAL_MANIFEST, manifest_splits, openings, provenance, session, sha256
 from .telemetry import atomic_json, host_metrics, run_log, save_checkpoint
 from .vision import COMMANDS, FRAME_SHAPES, LEGACY_PROFILE, VisionEnv, action_spec, resolve_profile
 
@@ -332,7 +332,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument(
-        "--smoke", action="store_true", help="Exercise PPO on the regression opening"
+        "--smoke",
+        action="store_true",
+        help="Exercise PPO on one training opening (legacy manifests use their regression split)",
     )
     parser.add_argument(
         "--steps", type=int, default=32768, help="Target policy decisions across workers"
@@ -364,7 +366,7 @@ def main():
     parser.add_argument("--seed", type=int, default=97)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    args.manifest = args.manifest or (DEFAULT_MANIFEST if args.smoke else FORMAL_MANIFEST)
+    args.manifest = args.manifest or FORMAL_MANIFEST
     if not args.manifest.is_file():
         parser.error(
             f"Missing {args.manifest}. Prepare the formal splits with python -m koflab.prepare_openings"
@@ -385,7 +387,12 @@ def main():
 
 
 def train_ppo(args, batch, journal):
-    train = openings(args.manifest, "regression" if args.smoke else "train")
+    split = (
+        "regression" if args.smoke and "train" not in manifest_splits(args.manifest) else "train"
+    )
+    train = openings(args.manifest, split)
+    if args.smoke and split == "train":
+        train = train[:1]
     validation = [] if args.smoke else openings(args.manifest, "validation")
 
     torch.set_num_threads(args.torch_threads)

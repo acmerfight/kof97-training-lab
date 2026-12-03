@@ -28,6 +28,8 @@ def prepare(manifest=MANIFEST):
     with NamedTemporaryFile(mode="w", dir=manifest.parent, delete=False) as out:
         out.write("[[opening]]\n")
         for key, value in asdict(opening).items():
+            if value is None:
+                continue
             out.write(f"{key} = {json.dumps(value)}\n")
     Path(out.name).replace(manifest)
     return opening

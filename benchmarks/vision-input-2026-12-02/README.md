@@ -36,9 +36,9 @@
 下列命令用回归开局验证接口。正式训练的开局划分、选模和监控命令见[训练手册](../../docs/training.md)。
 
 ```bash
-uv run --locked python -m koflab.train --smoke --steps 64 --rollout 32 --workers 2 --out runs/motion-smoke
-uv run --locked python -m koflab.evaluate --model runs/motion-smoke/ppo-64.zip --out runs/motion-eval
-uv run --locked python -m koflab.train --smoke --vision-profile gray160-v1 --steps 64 --rollout 32 --workers 2 --out runs/gray-smoke
+uv run --locked python -m koflab.train --manifest configs/openings.toml --smoke --steps 64 --rollout 32 --workers 2 --out runs/motion-smoke
+uv run --locked python -m koflab.evaluate --manifest configs/openings.toml --model runs/motion-smoke/ppo-64.zip --out runs/motion-eval
+uv run --locked python -m koflab.train --manifest configs/openings.toml --smoke --vision-profile gray160-v1 --steps 64 --rollout 32 --workers 2 --out runs/gray-smoke
 ```
 
 检查点内的 `koflab_contract.vision_profile` 和运行目录的 `run.json` 标记视觉版本。旧版 112×84 检查点通过历史观测形状加载，带原有训练契约的检查点支持续训。已发布的 4,096 步模型早于训练契约，支持评估重放。实机回归测试用第 40 原生帧的独立暗拂采集样本逐像素核对默认输入。[参考输入](policy-input.png) · [回归测试](../../tests/test_vision.py)

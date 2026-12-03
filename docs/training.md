@@ -4,9 +4,9 @@
 
 ## 开局划分与正式实验
 
-`prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。16 个难度 4 的首战分为 8 个训练、4 个验证、4 个测试开局。固定时序在另一批冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](../configs/cold-boots.json)
+`prepare_openings` 在独立模拟器中从零投币，用 P1 摇杆选 ADVANCED 普通八神、京、真吾，并固定八神首发。分别改变投币和选人时机。服务菜单设为 LEVEL 8，保存机台设置并重新开机后才投币。16 个难度 8 的首战分为 8 个训练、4 个验证、4 个测试开局。训练集挑选了 8 个不同的首战对手，验证和保留测试沿用预先指定的时序。16 个开局的参考画面摘要在独立冷启动中逐一复现。每个开局保存本机存档 SHA-256，并核对两秒中立输入的 13 张原始画面摘要。来源、存档摘要和实测轨迹都检查重复。测试开局的验收只操作中立输入。ROM 和存档留在本机。[开局配方和参考摘要](../configs/cold-boots-level8.json)
 
-正式训练默认从 `local/openings.toml` 的训练集抽样。独立验证环境逐一运行全部验证开局。只有开局全部符合一命通关评估资格且均已裁决，才参与本次运行的 `best.zip` 选择。先比确认的通关率，同率再比平均击败人数。两个指标持平时保留最早的候选。预先固定种子、输入接口、动作表、难度和预算。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
+正式训练默认从 `local/openings-level8.toml` 的训练集抽样。独立验证环境逐一运行全部验证开局。只有开局全部符合一命通关评估资格且均已裁决，才参与本次运行的 `best.zip` 选择。先比确认的通关率，同率再比平均击败人数。两个指标持平时保留最早的候选。预先固定种子、输入接口、动作表、难度和预算。以下命令展示一次种子实验，`--steps` 是所有 worker 合计的决策步，按整批 PPO rollout 取整。
 
 ```bash
 uv run --locked python -m koflab.train --workers 8 --rollout 64 --torch-threads 4 --steps 32768 --seed 97 --out runs/formal-97
@@ -29,6 +29,8 @@ uv run --locked python -m koflab.evaluate --split test --model runs/formal-97/be
 逐个开局报告通关、击败数、首败对手和截断原因。通关率的分子是确认通关数，分母是合格尝试数。有未决合格局或分母为零时记为 `null`。同一确定性模型反复读取同一个开局只算一个结果。四个合格开局全部完成时，一局胜负就会使通关率改变 25 个百分点。报告各训练种子的成绩和离散程度，同时列出原生游戏帧、决策数和墙钟时间。实验设计参考 [SB3 的独立评估建议](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) 和 [Agarwal 等对少量训练样本下 RL 评估的研究](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)。
 
 ## 短训练与基线命令
+
+默认短训练（`--smoke`）只用难度 8 训练集的首份开局。模型独立评估默认使用难度 8 验证集。需要复查早期多开局实验时，用 `python -m koflab.prepare_openings --level 4` 重建历史划分，并显式指定 `--manifest local/openings.toml`。
 
 默认接口为 `--interface vision --task route --vision-profile motion84-v1`。可用 `--vision-profile gray160-v1` 复现灰度对照。模型评估自动识别检查点的接口和视觉配置。早期 112×84 视觉检查点沿用 `legacy112-v1`。
 
@@ -86,9 +88,9 @@ uv run --locked python -m koflab.train --workers 8 --torch-threads 4 --seed 97 -
 固定回归开局从普通八神对电脑不知火舞的第一场战斗开始，队伍、难度和开局状态由存档 SHA-256 固定。这份存档的游戏难度为 LEVEL 4。路线模式启动时核对八神的角色编号以及 BIOS 的 P1/P2 参赛状态，只向 P1 发送战斗方向和按钮。每次挑战只在开始加载一次存档。
 
 ```bash
-uv run --locked python -m koflab.evaluate --interface state --task route --policy script --out runs/route-script
-uv run --locked python -m koflab.train --interface state --task route --smoke --steps 4096 --seed 97 --out runs/route-ppo
-uv run --locked python -m koflab.evaluate --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
+uv run --locked python -m koflab.evaluate --manifest configs/openings.toml --interface state --task route --policy script --out runs/route-script
+uv run --locked python -m koflab.train --manifest configs/openings.toml --interface state --task route --smoke --steps 4096 --seed 97 --out runs/route-ppo
+uv run --locked python -m koflab.evaluate --manifest configs/openings.toml --task route --model runs/route-ppo/ppo-4096.zip --out runs/route-eval
 ```
 
 每次挑战的 `episodes.csv` 和训练的 `worker-*.monitor.csv` 记录难度、击败人数、最后对手、实际游戏帧、策略决策数和结束原因。`bouts_json` 按顺序记录每场对手编号、已核对的角色名字、起止帧、双方剩余体力和胜负。评估汇总按对手统计八神首败次数。多开局验证先比较一命通关率，相同时比较平均击败人数。单一回归存档只用于确定性复测和短训练。

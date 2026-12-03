@@ -15,7 +15,7 @@
 
 ## 八神的视觉策略
 
-默认策略读取运动增强的 84×84 游戏画面和八神自己的气量，通过 PPO 从 66 个方向与出招指令中选择动作。双方血量用于奖励和裁判。正式训练待启动。[模型、对照实验与评估方案](research/visual-rl/README.md)
+默认策略读取运动增强的 84×84 游戏画面和八神自己的气量，通过 PPO 从 66 个方向与出招指令中选择动作。双方血量用于奖励和裁判。正式训练使用最高难度 LEVEL 8，目前待启动。[模型、对照实验与评估方案](research/visual-rl/README.md)
 
 ## 在 Apple Silicon Mac 上开始
 
@@ -33,7 +33,9 @@ uv run --locked python -m koflab.doctor
 
 ## 评估、训练与监控
 
-正式方案在难度 4 使用 8 个训练、4 个验证、4 个保留测试开局。先在验证集选模型，冻结方案后再评估保留集。本机 M5 Max 短跑中，8 个环境、每环境每批 64 步、4 个 Torch 线程测得 106.5 决策/秒，进程树 RSS 约 6.4 GiB。[正式实验命令](docs/training.md#开局划分与正式实验) · [吞吐实测与比较条件](benchmarks/README.md#本机吞吐怎么测)
+正式方案在最高难度 **LEVEL 8** 使用 8 个训练、4 个验证、4 个保留测试开局。每次加载正式开局时读取机台实际难度，难度不符即报错。[难度 8 开局验收](benchmarks/rl-openings-level8/results.json)
+
+先在验证集选模型，冻结方案后再评估保留集。历史难度 4 的 M5 Max 短跑中，8 个环境、每环境每批 64 步、4 个 Torch 线程测得 106.5 决策/秒，进程树 RSS 约 6.4 GiB。[正式实验命令](docs/training.md#开局划分与正式实验) · [吞吐实测与比较条件](benchmarks/README.md#本机吞吐怎么测)
 
 ### 查看训练进度和诊断失败
 
@@ -45,7 +47,7 @@ uv run --locked python -m koflab.doctor
 |---|---|
 | 环境、游戏裁判与策略接口 | [Gymnasium 环境](koflab/env.py) · [连续转场与字幕判定](koflab/route.py) · [视觉输入与出招表](koflab/vision.py) |
 | 运行训练、评估或查看状态 | [训练入口](koflab/train.py) · [评估入口](koflab/evaluate.py) · [状态工具](koflab/status.py) |
-| 安装、开局与可重复运行 | [安装脚本](scripts/prepare.sh) · [锁定依赖](uv.lock) · [冷启动开局配方](configs/cold-boots.json) |
+| 安装、开局与可重复运行 | [安装脚本](scripts/prepare.sh) · [锁定依赖](uv.lock) · [冷启动开局配方](configs/cold-boots-level8.json) |
 | 研究成果与证据 | [模拟器搜索](research/emulator-search/README.md) · [视觉强化学习](research/visual-rl/README.md) · [原始实验索引](benchmarks/README.md) |
 | 复查游戏内存字段 | [逐帧采集与 SQLite 查询](docs/memory.md) |
 
@@ -60,6 +62,6 @@ uv run --locked pytest -q -m 'not arcade'
 uv run --locked pytest -q -m arcade
 ```
 
-2026-12-03 在 Apple Silicon 本机复核，Ruff 通过，pytest **49 项全部通过**，其中 **17 项**使用真实 ROM 启动 MAME。环境自检核验了 16 个难度 4 开局的独立轨迹。另从冷启动复现难度 8 高分路线，23 场统计、573,100 总分和大蛇战 11 连均通过校验。
+套件共 51 项测试，其中 18 项使用真实 ROM 启动 MAME。难度 8 回归覆盖开局画面、实际难度读数及误载难度 4 存档的报错。高分路线另有整局验收，校验 23 场统计、573,100 总分和大蛇战 11 连。
 
 GitHub Actions 在 Linux 上运行上面前三项。本机实机测试还覆盖自然晋级、大蛇 KO 与超时胜利、片尾字幕。[CI 定义](.github/workflows/ci.yml) · [实机验收断言](tests/test_arcade.py)

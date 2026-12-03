@@ -12,7 +12,16 @@ from statistics import mean
 from time import monotonic
 
 from .env import ACTIONS, SCRIPT, KofEnv
-from .runtime import DEFAULT_MANIFEST, FORMAL_MANIFEST, ROOT, openings, provenance, session, sha256
+from .runtime import (
+    DEFAULT_MANIFEST,
+    FORMAL_MANIFEST,
+    ROOT,
+    manifest_splits,
+    openings,
+    provenance,
+    session,
+    sha256,
+)
 from .telemetry import atomic_json, run_log
 from .vision import COMMANDS, FRAME_SHAPES, VisionEnv, action_spec, resolve_profile
 
@@ -260,7 +269,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument(
-        "--split", choices=("regression", "validation", "test", "train"), default="regression"
+        "--split",
+        choices=("regression", "validation", "test", "train"),
+        help="Defaults to validation, or regression for ending replays or regression-only manifests",
     )
     parser.add_argument(
         "--interface",
@@ -279,6 +290,13 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
+    if args.split is None:
+        args.split = (
+            "regression"
+            if args.policy in ENDING_REPLAYS
+            or (args.manifest and "validation" not in manifest_splits(args.manifest))
+            else "validation"
+        )
     if args.policy == MAX_REPLAY:
         from .prepare_level8 import MANIFEST
 

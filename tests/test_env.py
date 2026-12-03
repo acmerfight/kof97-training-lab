@@ -97,6 +97,16 @@ def test_split_leakage(tmp_path, same):
         openings(manifest, "train")
 
 
+def test_formal_manifest_rejects_unlabelled_legacy_openings(tmp_path, monkeypatch):
+    from koflab import runtime
+
+    manifest = tmp_path / "openings-level8.toml"
+    manifest.write_text("opening = []")
+    monkeypatch.setattr(runtime, "FORMAL_MANIFEST", manifest)
+    with pytest.raises(ValueError, match="Formal RL requires a Level 8 manifest"):
+        openings(manifest, "train")
+
+
 def test_script_through_evaluator(monkeypatch):
     import koflab.evaluate as evaluation
 

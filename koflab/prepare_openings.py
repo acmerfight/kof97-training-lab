@@ -1,15 +1,19 @@
 """Capture and verify single-player arcade openings using cabinet and P1 menu inputs."""
 
+import argparse
 import hashlib
 import json
 import os
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from .runtime import (
+    FORMAL_LEVEL,
     FORMAL_MANIFEST,
+    LEGACY_FORMAL_MANIFEST,
     ROOT,
     STATE_DIR,
     Opening,
@@ -19,12 +23,16 @@ from .runtime import (
     sha256,
 )
 
-# Preassign games before examining opponents or scores. One credit per clean process.
-RECIPE = json.loads((ROOT / "configs/cold-boots.json").read_text())
+
+def recipe(level):
+    filename = "cold-boots-level8.json" if level == FORMAL_LEVEL else "cold-boots.json"
+    return json.loads((ROOT / "configs" / filename).read_text())
+
+
 SPLITS = ("train", "validation", "test")
 
 
-def capture(entry, *, level=4):
+def capture(entry, *, level):
     split, delay = entry
     if level not in (4, 8):
         raise ValueError("Supported cabinet recipes are Level 4 and Level 8")
@@ -85,7 +93,7 @@ def capture(entry, *, level=4):
     return opening, opponent, trace
 
 
-def probe(opening, *, level=4):
+def probe(opening, *, level):
     """Replay two seconds of neutral input. Pixels are hashed before policy resizing."""
     trace = hashlib.sha256()
     with session(opening, route=True, visual=True) as game:
@@ -101,24 +109,52 @@ def probe(opening, *, level=4):
     return opponent, trace.hexdigest()
 
 
+def verify_existing(manifest, reference, level):
+    for split in SPLITS:
+        pool = openings(manifest, split)
+        expected = [r for r in reference if r["split"] == split]
+        for opening, row in zip(pool, expected, strict=True):
+            prefix = "level8-v1" if level == 8 else "boot-v1"
+            if opening.source != f"{prefix}-{row['delay']:03d}" or probe(opening, level=level) != (
+                row["opponent"],
+                row["trace_sha256"],
+            ):
+                raise ValueError(
+                    f"Existing opening differs from Level {level} recipe: {opening.name}"
+                )
+
+
 def main():
-    manifest = FORMAL_MANIFEST
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--level", type=int, choices=(4, 8), default=FORMAL_LEVEL)
+    level = parser.parse_args().level
+    manifest = FORMAL_MANIFEST if level == FORMAL_LEVEL else LEGACY_FORMAL_MANIFEST
+    reference = recipe(level)
     if manifest.exists():
-        for split in SPLITS:
-            openings(manifest, split)
-        print(f"Verified existing splits in {manifest}")
+        verify_existing(manifest, reference, level)
+        print(f"Verified existing Level {level} splits in {manifest}")
         return
     with ThreadPoolExecutor(max_workers=2) as executor:
-        rows = list(executor.map(capture, [(r["split"], r["delay"]) for r in RECIPE]))
-    for (opening, opponent, trace), expected in zip(rows, RECIPE, strict=True):
+        rows = list(
+            executor.map(
+                partial(capture, level=level), [(r["split"], r["delay"]) for r in reference]
+            )
+        )
+    for (opening, opponent, trace), expected in zip(rows, reference, strict=True):
         if (opponent, trace) != (expected["opponent"], expected["trace_sha256"]):
             raise RuntimeError(f"Cold boot differs from reference replay: {opening.name}")
     if len({row[2] for row in rows}) != len(rows):
         raise RuntimeError("Duplicate 120-frame visual trajectories in generated openings")
     lines = ["# Local MAME captures. Input recipe in koflab/opening.lua."]
+    if level == FORMAL_LEVEL:
+        lines.append(f"difficulty = {level}")
     for opening, opponent, trace in rows:
         lines.extend(["", "[[opening]]"])
-        lines.extend(f"{key} = {json.dumps(value)}" for key, value in vars(opening).items())
+        lines.extend(
+            f"{key} = {json.dumps(value)}"
+            for key, value in vars(opening).items()
+            if value is not None
+        )
         lines.extend(
             [
                 "",
@@ -138,11 +174,10 @@ def main():
         try:
             os.link(temp, manifest)
         except FileExistsError:
-            for split in SPLITS:
-                openings(manifest, split)
+            verify_existing(manifest, reference, level)
     finally:
         temp.unlink()
-    print(f"Prepared {len(rows)} starts in {manifest}")
+    print(f"Prepared {len(rows)} Level {level} starts in {manifest}")
 
 
 if __name__ == "__main__":

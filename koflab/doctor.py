@@ -60,13 +60,15 @@ def verify_regression():
 
 def verify_formal(manifest):
     with manifest.open("rb") as stream:
-        captures = {r["name"]: r for r in tomllib.load(stream).get("verification", [])}
+        data = tomllib.load(stream)
+    level = data.get("difficulty", 4)  # Historical manifests predate the difficulty field.
+    captures = {r["name"]: r for r in data.get("verification", [])}
     seen = {}
     for split in ("train", "validation", "test"):
         counts = Counter()
         pool = openings(manifest, split)
         for opening in pool:
-            opponent, trace = probe(opening)
+            opponent, trace = probe(opening, level=level)
             if trace in seen:
                 raise ValueError(
                     f"Duplicate fixed-input trajectory: {opening.name} and {seen[trace]}"
@@ -76,7 +78,7 @@ def verify_formal(manifest):
             if recorded and (recorded["opponent"], recorded["trace_sha256"]) != (opponent, trace):
                 raise ValueError(f"Reference trajectory changed: {opening.name}")
             counts[opponent] += 1
-        print(f"{split}: {len(pool)} Level 4 openings; first opponents {dict(counts)}")
+        print(f"{split}: {len(pool)} Level {level} openings; first opponents {dict(counts)}")
     with closing(VisionEnv(openings(manifest, "train"), task="route")) as env:
         check_env(env, warn=True)
     print("Verified visual Gym API, P1-only starts and disjoint replay traces")

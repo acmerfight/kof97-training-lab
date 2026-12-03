@@ -15,7 +15,8 @@
 
 | 要复核什么 | 实验条件与结果 | 原始记录 |
 |---|---|---|
-| 训练基础与对照 | 16 个冷启动轨迹复验；检查点从 64 步恢复到 128 步；旧视觉模型在四个验证开局分别击败 2、0、0、2 人，成绩和固定轻葵花相同 | [开局、续训与逐局对照](foundation-2026-12-02/results.json) |
+| 最高难度 RL 开局验收 | LEVEL 8，8 个训练、4 个验证、4 个保留测试开局。16 份中立输入轨迹经独立冷启动复现。64 步 PPO 接口短跑后，默认评估入口实际加载 4 个难度 8 验证开局。 | [实机记录](rl-openings-level8/results.json) · [冷启动配方](../configs/cold-boots-level8.json) |
+| 难度 4 历史训练基础与对照 | 16 个冷启动轨迹复验；检查点从 64 步恢复到 128 步；旧视觉模型在四个验证开局分别击败 2、0、0、2 人，成绩和固定轻葵花相同 | [开局、续训与逐局对照](foundation-2026-12-02/results.json) |
 | 视觉输入选择 | 难度 4，两种输入各 3 个训练种子 × 4 个验证开局，另测冻结画面与固定动作 | [实验设计、结果与样图](vision-input-2026-12-02/README.md) |
 | 吞吐与监控 | M5 Max 上各配置短跑 2,048 个决策；另验收动作集中告警、请求停止、调学习率和恢复 | [耗时、内存与验收](training-tools-2026-12-02/README.md) |
 | 早期视觉模型 | 112×84 灰度输入，固定首战训练 4,096 步，复评止于 King | [模型复评记录](vision-route-level4-2026-12-02/results.json) |
@@ -46,8 +47,8 @@
 从项目根目录复现这次历史灰度实验
 
 ```bash
-uv run --locked python -m koflab.train --interface vision --vision-profile legacy112-v1 --task route --smoke --steps 4096 --seed 97 --out runs/vision-route-4096
-uv run --locked python -m koflab.evaluate --model runs/vision-route-4096/ppo-4096.zip --task route --video --out runs/vision-route-4096-eval
+uv run --locked python -m koflab.train --manifest configs/openings.toml --interface vision --vision-profile legacy112-v1 --task route --smoke --steps 4096 --seed 97 --out runs/vision-route-4096
+uv run --locked python -m koflab.evaluate --manifest configs/openings.toml --model runs/vision-route-4096/ppo-4096.zip --task route --video --out runs/vision-route-4096-eval
 ```
 
 ## 早期数值基线与复现

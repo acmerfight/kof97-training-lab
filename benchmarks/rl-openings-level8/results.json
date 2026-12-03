@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-03",
+  "mame": "0.289 (mame0289)",
+  "difficulty": 8,
+  "recipe": "configs/cold-boots-level8.json",
+  "recipe_sha256": "856b8556c574c63f5d635f8b85b599a5f2add8ce16908796b16ade3e9bc9dda7",
+  "rom_sha256": {
+    "kof97.zip": "804f892924d4650545d3ea2d19fb85670094dc46db882fecaf3e03009e2c4b9f",
+    "neogeo.zip": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0"
+  },
+  "openings": {
+    "train": 8,
+    "validation": 4,
+    "test": 4
+  },
+  "distinct_120_frame_traces": 16,
+  "reference_traces_reproduced_on_fresh_boot": 16,
+  "distinct_first_opponents": 12,
+  "training_first_opponents": 8,
+  "smoke": {
+    "decisions": 64,
+    "workers": 2,
+    "rollout": 32,
+    "seed": 97,
+    "training_opening": "level8-v1-048",
+    "checkpoint_sha256": "619e2a271daa1f94949f2a2a8b75eb809552ab89fcbc7b45c7799451195f24c5",
+    "evaluation_split": "validation",
+    "evaluation_rows": [
+      {
+        "opening": "level8-v1-003",
+        "difficulty": 8,
+        "defeated": 0,
+        "reason": "ko"
+      },
+      {
+        "opening": "level8-v1-015",
+        "difficulty": 8,
+        "defeated": 0,
+        "reason": "ko"
+      },
+      {
+        "opening": "level8-v1-027",
+        "difficulty": 8,
+        "defeated": 0,
+        "reason": "ko"
+      },
+      {
+        "opening": "level8-v1-039",
+        "difficulty": 8,
+        "defeated": 0,
+        "reason": "ko"
+      }
+    ]
+  },
+  "held_out_policy_evaluations": 0,
+  "formal_training_started": false
+}

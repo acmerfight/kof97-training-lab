@@ -188,12 +188,12 @@ def test_recorded_seven_win_route():
 
 @pytest.mark.arcade
 def test_cold_boot_reproduces_visual_trace_and_settled_clock(tmp_path, monkeypatch):
-    from koflab.prepare_openings import RECIPE, capture
+    from koflab.prepare_openings import capture, recipe
     from koflab.runtime import session
 
     monkeypatch.setenv("KOF97_STATES", str(tmp_path))
-    reference = next(row for row in RECIPE if row["delay"] == 6)
-    opening, opponent, trace = capture((reference["split"], reference["delay"]))
+    reference = next(row for row in recipe(4) if row["delay"] == 6)
+    opening, opponent, trace = capture((reference["split"], reference["delay"]), level=4)
     assert (opponent, trace) == (reference["opponent"], reference["trace_sha256"])
     with session(opening, route=True, visual=True) as game:
         assert game.obs.phase_raw == 0
@@ -201,6 +201,26 @@ def test_cold_boot_reproduces_visual_trace_and_settled_clock(tmp_path, monkeypat
             obs, _, verdict, truncated = game.step_result(6, frames=120, frame_limit=5000)
         assert not truncated and (verdict.reason, verdict.winner) == ("time_over", "p2")
         assert (game.frames, obs.phase_raw, obs.p1, obs.p2) == (3161, 3, 1, 103)
+
+
+@pytest.mark.arcade
+def test_level8_rl_opening_and_difficulty_guard(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from koflab.prepare_openings import capture, probe, recipe
+    from koflab.runtime import DEFAULT_MANIFEST, openings, session
+
+    legacy = openings(DEFAULT_MANIFEST, "regression")[0]
+    with (
+        pytest.raises(ValueError, match="expected Level 8, got 4"),
+        session(replace(legacy, difficulty=8), route=True),
+    ):
+        pass
+    monkeypatch.setenv("KOF97_STATES", str(tmp_path))
+    row = recipe(8)[0]
+    opening, opponent, trace = capture((row["split"], row["delay"]), level=8)
+    assert (opponent, trace) == (row["opponent"], row["trace_sha256"])
+    assert probe(replace(opening, difficulty=8), level=8) == (opponent, trace)
 
 
 @pytest.mark.arcade
