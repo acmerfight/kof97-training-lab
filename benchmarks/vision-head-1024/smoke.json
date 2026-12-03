@@ -1,0 +1,13 @@
+{
+  "steps": 16,
+  "input_images": 256,
+  "distinct_pairs": 252,
+  "image_features_dim": 1024,
+  "activation": "RmsBoundedTanh",
+  "changed_features": 252,
+  "changed_first_actor_layer": 252,
+  "first_actor_layer_exact_saturation_fraction": 0.0,
+  "changed_probabilities": 252,
+  "changed_preferred_actions": 182,
+  "changed_values": 252
+}

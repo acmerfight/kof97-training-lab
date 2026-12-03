@@ -21,6 +21,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecChec
 
 from .env import ACTIONS, KofEnv
 from .evaluate import episode_csv, evaluate, summarize
+from .policy import RmsBoundedTanh
 from .runtime import (
     BOUT_MANIFEST,
     FORMAL_MANIFEST,
@@ -596,6 +597,12 @@ def train_ppo(args, batch, journal, model):
                 n_steps=args.rollout or 256,
                 batch_size=batch,
                 learning_rate=args.learning_rate or 3e-4,
+                policy_kwargs={
+                    "features_extractor_kwargs": {"cnn_output_dim": 1024},
+                    "activation_fn": RmsBoundedTanh,
+                }
+                if visual
+                else None,
                 verbose=0,
             )
         model.koflab_contract = contract
@@ -618,6 +625,10 @@ def train_ppo(args, batch, journal, model):
         meta["ppo"]["clip_range"] = float(model.clip_range(1.0))
         meta["ppo"]["policy"] = type(model.policy).__name__
         meta["ppo"]["net_arch"] = model.policy.net_arch
+        if visual:
+            image_encoder = model.policy.features_extractor.extractors["frames"]
+            meta["ppo"]["image_features_dim"] = image_encoder.features_dim
+            meta["ppo"]["head_activation"] = model.policy.activation_fn.__name__
         atomic_json(args.out / "run.json", meta)
         model.set_logger(configure(str(args.out), ["csv", "tensorboard"]))
         try:

@@ -1,0 +1,153 @@
+[
+  {
+    "steps": 198400,
+    "probe": {
+      "images": 256,
+      "changes": 0,
+      "mean_tv": 0.0,
+      "value_change": 1.4265533536672592e-05,
+      "value_range": 0.0033470988273620605,
+      "actor_exactly_saturated": 1.0,
+      "critic_exactly_saturated": 0.99951171875
+    },
+    "validation": [
+      {
+        "opening": "level8-v1-003",
+        "defeated": 0,
+        "action": "down_A",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-015",
+        "defeated": 0,
+        "action": "down_A",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-027",
+        "defeated": 0,
+        "action": "down_A",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-039",
+        "defeated": 0,
+        "action": "down_A",
+        "action_fraction": 1.0,
+        "clear": false
+      }
+    ]
+  },
+  {
+    "steps": 300032,
+    "probe": {
+      "images": 256,
+      "changes": 0,
+      "mean_tv": 0.0,
+      "value_change": 0.0,
+      "value_range": 0.0,
+      "actor_exactly_saturated": 1.0,
+      "critic_exactly_saturated": 1.0
+    },
+    "validation": [
+      {
+        "opening": "level8-v1-003",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-015",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-027",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-039",
+        "defeated": 1,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      }
+    ],
+    "practice_winners": {
+      "bout-01": "p1",
+      "bout-02": "p1",
+      "bout-03": "p1",
+      "bout-04": "p1",
+      "bout-05": "p1",
+      "bout-06": "p1",
+      "bout-07": "p1",
+      "bout-08": "p1",
+      "bout-09": "p1",
+      "bout-10": "p1",
+      "bout-11": "p2",
+      "bout-12": "p1",
+      "bout-13": "p1",
+      "bout-14": "p2",
+      "bout-15": "p1",
+      "bout-16": "p1",
+      "bout-17": "p1",
+      "bout-18": "p2",
+      "bout-19": "p2",
+      "bout-20": "p2",
+      "bout-21": "p2",
+      "bout-22": "p2",
+      "bout-23": "p2"
+    }
+  },
+  {
+    "steps": 349184,
+    "probe": {
+      "images": 256,
+      "changes": 0,
+      "mean_tv": 0.0,
+      "value_change": 0.0,
+      "value_range": 0.0,
+      "actor_exactly_saturated": 1.0,
+      "critic_exactly_saturated": 1.0
+    },
+    "validation": [
+      {
+        "opening": "level8-v1-003",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-015",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-027",
+        "defeated": 0,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      },
+      {
+        "opening": "level8-v1-039",
+        "defeated": 1,
+        "action": "right_aoihana_C",
+        "action_fraction": 1.0,
+        "clear": false
+      }
+    ]
+  }
+]

@@ -18,6 +18,8 @@ uv run --locked python -m koflab.evaluate --split validation --constant-command 
 
 比较同一方案时可预先使用 97、197、297 等独立训练种子，给每个种子相同预算，保留全部结果。验证和测试报告记录每局最常请求的动作、占比及实际用过的动作数。对手的 `bouts` 和 `wins` 按实际交手统计，分母随策略能走多远而变化。
 
+新建视觉模型时，CNN 从每张合成图提取 1,024 个特征，再拼接 3 个己方气槽数值，供策略选招和估算局势。两条网络的隐藏层均在 tanh 前按当前观测的均方根限制输入幅度。续训沿用存档中的宽度和激活函数，两项配置分别记入 `run.json` 的 `ppo.image_features_dim` 与 `ppo.head_activation`。[换图验证与复现命令](../benchmarks/vision-head-1024/README.md)
+
 ### 同一个模型如何练整局和指定对手
 
 运行 `uv run --locked python -m koflab.prepare_bouts`，从一份独立首战冷启动，连续重放已验证的 23 胜路线。本机生成 23 份开场存档，逐份校验对手、难度、体力、气珠、气槽、MAX 与中立输入画面。练习来源和存档与正式训练、验证、测试三组首战分开。PPO 每次从选中的存档自己出招。
