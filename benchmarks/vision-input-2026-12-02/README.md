@@ -33,7 +33,7 @@
 
 ## 运行入口
 
-以下是使用回归开局验证接口的命令。正式训练沿用项目根目录 README 中的独立开局与监控流程。
+下列命令用回归开局验证接口。正式训练的开局划分、选模和监控命令见[训练手册](../../docs/training.md)。
 
 ```bash
 uv run --locked python -m koflab.train --smoke --steps 64 --rollout 32 --workers 2 --out runs/motion-smoke

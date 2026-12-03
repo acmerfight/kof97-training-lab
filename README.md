@@ -7,22 +7,15 @@
 | 研究问题 | 当前进展 | 入口 |
 |---|---|---|
 | 模拟器搜索能否找出一条最高难度一命通关路线？ | **已在固定开局复现。** 普通八神用一枚币连胜 23 场，片尾 573,100 分。大蛇战无耗气 11 连，满血 KO。 | [研究报告、逐场证据与复现步骤](research/emulator-search/README.md) |
-| 八神能否通过强化学习，看画面应对不同开局？ | **下一阶段为正式训练。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [画面输入与短实验](benchmarks/vision-input-2026-12-02/README.md) · [训练与评估手册](docs/training.md) |
+| 八神能否通过强化学习，看画面应对不同开局？ | **下一阶段为正式训练。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [视觉强化学习研究方案](research/visual-rl/README.md) · [训练与评估手册](docs/training.md) |
 
 ## 复现最高难度的 23 胜路线
 
-[从冷启动复现并逐帧核对大蛇战](research/emulator-search/README.md#从头复现) · [28 秒大蛇战原声录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [全部实验记录](benchmarks/README.md)
+只想看成果，可从原声录像第 5 秒看大蛇战浮空连。要自己验证，可用 MAME 0.289 和本机 ROM 从冷启动连续回放 23 场，再用逐帧记录核对满血 KO。[28 秒决赛录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [从头复现与预期输出](research/emulator-search/README.md#从头复现)
 
 ## 八神的视觉策略
 
-| 环节 | 默认配置 |
-|---|---|
-| 观察 | 裁取中央 256×200，利用帧差突出运动，缩为 84×84。三个通道依次取原生游戏帧 `t−16` 的红色、`t−8` 的绿色、当前帧的蓝色。每场开始用首帧补足历史。额外输入只有八神自己的气珠数、按 8 个单位分档的气槽、MAX 状态。 |
-| 模型与采样 | Gymnasium 对接 MAME，每个采样进程独立运行游戏。Stable-Baselines3 的 PPO 使用 NatureCNN 提取画面特征，与气量拼接后预测动作和价值。训练数据来自当前策略在线游玩。 |
-| 操作 | 66 个离散选择，包括移动、普通技、按左右方向展开的出招指令。模型自己选方向，游戏判定命中。气量不足时请求耗气招式会执行 4 帧待机，日志记录拦截次数。 |
-| 奖励与裁判 | 奖励按对手掉血减去八神掉血计算，跨场回血不计奖励。双方体力、时钟、身份与比赛阶段供裁判和日志使用。位置、判定框、电脑按键等均不作为额外数值输入。 |
-
-**为什么先用这套画面？** 借鉴街霸项目后，在 KOF 难度 4 用 3 个训练种子、每种子 4 个验证开局对照。运动增强输入首战赢 7/12，累计击败 23 人。全屏 160×112 四帧灰度赢 6/12，累计击败 16 人。冻结画面、保留实时气量后，两者仍分别赢 6/12 和 5/12。因此选择运动增强作为起点，保留灰度和固定动作对照，继续检验模型是否利用画面。[KOF 对照实验与输入样图](benchmarks/vision-input-2026-12-02/README.md) · [街霸参考版本](https://github.com/LYiHub/pub-street-fighter-ai/tree/64bbf617640d5e55e1aee37d0d6ae1b411a51663) · [观测和出招实现](koflab/vision.py)
+默认策略读取运动增强的 84×84 游戏画面和八神自己的气量，通过 PPO 从 66 个方向与出招指令中选择动作。双方血量用于奖励和裁判。正式训练待启动。[模型、对照实验与评估方案](research/visual-rl/README.md)
 
 ## 在 Apple Silicon Mac 上开始
 
@@ -40,21 +33,23 @@ uv run --locked python -m koflab.doctor
 
 ## 评估、训练与监控
 
-正式实验目前配置为**难度 4**。训练、验证、保留测试分别使用 **8 / 4 / 4** 个从零投币生成的开局，共覆盖 11 名首战对手。用验证集先按一命通关率、再按平均击败人数选模型。合格尝试有待裁决时通关率记为 `null`。冻结方案和检查点后，再按预先约定的训练种子分别报告保留测试结果。后期对手样本量取决于策略能走多远，应同时报告实际交手数。若研究目标转为最高难度的泛化，还需为难度 8 单独准备并验证多开局划分。[开局配方](configs/cold-boots.json) · [训练、选模与测试命令](docs/training.md#开局划分与正式实验)
-
-本机 M5 Max 可从 **8 个环境、每环境每批 64 步、4 个 Torch 线程**开始。固定开局 2,048 决策的短跑实测 **106.5 决策/秒，进程树 RSS 约 6.4 GiB**。16 环境测得 132.2 决策/秒，RSS 约 12.6 GiB，每段采样缩为 32 步。各配置只测一次。正式实验同时记录原生游戏帧、策略决策数、墙钟时间和验证成绩。[吞吐实测表与计时口径](benchmarks/README.md#本机吞吐怎么测)
+正式方案在难度 4 使用 8 个训练、4 个验证、4 个保留测试开局。先在验证集选模型，冻结方案后再评估保留集。本机 M5 Max 短跑中，8 个环境、每环境每批 64 步、4 个 Torch 线程测得 106.5 决策/秒，进程树 RSS 约 6.4 GiB。[正式实验命令](docs/training.md#开局划分与正式实验) · [吞吐实测与比较条件](benchmarks/README.md#本机吞吐怎么测)
 
 ### 查看训练进度和诊断失败
 
-用实际运行目录替换下方示例。终端显示最近进展、阶段和检查点，TensorBoard 查看训练与验证曲线。
+运行时用 `koflab.status` 查看采样、验证、检查点及告警，用 TensorBoard 跟踪原生帧吞吐、通关率、击败人数和动作集中度。每个运行目录保留配置与逐局日志。[实时监控、停止与恢复](docs/training.md#查看训练进度和诊断失败)
 
-```bash
-uv run --locked python -m koflab.status runs/formal-97 --watch --interval 5
-# 在另一个终端运行
-uv run --locked tensorboard --logdir runs --host 127.0.0.1
-```
+## 仓库导航
 
-优先看独立验证的通关率、击败人数和最常用动作占比。一次 2,048 步短训练在四个验证开局的 969 次决策全部选择左滚，四局全败。遇到动作集中告警，先用同一开局复评固定动作，再决定是否停机调参。运行状态、错误日志、逐局记录、停止与续训命令见[训练操作手册](docs/training.md#查看训练进度和诊断失败)。
+| 要找什么 | 位置 |
+|---|---|
+| 环境、游戏裁判与策略接口 | [Gymnasium 环境](koflab/env.py) · [连续转场与字幕判定](koflab/route.py) · [视觉输入与出招表](koflab/vision.py) |
+| 运行训练、评估或查看状态 | [训练入口](koflab/train.py) · [评估入口](koflab/evaluate.py) · [状态工具](koflab/status.py) |
+| 安装、开局与可重复运行 | [安装脚本](scripts/prepare.sh) · [锁定依赖](uv.lock) · [冷启动开局配方](configs/cold-boots.json) |
+| 研究成果与证据 | [模拟器搜索](research/emulator-search/README.md) · [视觉强化学习](research/visual-rl/README.md) · [原始实验索引](benchmarks/README.md) |
+| 复查游戏内存字段 | [逐帧采集与 SQLite 查询](docs/memory.md) |
+
+本机生成的桥接文件和开局清单在 `local/`，每次训练或评估的日志、模型和录像在运行时指定的 `runs/` 子目录。公开实验所需的输入和结果收录在 `benchmarks/`。
 
 ## 测试
 
@@ -65,8 +60,6 @@ uv run --locked pytest -q -m 'not arcade'
 uv run --locked pytest -q -m arcade
 ```
 
-2026-12-02 在 Apple Silicon 本机复核，Ruff 检查通过，pytest 共 **49 项通过**，其中 **17 项实机测试**覆盖难度 4 的两条结局路线和难度 8 从冷启动开局到字幕的完整回放。环境自检同时确认了 16 个难度 4 开局的轨迹互不重复。
+2026-12-03 在 Apple Silicon 本机复核，Ruff 通过，pytest **49 项全部通过**，其中 **17 项**使用真实 ROM 启动 MAME。环境自检核验了 16 个难度 4 开局的独立轨迹。另从冷启动复现难度 8 高分路线，23 场统计、573,100 总分和大蛇战 11 连均通过校验。
 
-GitHub Actions 在 Linux 上运行前 3 项。本机最后一项直接启动 MAME，覆盖自然转场、逐场胜负、最终 Boss 与结局字幕。原始 ROM、存档和运行目录保存在本机。[CI 定义](.github/workflows/ci.yml) · [实机验收断言](tests/test_arcade.py)
-
-需要核对判定框、飞行道具或电脑内存时，使用独立的[逐帧采集与 SQLite 查询说明](docs/memory.md)。历史数值接口、旧模型和回放输入可从[实验索引](benchmarks/README.md)查找。
+GitHub Actions 在 Linux 上运行上面前三项。本机实机测试还覆盖自然晋级、大蛇 KO 与超时胜利、片尾字幕。[CI 定义](.github/workflows/ci.yml) · [实机验收断言](tests/test_arcade.py)
