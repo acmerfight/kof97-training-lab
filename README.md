@@ -2,26 +2,16 @@
 
 目标是让普通八神在原版《拳皇 97》里看画面打电脑，从街机首战一路打到大蛇，一命通关。一次挑战只在起点载入存档，八神首发，只操作 P1。八神被 KO、双 KO 或超时判负就结束。只有从合格首战出发、击败大蛇并看到片尾字幕，裁判才记一次通关。
 
-## 项目现状 · 2026-12-02
+## 两个研究方向
 
-| 问题 | 实测结论 | 证据 |
+| 研究问题 | 当前进展 | 入口 |
 |---|---|---|
-| 大蛇决赛看哪一段？ | **最高难度，573,100 分，23 场全胜。** 决赛中，八神用葵花浮空追击，鬼烧打到 11 连。气珠留到收尾，梦弹两段接 MAX 八稚女，从 32 血打到最后一击 KO。 | [28 秒原声决赛](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [逐击数据与复现](benchmarks/level8-strategy-fusion/README.md) |
-| 为什么同一套按键有时会输？ | 对原通关路线，开机时间只改一秒，第 10 场的一次取数随扫描线变化，导致对手选招分叉。在已测的加一小时和加一天条件下轨迹一致。 | [68000 局部反汇编与双向对照](benchmarks/ai-clock-study/README.md) |
-| 视觉模型打到了哪里？ | **正式训练待启动。** 难度 4 的视觉输入短实验中，最佳单局击败 9 人，该模型在四个验证开局始终选同向重鬼烧。所有候选模型均未通关。 | [各视觉模型的逐种子结果](benchmarks/vision-input-2026-12-02/README.md) |
-| 训练前能检查什么？ | 实机可复验 16 个开局、自然晋级、大蛇 KO 和超时两种胜法、字幕判定。短训练已验证检查点恢复、动作集中告警和主动停机。 | [难度 4 结局](benchmarks/ending-level4/README.md) · [训练工具验收](benchmarks/training-tools-2026-12-02/README.md) |
-
-想知道电脑会变招，为什么八神还能靠一张按键表通关？从“晚一秒开机”的对照，到大蛇战 11 连的选招过程，可以看这篇[通关回放入门说明](docs/why-replays-work.md)。[全部实验、条件与结果](benchmarks/README.md)
+| 模拟器搜索能否找出一条最高难度一命通关路线？ | **已在固定开局复现。** 普通八神用一枚币连胜 23 场，片尾 573,100 分。大蛇战无耗气 11 连，满血 KO。 | [研究报告、逐场证据与复现步骤](research/emulator-search/README.md) |
+| 八神能否通过强化学习，看画面应对不同开局？ | **下一阶段为正式训练。** 难度 4 短实验最佳单局击败 9 人，该模型在四个验证开局都选同方向重鬼烧。现有视觉模型尚未通关。 | [画面输入与短实验](benchmarks/vision-input-2026-12-02/README.md) · [训练与评估手册](docs/training.md) |
 
 ## 复现最高难度的 23 胜路线
 
-准备 Python 3.10+、MAME 0.289，将自己的 `kof97.zip` 和 `neogeo.zip` 放在同一目录。在项目根目录运行，默认后台回放，加 `--watch` 可原速观看全程。
-
-```sh
-python3 benchmarks/level8-score-finale/replay.py --roms "/path/to/roms"
-```
-
-预期结果为 `PASS Level 8, 23 wins, TOTAL SCORE 573100`。只看大蛇战可从视频的 00:05 开始。[大蛇战视频与验收方法](benchmarks/level8-strategy-fusion/README.md) · [电脑选招与机台时钟实验](benchmarks/ai-clock-study/README.md)
+[从冷启动复现并逐帧核对大蛇战](research/emulator-search/README.md#从头复现) · [28 秒大蛇战原声录像](https://github.com/acmerfight/kof97-training-lab/releases/download/level8-orochi-eleven-v1/orochi-eleven.mp4) · [全部实验记录](benchmarks/README.md)
 
 ## 八神的视觉策略
 
