@@ -1,0 +1,362 @@
+{
+  "training_seed": 197,
+  "source_steps": 300288,
+  "total_added_across_branches": 39137280,
+  "final_steps": 36599040,
+  "final_sha256": "9c2b570573a84f3a3d3a6b1bf8ef39de2a5e2d2eb3bb962c9e2a3dbcb3289d43",
+  "last_phase_added": 26271744,
+  "stop": "stopped_after_checkpoint",
+  "peak_validation": {
+    "step": 9126144,
+    "meter_block_fraction": 0.0,
+    "defeated": [
+      0,
+      0,
+      0,
+      4
+    ],
+    "mean": 1,
+    "first_wins": 1,
+    "first_win_hp": [
+      38
+    ],
+    "second_wins": 1,
+    "clears": 0,
+    "valid": true,
+    "dominance": 0.0706
+  },
+  "peak_validation_sha256": "80bd7bf209bdc2df50683d15c87207e970d0079357fa8252a4584091d00747af",
+  "peak_training": 5,
+  "windows": [
+    {
+      "first_step": 10530048,
+      "last_step": 15328512,
+      "models": 25,
+      "routes": 100,
+      "first": 24,
+      "second": 3,
+      "first_team": 0
+    },
+    {
+      "first_step": 15528192,
+      "last_step": 20329728,
+      "models": 25,
+      "routes": 100,
+      "first": 27,
+      "second": 1,
+      "first_team": 0
+    },
+    {
+      "first_step": 20529408,
+      "last_step": 25327872,
+      "models": 25,
+      "routes": 100,
+      "first": 28,
+      "second": 2,
+      "first_team": 0
+    },
+    {
+      "first_step": 25527552,
+      "last_step": 30329088,
+      "models": 25,
+      "routes": 100,
+      "first": 25,
+      "second": 3,
+      "first_team": 0
+    }
+  ],
+  "health": [
+    {
+      "first_ko_hp": [
+        0,
+        25
+      ],
+      "first_wins": 44,
+      "second_wins": 1
+    },
+    {
+      "first_ko_hp": [
+        26,
+        50
+      ],
+      "first_wins": 32,
+      "second_wins": 1
+    },
+    {
+      "first_ko_hp": [
+        51,
+        75
+      ],
+      "first_wins": 19,
+      "second_wins": 2
+    },
+    {
+      "first_ko_hp": [
+        76,
+        103
+      ],
+      "first_wins": 9,
+      "second_wins": 5
+    }
+  ],
+  "ablations": {
+    "plus-10m/policy-baseline": {
+      "sha256": "516412c9087e74b35697dc84774e2bf69c80718ba810f8770b6b2cff4693779d",
+      "train_starts": [
+        "level8-v1-048",
+        "level8-v1-006",
+        "level8-v1-012",
+        "level8-v1-018",
+        "level8-v1-053",
+        "level8-v1-055",
+        "level8-v1-056",
+        "level8-v1-042"
+      ],
+      "replicates": 8,
+      "results": {
+        "sample": {
+          "n": 64,
+          "first_wins": 19,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.296875
+        },
+        "uniform": {
+          "n": 64,
+          "first_wins": 13,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.203125
+        },
+        "frozen": {
+          "n": 64,
+          "first_wins": 8,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.125
+        },
+        "argmax": {
+          "n": 8,
+          "first_wins": 3,
+          "second_wins": 1,
+          "max": 2,
+          "mean": 0.5
+        }
+      }
+    },
+    "plus-10m/development-decoding": {
+      "sha256": "516412c9087e74b35697dc84774e2bf69c80718ba810f8770b6b2cff4693779d",
+      "development_starts": [
+        "level8-v1-003",
+        "level8-v1-015",
+        "level8-v1-027",
+        "level8-v1-039",
+        "level8-v1-065",
+        "level8-v1-072",
+        "level8-v1-079",
+        "level8-v1-086",
+        "level8-v1-093",
+        "level8-v1-100",
+        "level8-v1-107",
+        "level8-v1-114"
+      ],
+      "seed_base": 52000,
+      "replicates": 8,
+      "results": {
+        "sample": {
+          "n": 96,
+          "first_wins": 15,
+          "second_wins": 1,
+          "max": 2,
+          "mean": 0.16666666666666666
+        },
+        "argmax": {
+          "n": 12,
+          "first_wins": 2,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.16666666666666666
+        }
+      }
+    },
+    "plus-20m/policy-baseline": {
+      "sha256": "3bf3c3549ae68bd94182ef1ce3cbdaadbe1509160c077d79fe5c5ac37a620715",
+      "train_starts": [
+        "level8-v1-048",
+        "level8-v1-006",
+        "level8-v1-012",
+        "level8-v1-018",
+        "level8-v1-053",
+        "level8-v1-055",
+        "level8-v1-056",
+        "level8-v1-042"
+      ],
+      "replicates": 8,
+      "results": {
+        "sample": {
+          "n": 64,
+          "first_wins": 26,
+          "second_wins": 3,
+          "max": 2,
+          "mean": 0.453125
+        },
+        "uniform": {
+          "n": 64,
+          "first_wins": 13,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.203125
+        },
+        "frozen": {
+          "n": 64,
+          "first_wins": 19,
+          "second_wins": 1,
+          "max": 2,
+          "mean": 0.3125
+        },
+        "argmax": {
+          "n": 8,
+          "first_wins": 2,
+          "second_wins": 1,
+          "max": 2,
+          "mean": 0.375
+        }
+      }
+    },
+    "plus-20m/development-decoding": {
+      "sha256": "3bf3c3549ae68bd94182ef1ce3cbdaadbe1509160c077d79fe5c5ac37a620715",
+      "development_starts": [
+        "level8-v1-003",
+        "level8-v1-015",
+        "level8-v1-027",
+        "level8-v1-039",
+        "level8-v1-065",
+        "level8-v1-072",
+        "level8-v1-079",
+        "level8-v1-086",
+        "level8-v1-093",
+        "level8-v1-100",
+        "level8-v1-107",
+        "level8-v1-114"
+      ],
+      "seed_base": 52000,
+      "replicates": 8,
+      "results": {
+        "sample": {
+          "n": 96,
+          "first_wins": 16,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.16666666666666666
+        },
+        "argmax": {
+          "n": 12,
+          "first_wins": 1,
+          "second_wins": 0,
+          "max": 1,
+          "mean": 0.08333333333333333
+        }
+      }
+    }
+  },
+  "paired_trials": [
+    {
+      "change": "epochs-4-from-10",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.125,
+        1
+      ],
+      "candidate": [
+        0,
+        0.25,
+        2
+      ]
+    },
+    {
+      "change": "target-kl-0.05",
+      "selected": "control",
+      "control": [
+        0,
+        0.5,
+        4
+      ],
+      "candidate": [
+        0,
+        0.375,
+        3
+      ]
+    },
+    {
+      "change": "visible-meter-mask",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.375,
+        3
+      ],
+      "candidate": [
+        0,
+        0.5,
+        4
+      ]
+    },
+    {
+      "change": "minibatch-256",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.25,
+        2
+      ],
+      "candidate": [
+        0,
+        0.375,
+        3
+      ]
+    },
+    {
+      "change": "gae-0.98",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.25,
+        2
+      ],
+      "candidate": [
+        0,
+        0.375,
+        3
+      ]
+    },
+    {
+      "change": "policy-second-practice",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.125,
+        1
+      ],
+      "candidate": [
+        0,
+        0.375,
+        2
+      ]
+    },
+    {
+      "change": "win-health-1",
+      "selected": "challenger",
+      "control": [
+        0,
+        0.5,
+        3
+      ],
+      "candidate": [
+        0,
+        0.625,
+        5
+      ]
+    }
+  ]
+}
