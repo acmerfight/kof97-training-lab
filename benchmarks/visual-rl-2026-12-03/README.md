@@ -4,6 +4,20 @@
 
 **怎样算通关？** MAME 0.289，最高难度 LEVEL 8，ADVANCED 模式，普通八神首发，只操作 P1。考试从首战存档出发，一次连续击败 23 名对手，游戏进入片尾字幕才算成功。中间八神被淘汰就结束。训练时允许在难关重试；考试和录像全程连续打。[游戏裁判](../../koflab/route.py)
 
+## 下载模型和通关录像
+
+[阶段归档](https://github.com/acmerfight/kof97-training-lab/releases/tag/visual-rl-20261203-v1)提供三个视觉模型、回放脚本、362 个拟合样本、5 条成功路线的动作记录，以及单独的 216,704 步 PPO 续训包。安装项目环境并生成最高难度首战存档后，在仓库根目录运行以下命令，可以用模型重打录像中的 048 开局。输出目录应为新目录。
+
+```bash
+gh release download visual-rl-20261203-v1 --pattern iori-policies-and-data.tar.gz
+mkdir -p runs/restored
+tar -xzf iori-policies-and-data.tar.gz -C runs/restored
+PYTHONPATH=. uv run --locked python runs/restored/iori-archive/neural-1024-multiroute/play.py \
+  --split train --opening level8-v1-048 --out runs/verify-048
+```
+
+[观看 10 分 25 秒的通关录像](https://github.com/acmerfight/kof97-training-lab/releases/download/visual-rl-20261203-v1/iori-048-last-five.mp4)。前 18 场为 8 倍速，02:31 起恢复原速，07:52 进入大蛇战。
+
 ## 时间花在哪里
 
 以下为北京时间，实验使用 M3 Pro。三行时间相互包含。总跨度包括对战采样、训练、评估、分析和中间停顿；并行任务按钟表经过的时间计算一次。次日录视频的时间另计。
