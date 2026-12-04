@@ -1,0 +1,562 @@
+{
+  "code_revision": "270d794",
+  "evaluation_seed": 197,
+  "milestones": {
+    "first_formal_start": "2026-12-03T11:02:20+08:00",
+    "first_1024_ppo_start": "2026-12-03T17:45:13+08:00",
+    "first_verified_search_route": "2026-12-03T21:14:57+08:00",
+    "first_cnn_seen_clear": "2026-12-03T21:29:43+08:00",
+    "final_1024_fit_launch": "2026-12-03T21:53:56+08:00",
+    "final_1024_checkpoint": "2026-12-03T21:57:07+08:00",
+    "campaign_end": "2026-12-03T22:09:53+08:00"
+  },
+  "ppo_learning_rate_comparison": {
+    "original": [
+      {
+        "step": 208512,
+        "depth": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wins": 4
+      },
+      {
+        "step": 216704,
+        "depth": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "wins": 5
+      }
+    ],
+    "lower": [
+      {
+        "step": 208512,
+        "depth": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wins": 2
+      },
+      {
+        "step": 216704,
+        "depth": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wins": 4
+      }
+    ]
+  },
+  "ppo_regression": {
+    "216704": {
+      "wins": 5,
+      "damage": 61.43478260869565,
+      "blocked_frac": 0.09653024911032028
+    },
+    "266880": {
+      "wins": 0,
+      "damage": 31.82608695652174,
+      "blocked_frac": 0.08658795034816834
+    }
+  },
+  "models": {
+    "neural-skills": {
+      "weights_sha256": "6575831ade0d75787f5b4801b3cdb6371ba836178719cb356ad069c760cdc472",
+      "seen": {
+        "level8-v1-006": 23
+      },
+      "validation": {
+        "level8-v1-003": 0,
+        "level8-v1-015": 0,
+        "level8-v1-027": 2,
+        "level8-v1-039": 0
+      },
+      "fresh": {
+        "level8-v1-035": 1,
+        "level8-v1-014": 0,
+        "level8-v1-043": 1,
+        "level8-v1-025": 1,
+        "level8-v1-034": 0,
+        "level8-v1-046": 1,
+        "level8-v1-023": 1,
+        "level8-v1-032": 0
+      },
+      "test": {
+        "level8-v1-004": 1,
+        "level8-v1-016": 2,
+        "level8-v1-028": 0,
+        "level8-v1-040": 2
+      },
+      "fixed_practice_wins_of_23": 20
+    },
+    "neural-multiroute": {
+      "weights_sha256": "aec9ebf1e8bac10159162968f5a78b91db0ccf7cf76bbbde53df83b57fc421b3",
+      "seen": {
+        "level8-v1-048": 23,
+        "level8-v1-006": 23,
+        "level8-v1-012": 18,
+        "level8-v1-018": 23,
+        "level8-v1-053": 23
+      },
+      "validation": {
+        "level8-v1-003": 0,
+        "level8-v1-015": 0,
+        "level8-v1-027": 3,
+        "level8-v1-039": 1
+      },
+      "fresh": {
+        "level8-v1-035": 0,
+        "level8-v1-014": 0,
+        "level8-v1-043": 1,
+        "level8-v1-025": 3,
+        "level8-v1-034": 0,
+        "level8-v1-046": 1,
+        "level8-v1-023": 1,
+        "level8-v1-032": 0
+      },
+      "timing-perturbation": {
+        "level8-v1-048": 1,
+        "level8-v1-006": 0,
+        "level8-v1-012": 0,
+        "level8-v1-018": 0,
+        "level8-v1-053": 0
+      },
+      "fixed_practice_wins_of_23": 22,
+      "image_swap": {
+        "dataset": "training bout starts from five verified continuous routes",
+        "observations": 115,
+        "distinct_image_pairs": 115,
+        "visual_feature_dimension": 960,
+        "different_tactics": 101,
+        "average_total_variation": 0.8728148341178894,
+        "distinct_top_tactics": 26,
+        "all_finite": true
+      }
+    },
+    "neural-1024-multiroute": {
+      "weights_sha256": "04505e487095c0394e6d793cd932f97bf1ba8db3c2435fceb71a4e5c9ae5df81",
+      "seen": {
+        "level8-v1-048": 23,
+        "level8-v1-006": 17,
+        "level8-v1-012": 23,
+        "level8-v1-018": 23,
+        "level8-v1-053": 23
+      },
+      "validation": {
+        "level8-v1-003": 0,
+        "level8-v1-015": 1,
+        "level8-v1-027": 3,
+        "level8-v1-039": 0
+      },
+      "fresh": {
+        "level8-v1-035": 0,
+        "level8-v1-014": 0,
+        "level8-v1-043": 1,
+        "level8-v1-025": 1,
+        "level8-v1-034": 0,
+        "level8-v1-046": 1,
+        "level8-v1-023": 0,
+        "level8-v1-032": 0
+      },
+      "timing-perturbation": {
+        "level8-v1-048": 1,
+        "level8-v1-006": 0,
+        "level8-v1-012": 0,
+        "level8-v1-018": 0,
+        "level8-v1-053": 0
+      },
+      "fixed_practice_wins_of_23": 21,
+      "image_swap": {
+        "dataset": "training bout starts from five verified continuous routes",
+        "observations": 115,
+        "distinct_image_pairs": 115,
+        "visual_feature_dimension": 1024,
+        "different_tactics": 101,
+        "average_total_variation": 0.876438558101654,
+        "distinct_top_tactics": 27,
+        "all_finite": true
+      }
+    }
+  },
+  "exam_selection": {
+    "primary": "number of verified one-credit clears on the 12 disjoint development starts",
+    "secondary": "median of consecutive opponents defeated across the 12 starts",
+    "tertiary": "mean consecutive opponents defeated",
+    "safety": "candidate must have one or more actual one-credit clears on a learned start",
+    "tie": "earliest frozen candidate",
+    "candidates": [
+      "neural-skills",
+      "neural-multiroute",
+      "neural-1024-multiroute"
+    ],
+    "forbidden_for_selection": [
+      "test",
+      "sealed-dec03"
+    ],
+    "episodes_per_start": 1,
+    "seed": 197
+  },
+  "selected": {
+    "model": "neural-multiroute",
+    "sha256": "aec9ebf1e8bac10159162968f5a78b91db0ccf7cf76bbbde53df83b57fc421b3",
+    "development_comparisons": [
+      [
+        "neural-skills",
+        [
+          0,
+          0.5,
+          0.5833333333333334
+        ]
+      ],
+      [
+        "neural-multiroute",
+        [
+          0,
+          0.5,
+          0.8333333333333334
+        ]
+      ],
+      [
+        "neural-1024-multiroute",
+        [
+          0,
+          0.0,
+          0.5833333333333334
+        ]
+      ]
+    ]
+  },
+  "sealed_exam": [
+    {
+      "opening": "level8-v1-114",
+      "state_sha256": "4ea7362684738b613fd45988565c38727a9de153a53643e7df7c48dce0c41aee",
+      "defeated": 1,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-105",
+      "state_sha256": "c526cffa5c53d921f04a4e735ee52277a278edd7706b020c2e13b3ccf3f9fe0f",
+      "defeated": 1,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-111",
+      "state_sha256": "b52479e2dc28efda56b9350ce9bbfc529ebc9f6dfe572197186644f920cf6486",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-096",
+      "state_sha256": "36994bca0d78a641604300e07ad0f6491921948990c4b8a1cb63ff72b3353829",
+      "defeated": 3,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-107",
+      "state_sha256": "11cfd8df9a265994af02a2c808599dc8420ca8ce19a37bfb7b3671b962241de1",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-102",
+      "state_sha256": "82fa1917173c8fc00f9bd97dd19b7f4d69c3520ec41a2ec50b19cdef536d09b0",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-077",
+      "state_sha256": "54032ea31ad274761c4a0398fc44afaddab8e10a1d2338b599c69752587ea4f4",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-086",
+      "state_sha256": "7ebd9ff10c0da19a1a6425f3f32192913234507b7aeb8e330bc00aab2642cbf6",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-087",
+      "state_sha256": "4d1537e7fc1cb0b9b78a1a15039d08ee313c837fb24a08279c6fbbd651de1d12",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-108",
+      "state_sha256": "fb503030def0d207d4e55b463ed31ec035f9021a2347fafa0434b75850c4b007",
+      "defeated": 1,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-066",
+      "state_sha256": "2c9b07b3ed81ebde95cf0d576fdd3a6a923982b05e8683640448d0507aa9df0c",
+      "defeated": 0,
+      "clear": false
+    },
+    {
+      "opening": "level8-v1-110",
+      "state_sha256": "b6af1f655e8e3b636a7ede221272df6b00a28dfc6e4d0f4a1f4146209d039268",
+      "defeated": 1,
+      "clear": false
+    }
+  ],
+  "recovery_leave_one_opening_out": {
+    "states": 44,
+    "unchanged": 31,
+    "predicted": 29,
+    "possible": 38,
+    "new_wins": 0,
+    "lost_wins": 2,
+    "changed": 3
+  },
+  "recorded_run": {
+    "model": "neural-1024-multiroute",
+    "opening": "level8-v1-048",
+    "difficulty": 8,
+    "defeated": 23,
+    "reason": "one_life_clear",
+    "boss_victory_frame": 92229,
+    "ending_frame": 99645,
+    "bouts": [
+      {
+        "opponent": 16,
+        "opponent_name": "Mai Shiranui",
+        "start_frame": 0,
+        "end_frame": 1896,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 78,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 17,
+        "opponent_name": "King",
+        "start_frame": 2938,
+        "end_frame": 4718,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 37,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 15,
+        "opponent_name": "Chizuru Kagura",
+        "start_frame": 5775,
+        "end_frame": 6917,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 47,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 8,
+        "opponent_name": null,
+        "start_frame": 9952,
+        "end_frame": 12821,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 88,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 7,
+        "opponent_name": null,
+        "start_frame": 13922,
+        "end_frame": 17154,
+        "winner": "p1",
+        "reason": "time_over",
+        "p1_hp": 29,
+        "p2_hp": 3
+      },
+      {
+        "opponent": 6,
+        "opponent_name": null,
+        "start_frame": 18113,
+        "end_frame": 21175,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 27,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 23,
+        "opponent_name": null,
+        "start_frame": 24317,
+        "end_frame": 26021,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 93,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 21,
+        "opponent_name": null,
+        "start_frame": 27116,
+        "end_frame": 27870,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 98,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 22,
+        "opponent_name": null,
+        "start_frame": 28894,
+        "end_frame": 31521,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 100,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 1,
+        "opponent_name": null,
+        "start_frame": 35948,
+        "end_frame": 37985,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 83,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 0,
+        "opponent_name": null,
+        "start_frame": 39186,
+        "end_frame": 40759,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 54,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 2,
+        "opponent_name": null,
+        "start_frame": 41789,
+        "end_frame": 43626,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 32,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 18,
+        "opponent_name": null,
+        "start_frame": 46664,
+        "end_frame": 47984,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 49,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 19,
+        "opponent_name": null,
+        "start_frame": 49043,
+        "end_frame": 50279,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 33,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 20,
+        "opponent_name": null,
+        "start_frame": 51326,
+        "end_frame": 53869,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 57,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 13,
+        "opponent_name": null,
+        "start_frame": 57178,
+        "end_frame": 60446,
+        "winner": "p1",
+        "reason": "time_over",
+        "p1_hp": 75,
+        "p2_hp": 47
+      },
+      {
+        "opponent": 12,
+        "opponent_name": null,
+        "start_frame": 61353,
+        "end_frame": 62507,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 56,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 14,
+        "opponent_name": null,
+        "start_frame": 63548,
+        "end_frame": 66758,
+        "winner": "p1",
+        "reason": "time_over",
+        "p1_hp": 41,
+        "p2_hp": 20
+      },
+      {
+        "opponent": 29,
+        "opponent_name": null,
+        "start_frame": 71775,
+        "end_frame": 72529,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 88,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 23,
+        "opponent_name": null,
+        "start_frame": 77349,
+        "end_frame": 78921,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 47,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 22,
+        "opponent_name": null,
+        "start_frame": 80022,
+        "end_frame": 82760,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 44,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 21,
+        "opponent_name": null,
+        "start_frame": 83789,
+        "end_frame": 84956,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 30,
+        "p2_hp": 0
+      },
+      {
+        "opponent": 30,
+        "opponent_name": "Orochi",
+        "start_frame": 90555,
+        "end_frame": 92229,
+        "winner": "p1",
+        "reason": "ko",
+        "p1_hp": 103,
+        "p2_hp": 0
+      }
+    ]
+  }
+}
